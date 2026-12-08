@@ -20,7 +20,11 @@ function DriverWaybills() {
           rows={all}
           empty="No waybills assigned. Passengers can book on the app."
           columns={[
-            { key: "id", label: "Ref", render: (r) => <span className="font-mono text-xs">{r.code}</span> },
+            {
+              key: "id",
+              label: "Ref",
+              render: (r) => <span className="font-mono text-xs">{r.code}</span>,
+            },
             { key: "route", label: "Route", render: (r) => `${r.from_city} → ${r.to_city}` },
             { key: "sender", label: "Sender", render: (r) => r.sender_name },
             { key: "receiver", label: "Receiver", render: (r) => r.receiver_name },

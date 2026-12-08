@@ -25,12 +25,7 @@ export default defineConfig({
         workbox: {
           globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2}"],
           navigateFallback: "/",
-          navigateFallbackDenylist: [
-            /^\/api\//,
-            /^\/~oauth/,
-            /^\/auth\//,
-            /^\/sw\.js$/,
-          ],
+          navigateFallbackDenylist: [/^\/api\//, /^\/~oauth/, /^\/auth\//, /^\/sw\.js$/],
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: false,
@@ -48,7 +43,10 @@ export default defineConfig({
             {
               // Hashed JS/CSS assets
               urlPattern: ({ request, sameOrigin }) =>
-                sameOrigin && (request.destination === "script" || request.destination === "style" || request.destination === "worker"),
+                sameOrigin &&
+                (request.destination === "script" ||
+                  request.destination === "style" ||
+                  request.destination === "worker"),
               handler: "CacheFirst",
               options: {
                 cacheName: "static-assets",

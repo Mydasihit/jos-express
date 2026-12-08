@@ -34,7 +34,9 @@ function AdminHome() {
               </span>
               <div>
                 <div className="font-display text-lg font-bold">Finish platform setup</div>
-                <div className="text-sm opacity-90">Register your first park, add routes, invite staff.</div>
+                <div className="text-sm opacity-90">
+                  Register your first park, add routes, invite staff.
+                </div>
               </div>
             </div>
             <ArrowRight className="h-5 w-5" />
@@ -48,23 +50,49 @@ function AdminHome() {
           </div>
         )}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard tone="primary" label="Parks onboarded" value={(data?.parksApproved ?? 0).toString()} sub={`${data?.parksPending ?? 0} pending`} />
-          <StatCard label="Verified drivers" value={(data?.driversVerified ?? 0).toString()} sub={`${data?.driversTotal ?? 0} total`} />
-          <StatCard tone="accent" label="Bookings" value={(data?.bookingsTotal ?? 0).toString()} sub={`${data?.seatsSold ?? 0} seats sold`} />
-          <StatCard tone="success" label="Platform revenue" value={formatNGN(data?.platformRevenue ?? 0)} sub="Booking fees" />
+          <StatCard
+            tone="primary"
+            label="Parks onboarded"
+            value={(data?.parksApproved ?? 0).toString()}
+            sub={`${data?.parksPending ?? 0} pending`}
+          />
+          <StatCard
+            label="Verified drivers"
+            value={(data?.driversVerified ?? 0).toString()}
+            sub={`${data?.driversTotal ?? 0} total`}
+          />
+          <StatCard
+            tone="accent"
+            label="Bookings"
+            value={(data?.bookingsTotal ?? 0).toString()}
+            sub={`${data?.seatsSold ?? 0} seats sold`}
+          />
+          <StatCard
+            tone="success"
+            label="Platform revenue"
+            value={formatNGN(data?.platformRevenue ?? 0)}
+            sub="Booking fees"
+          />
         </div>
 
         <div className="rounded-2xl bg-card p-5 shadow-card">
           <h3 className="font-display text-sm font-bold">Daily booking-fee revenue</h3>
           <div className="mt-4 h-72">
             {isLoading ? (
-              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Loading…</div>
+              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                Loading…
+              </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data?.daily ?? []}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                   <XAxis dataKey="day" tickLine={false} axisLine={false} fontSize={12} />
-                  <YAxis tickFormatter={v => `₦${v / 1000}k`} fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis
+                    tickFormatter={(v) => `₦${v / 1000}k`}
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                  />
                   <Tooltip formatter={(v: number) => formatNGN(v)} />
                   <Bar dataKey="revenue" fill="var(--color-primary)" radius={8} />
                 </BarChart>

@@ -47,9 +47,7 @@ export const Route = createFileRoute("/api/public/hooks/departure-reminders")({
           // Passenger reminders
           const { data: bookings } = await supabaseAdmin
             .from("bookings")
-            .select(
-              "id, reference, seats, passenger_user_id, booking_passengers(full_name)",
-            )
+            .select("id, reference, seats, passenger_user_id, booking_passengers(full_name)")
             .eq("trip_id", trip.id)
             .in("status", ["reserved", "paid", "checked_in"]);
 

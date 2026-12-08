@@ -6,13 +6,33 @@ import { useAuth, defaultHomeForRoles } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyBookingsFn } from "@/lib/bookings.functions";
 import { listMyWaybillsFn } from "@/lib/waybills.functions";
-import { ChevronRight, LogOut, Settings, ShieldCheck, HelpCircle, Building2, Car, Headphones, ShieldAlert } from "lucide-react";
+import {
+  ChevronRight,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  HelpCircle,
+  Building2,
+  Car,
+  Headphones,
+  ShieldAlert,
+} from "lucide-react";
 
 const ROLE_ROUTES: Array<{ role: string; to: string; icon: React.ReactNode; label: string }> = [
   { role: "driver", to: "/driver", icon: <Car className="h-4 w-4" />, label: "Driver dashboard" },
-  { role: "park_staff", to: "/staff", icon: <Headphones className="h-4 w-4" />, label: "Park staff" },
+  {
+    role: "park_staff",
+    to: "/staff",
+    icon: <Headphones className="h-4 w-4" />,
+    label: "Park staff",
+  },
   { role: "park_admin", to: "/park", icon: <Building2 className="h-4 w-4" />, label: "Park admin" },
-  { role: "super_admin", to: "/admin", icon: <ShieldAlert className="h-4 w-4" />, label: "Super admin" },
+  {
+    role: "super_admin",
+    to: "/admin",
+    icon: <ShieldAlert className="h-4 w-4" />,
+    label: "Super admin",
+  },
 ];
 
 export const Route = createFileRoute("/profile")({
@@ -40,7 +60,11 @@ function ProfilePage() {
   const signOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
-    try { await supabase.auth.signOut(); } catch { /* ignore */ }
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      /* ignore */
+    }
     navigate({ to: "/auth", replace: true });
   };
 
@@ -67,7 +91,10 @@ function ProfilePage() {
             <Stat label="Waybills" value={waybills.length.toString()} />
           </div>
           {!auth.user && (
-            <Link to="/auth" className="mt-4 block w-full rounded-xl bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground">
+            <Link
+              to="/auth"
+              className="mt-4 block w-full rounded-xl bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground"
+            >
               Sign in
             </Link>
           )}
@@ -75,7 +102,9 @@ function ProfilePage() {
 
         {availableRoles.length > 0 && (
           <div className="rounded-2xl bg-card shadow-card">
-            <p className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Your dashboards</p>
+            <p className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Your dashboards
+            </p>
             {availableRoles.map((r) => (
               <Row key={r.role} to={r.to} icon={r.icon} label={r.label} />
             ))}
@@ -89,7 +118,10 @@ function ProfilePage() {
         </div>
 
         {auth.user && (
-          <button onClick={signOut} className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border bg-card p-3 text-sm font-semibold text-destructive">
+          <button
+            onClick={signOut}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-border bg-card p-3 text-sm font-semibold text-destructive"
+          >
             <LogOut className="h-4 w-4" /> Sign out
           </button>
         )}
@@ -114,7 +146,9 @@ function Row({ to, icon, label }: { to?: string; icon: React.ReactNode; label: s
   const inner = (
     <div className="flex items-center justify-between border-b border-border px-4 py-3 last:border-0">
       <div className="flex items-center gap-3 text-sm font-medium">
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary">{icon}</span>
+        <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary-soft text-primary">
+          {icon}
+        </span>
         {label}
       </div>
       <ChevronRight className="h-4 w-4 text-muted-foreground" />

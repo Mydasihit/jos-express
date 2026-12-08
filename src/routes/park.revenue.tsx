@@ -20,10 +20,17 @@ function ParkRevenue() {
       <PageHeader title="Revenue" subtitle="Trip fares collected through your park" />
       <div className="space-y-6 p-6">
         <div className="grid gap-4 sm:grid-cols-2">
-          <StatCard tone="primary" label="Gross booked" value={formatNGN(total)} sub="Sum of paid + reserved bookings" />
+          <StatCard
+            tone="primary"
+            label="Gross booked"
+            value={formatNGN(total)}
+            sub="Sum of paid + reserved bookings"
+          />
           <StatCard tone="accent" label="Bookings" value={bookings.toString()} />
         </div>
-        <p className="text-xs text-muted-foreground">Daily trends will appear once trips complete.</p>
+        <p className="text-xs text-muted-foreground">
+          Daily trends will appear once trips complete.
+        </p>
       </div>
     </>
   );

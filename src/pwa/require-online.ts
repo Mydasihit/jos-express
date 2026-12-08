@@ -35,9 +35,7 @@ export function requireOnline(opts: RequireOnlineOptions = {}): boolean {
           },
         }
       : undefined,
-    cancel: fallback
-      ? { label: fallback.label, onClick: fallback.onClick }
-      : undefined,
+    cancel: fallback ? { label: fallback.label, onClick: fallback.onClick } : undefined,
   });
 
   return false;

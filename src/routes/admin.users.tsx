@@ -20,11 +20,23 @@ function AdminUsers() {
           rows={data}
           empty="No users yet."
           columns={[
-            { key: "name", label: "Name", render: (r) => <span className="font-semibold">{r.full_name || "—"}</span> },
+            {
+              key: "name",
+              label: "Name",
+              render: (r) => <span className="font-semibold">{r.full_name || "—"}</span>,
+            },
             { key: "email", label: "Email", render: (r) => r.email || "—" },
             { key: "phone", label: "Phone", render: (r) => r.phone || "—" },
-            { key: "roles", label: "Roles", render: (r) => (r.roles.length ? r.roles.join(", ") : "passenger") },
-            { key: "joined", label: "Joined", render: (r) => formatDate(r.created_at, { dateStyle: "medium" }) },
+            {
+              key: "roles",
+              label: "Roles",
+              render: (r) => (r.roles.length ? r.roles.join(", ") : "passenger"),
+            },
+            {
+              key: "joined",
+              label: "Joined",
+              render: (r) => formatDate(r.created_at, { dateStyle: "medium" }),
+            },
           ]}
         />
       </div>

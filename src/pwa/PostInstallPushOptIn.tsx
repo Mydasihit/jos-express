@@ -102,7 +102,8 @@ export function PostInstallPushOptIn() {
           </div>
           <DialogTitle className="text-center">Turn on booking alerts?</DialogTitle>
           <DialogDescription className="text-center">
-            Get notified when your booking is confirmed, when it's time to head to the park, and when your trip departs or changes.
+            Get notified when your booking is confirmed, when it's time to head to the park, and
+            when your trip departs or changes.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex-col gap-2 sm:flex-col">

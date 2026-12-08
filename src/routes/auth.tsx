@@ -94,10 +94,21 @@ function AuthPage() {
           {mode === "signup" && (
             <>
               <Field label="Full name">
-                <input className="auth-input" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Aisha Bello" />
+                <input
+                  className="auth-input"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Aisha Bello"
+                />
               </Field>
               <Field label="Phone">
-                <input className="auth-input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+234 80…" />
+                <input
+                  className="auth-input"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+234 80…"
+                />
               </Field>
             </>
           )}
@@ -125,29 +136,50 @@ function AuthPage() {
             />
           </Field>
 
-          {error && <p className="rounded-xl bg-destructive/15 px-3 py-2 text-xs font-medium text-destructive">{error}</p>}
-          {info && <p className="rounded-xl bg-success/15 px-3 py-2 text-xs font-medium text-success">{info}</p>}
+          {error && (
+            <p className="rounded-xl bg-destructive/15 px-3 py-2 text-xs font-medium text-destructive">
+              {error}
+            </p>
+          )}
+          {info && (
+            <p className="rounded-xl bg-success/15 px-3 py-2 text-xs font-medium text-success">
+              {info}
+            </p>
+          )}
 
           <button
             type="submit"
             disabled={submitting}
             className="grid h-12 w-full place-items-center rounded-2xl bg-primary text-sm font-semibold text-primary-foreground shadow-card disabled:opacity-60"
           >
-            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : mode === "signin" ? "Sign in" : "Create account"}
+            {submitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : mode === "signin" ? (
+              "Sign in"
+            ) : (
+              "Create account"
+            )}
           </button>
         </form>
 
         <div className="mt-4 flex items-center justify-between text-xs text-secondary-foreground/70">
-          <button onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="font-semibold text-secondary-foreground hover:underline">
+          <button
+            onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+            className="font-semibold text-secondary-foreground hover:underline"
+          >
             {mode === "signin" ? "Create an account" : "I already have an account"}
           </button>
           {mode === "signin" && (
-            <button onClick={forgot} className="hover:underline">Forgot password?</button>
+            <button onClick={forgot} className="hover:underline">
+              Forgot password?
+            </button>
           )}
         </div>
 
         <p className="mt-10 text-center text-xs text-secondary-foreground/50">
-          <Link to="/" className="hover:underline">← Back to home</Link>
+          <Link to="/" className="hover:underline">
+            ← Back to home
+          </Link>
         </p>
       </div>
 
@@ -172,7 +204,9 @@ function AuthPage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block text-sm">
-      <span className="block text-xs font-medium uppercase tracking-wider text-secondary-foreground/60">{label}</span>
+      <span className="block text-xs font-medium uppercase tracking-wider text-secondary-foreground/60">
+        {label}
+      </span>
       <span className="mt-1 block">{children}</span>
     </label>
   );

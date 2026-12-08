@@ -4,7 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageHeader, DataTable, StatusPill } from "@/components/role-shell";
 import { Printer, Download, CheckCircle2, Circle, Users, ArmchairIcon } from "lucide-react";
-import { listManifestTripsFn, getManifestFn, setPassengerCheckedInFn } from "@/lib/manifest.functions";
+import {
+  listManifestTripsFn,
+  getManifestFn,
+  setPassengerCheckedInFn,
+} from "@/lib/manifest.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/staff/manifest")({
@@ -26,7 +30,8 @@ function StaffManifest() {
   });
 
   // auto-pick first trip when list changes
-  const effectiveTripId = tripId && trips.some((t) => t.id === tripId) ? tripId : trips[0]?.id ?? "";
+  const effectiveTripId =
+    tripId && trips.some((t) => t.id === tripId) ? tripId : (trips[0]?.id ?? "");
 
   const { data: manifest, isLoading: manifestLoading } = useQuery({
     queryKey: ["manifest", "detail", effectiveTripId],
@@ -103,27 +108,39 @@ function StaffManifest() {
         {/* Trip selector — hidden from print */}
         <div className="grid gap-3 rounded-2xl bg-card p-5 shadow-card sm:grid-cols-[200px,1fr] print:hidden">
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Date</label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Date
+            </label>
             <input
               type="date"
               className="input mt-1"
               value={date}
-              onChange={(e) => { setDate(e.target.value); setTripId(""); }}
+              onChange={(e) => {
+                setDate(e.target.value);
+                setTripId("");
+              }}
             />
           </div>
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Departure</label>
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Departure
+            </label>
             <select
               className="input mt-1"
               value={effectiveTripId}
               onChange={(e) => setTripId(e.target.value)}
               disabled={tripsLoading || trips.length === 0}
             >
-              {trips.length === 0 && <option value="">{tripsLoading ? "Loading…" : "No departures on this date"}</option>}
+              {trips.length === 0 && (
+                <option value="">{tripsLoading ? "Loading…" : "No departures on this date"}</option>
+              )}
               {trips.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {new Date(t.depart_at).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" })} ·{" "}
-                  {t.from} → {t.to} · {t.seats_taken}/{t.capacity}
+                  {new Date(t.depart_at).toLocaleTimeString("en-NG", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}{" "}
+                  · {t.from} → {t.to} · {t.seats_taken}/{t.capacity}
                 </option>
               ))}
             </select>
@@ -135,12 +152,20 @@ function StaffManifest() {
           <div className="rounded-2xl bg-card p-6 shadow-card print:shadow-none">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground">Jos Express Manifest</p>
-                <h2 className="mt-1 font-display text-2xl font-bold">{manifest.trip.from} → {manifest.trip.to}</h2>
+                <p className="font-display text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                  Jos Express Manifest
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-bold">
+                  {manifest.trip.from} → {manifest.trip.to}
+                </h2>
                 <p className="text-sm text-muted-foreground">
                   {new Date(manifest.trip.depart_at).toLocaleString("en-NG", {
-                    weekday: "long", day: "2-digit", month: "short", year: "numeric",
-                    hour: "2-digit", minute: "2-digit",
+                    weekday: "long",
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
                   })}
                 </p>
               </div>
@@ -149,15 +174,38 @@ function StaffManifest() {
 
             <div className="mt-5 grid gap-4 text-sm sm:grid-cols-4">
               <Row k="Park" v={manifest.trip.park_name ?? "—"} />
-              <Row k="Vehicle" v={manifest.trip.vehicle_plate ? `${manifest.trip.vehicle_plate}${manifest.trip.vehicle_type ? ` · ${manifest.trip.vehicle_type}` : ""}` : "—"} />
+              <Row
+                k="Vehicle"
+                v={
+                  manifest.trip.vehicle_plate
+                    ? `${manifest.trip.vehicle_plate}${manifest.trip.vehicle_type ? ` · ${manifest.trip.vehicle_type}` : ""}`
+                    : "—"
+                }
+              />
               <Row k="Seats" v={`${manifest.trip.seats_taken}/${manifest.trip.capacity}`} />
               <Row k="Checked in" v={`${checkedCount}/${manifest.passengers.length}`} />
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
-              <Stat icon={<Users className="h-4 w-4" />} label="Passengers" value={manifest.passengers.length.toString()} />
-              <Stat icon={<ArmchairIcon className="h-4 w-4" />} label="Seats remaining" value={Math.max(0, manifest.trip.capacity - manifest.trip.seats_taken).toString()} />
-              <Stat icon={<CheckCircle2 className="h-4 w-4" />} label="Check-in rate" value={manifest.passengers.length ? `${Math.round((checkedCount / manifest.passengers.length) * 100)}%` : "—"} />
+              <Stat
+                icon={<Users className="h-4 w-4" />}
+                label="Passengers"
+                value={manifest.passengers.length.toString()}
+              />
+              <Stat
+                icon={<ArmchairIcon className="h-4 w-4" />}
+                label="Seats remaining"
+                value={Math.max(0, manifest.trip.capacity - manifest.trip.seats_taken).toString()}
+              />
+              <Stat
+                icon={<CheckCircle2 className="h-4 w-4" />}
+                label="Check-in rate"
+                value={
+                  manifest.passengers.length
+                    ? `${Math.round((checkedCount / manifest.passengers.length) * 100)}%`
+                    : "—"
+                }
+              />
             </div>
           </div>
         )}
@@ -168,25 +216,61 @@ function StaffManifest() {
             rows={passengerRows}
             empty={manifestLoading ? "Loading manifest…" : "No bookings on this departure yet."}
             columns={[
-              { key: "seat", label: "Seat", render: (r) => <span className="font-display text-base font-bold">{r.seat_no}</span> },
-              { key: "name", label: "Passenger", render: (r) => <span className="font-semibold">{r.full_name}</span> },
+              {
+                key: "seat",
+                label: "Seat",
+                render: (r) => (
+                  <span className="font-display text-base font-bold">{r.seat_no}</span>
+                ),
+              },
+              {
+                key: "name",
+                label: "Passenger",
+                render: (r) => <span className="font-semibold">{r.full_name}</span>,
+              },
               { key: "phone", label: "Phone", render: (r) => r.phone ?? "—" },
-              { key: "ref", label: "Reference", render: (r) => <span className="font-mono text-xs">{r.reference}</span> },
-              { key: "channel", label: "Channel", render: (r) => <span className="text-xs uppercase tracking-wider text-muted-foreground">{r.channel}</span> },
-              { key: "checkin", label: "Check-in", render: (r) => (
-                <button
-                  onClick={() => toggle.mutate({ bookingId: r.booking_id, seatNo: r.seat_no, checkedIn: !r.checked_in })}
-                  disabled={toggle.isPending}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
-                    r.checked_in
-                      ? "bg-success/15 text-success"
-                      : "border border-border bg-background text-foreground hover:bg-muted"
-                  } print:!bg-transparent print:!text-foreground`}
-                >
-                  {r.checked_in ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
-                  {r.checked_in ? "Checked in" : "Pending"}
-                </button>
-              ) },
+              {
+                key: "ref",
+                label: "Reference",
+                render: (r) => <span className="font-mono text-xs">{r.reference}</span>,
+              },
+              {
+                key: "channel",
+                label: "Channel",
+                render: (r) => (
+                  <span className="text-xs uppercase tracking-wider text-muted-foreground">
+                    {r.channel}
+                  </span>
+                ),
+              },
+              {
+                key: "checkin",
+                label: "Check-in",
+                render: (r) => (
+                  <button
+                    onClick={() =>
+                      toggle.mutate({
+                        bookingId: r.booking_id,
+                        seatNo: r.seat_no,
+                        checkedIn: !r.checked_in,
+                      })
+                    }
+                    disabled={toggle.isPending}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                      r.checked_in
+                        ? "bg-success/15 text-success"
+                        : "border border-border bg-background text-foreground hover:bg-muted"
+                    } print:!bg-transparent print:!text-foreground`}
+                  >
+                    {r.checked_in ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                    ) : (
+                      <Circle className="h-3.5 w-3.5" />
+                    )}
+                    {r.checked_in ? "Checked in" : "Pending"}
+                  </button>
+                ),
+              },
             ]}
           />
         </div>

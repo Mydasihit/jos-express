@@ -11,7 +11,8 @@ import { ArrowRight, Clock, Loader2, MapPin, ShieldCheck, Users } from "lucide-r
 const searchSchema = z.object({
   from: z.string().default("Jos"),
   to: z.string().default("Abuja"),
-  date: z.string().default(lagosToday()),
+  // A function default, so "today" is worked out per request, not once at load.
+  date: z.string().default(() => lagosToday()),
   pax: z.number().default(1),
 });
 

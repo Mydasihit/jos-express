@@ -21,8 +21,8 @@ function OfflinePage() {
         </div>
         <h1 className="mt-6 text-2xl font-semibold text-foreground">You're offline</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Jos Express needs a connection to search trips and confirm bookings.
-          Recently viewed pages may still work.
+          Jos Express needs a connection to search trips and confirm bookings. Recently viewed pages
+          may still work.
         </p>
         <div className="mt-6 flex justify-center gap-2">
           <button

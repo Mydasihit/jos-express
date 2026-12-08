@@ -36,9 +36,22 @@ function AdminPwa() {
     );
   }
 
-  const { totals, acceptRate, dismissRate, installRate, iosGuideRate, iosVerifyRate, byPlatform, daily, windowDays } = data;
+  const {
+    totals,
+    acceptRate,
+    dismissRate,
+    installRate,
+    iosGuideRate,
+    iosVerifyRate,
+    byPlatform,
+    daily,
+    windowDays,
+  } = data;
   const impressions = totals.prompt_shown + totals.ios_guide_shown;
-  const maxDaily = Math.max(1, ...daily.map(d => d.prompt_shown + d.installed + d.ios_guide_shown));
+  const maxDaily = Math.max(
+    1,
+    ...daily.map((d) => d.prompt_shown + d.installed + d.ios_guide_shown),
+  );
 
   return (
     <>
@@ -90,7 +103,9 @@ function AdminPwa() {
               <p className="font-display text-2xl font-bold tracking-tight">
                 {totals.install_verified.toLocaleString()}
               </p>
-              <p className="text-xs text-muted-foreground">{pct(iosVerifyRate)} of iOS guide views</p>
+              <p className="text-xs text-muted-foreground">
+                {pct(iosVerifyRate)} of iOS guide views
+              </p>
             </div>
           </div>
         </div>
@@ -106,12 +121,19 @@ function AdminPwa() {
               <p className="text-sm text-muted-foreground">No install events in this window.</p>
             ) : (
               <div className="flex items-end gap-1 overflow-x-auto pb-2" style={{ height: 180 }}>
-                {daily.map(d => {
+                {daily.map((d) => {
                   const total = d.prompt_shown + d.installed + d.ios_guide_shown;
                   const h = Math.max(2, Math.round((total / maxDaily) * 160));
                   return (
-                    <div key={d.date} className="flex min-w-[14px] flex-col items-center gap-1" title={`${d.date} · ${total} events`}>
-                      <div className="flex w-3 flex-col justify-end overflow-hidden rounded-t bg-muted" style={{ height: 160 }}>
+                    <div
+                      key={d.date}
+                      className="flex min-w-[14px] flex-col items-center gap-1"
+                      title={`${d.date} · ${total} events`}
+                    >
+                      <div
+                        className="flex w-3 flex-col justify-end overflow-hidden rounded-t bg-muted"
+                        style={{ height: 160 }}
+                      >
                         <div className="w-full bg-primary" style={{ height: h }} />
                       </div>
                       <span className="text-[9px] text-muted-foreground">{d.date.slice(5)}</span>
@@ -128,19 +150,49 @@ function AdminPwa() {
             By platform
           </h2>
           <DataTable
-            rows={byPlatform.map(p => ({ id: p.platform, ...p }))}
+            rows={byPlatform.map((p) => ({ id: p.platform, ...p }))}
             columns={[
-              { key: "platform", label: "Platform", render: r => <span className="font-medium capitalize">{r.platform}</span> },
-              { key: "prompt_shown", label: "Prompt shown", render: r => r.prompt_shown.toLocaleString() },
-              { key: "prompt_accepted", label: "Accepted", render: r => r.prompt_accepted.toLocaleString() },
-              { key: "prompt_dismissed", label: "Dismissed", render: r => r.prompt_dismissed.toLocaleString() },
-              { key: "ios_guide_shown", label: "iOS guide", render: r => r.ios_guide_shown.toLocaleString() },
-              { key: "install_verified", label: "Verified (iOS)", render: r => r.install_verified.toLocaleString() },
-              { key: "installed", label: "Installed", render: r => <span className="font-semibold text-success">{r.installed.toLocaleString()}</span> },
+              {
+                key: "platform",
+                label: "Platform",
+                render: (r) => <span className="font-medium capitalize">{r.platform}</span>,
+              },
+              {
+                key: "prompt_shown",
+                label: "Prompt shown",
+                render: (r) => r.prompt_shown.toLocaleString(),
+              },
+              {
+                key: "prompt_accepted",
+                label: "Accepted",
+                render: (r) => r.prompt_accepted.toLocaleString(),
+              },
+              {
+                key: "prompt_dismissed",
+                label: "Dismissed",
+                render: (r) => r.prompt_dismissed.toLocaleString(),
+              },
+              {
+                key: "ios_guide_shown",
+                label: "iOS guide",
+                render: (r) => r.ios_guide_shown.toLocaleString(),
+              },
+              {
+                key: "install_verified",
+                label: "Verified (iOS)",
+                render: (r) => r.install_verified.toLocaleString(),
+              },
+              {
+                key: "installed",
+                label: "Installed",
+                render: (r) => (
+                  <span className="font-semibold text-success">{r.installed.toLocaleString()}</span>
+                ),
+              },
               {
                 key: "rate",
                 label: "Install rate",
-                render: r => {
+                render: (r) => {
                   const imp = r.prompt_shown + r.ios_guide_shown;
                   return imp ? pct(r.installed / imp) : "—";
                 },
@@ -157,7 +209,13 @@ function AdminPwa() {
 function FunnelBars({
   totals,
 }: {
-  totals: { prompt_shown: number; prompt_accepted: number; installed: number; ios_guide_shown: number; prompt_dismissed: number };
+  totals: {
+    prompt_shown: number;
+    prompt_accepted: number;
+    installed: number;
+    ios_guide_shown: number;
+    prompt_dismissed: number;
+  };
 }) {
   const impressions = totals.prompt_shown + totals.ios_guide_shown;
   const steps = [
@@ -165,10 +223,12 @@ function FunnelBars({
     { label: "Prompt accepted", value: totals.prompt_accepted, tone: "bg-accent" },
     { label: "Installed", value: totals.installed, tone: "bg-success" },
   ];
-  const max = Math.max(1, ...steps.map(s => s.value));
+  const max = Math.max(1, ...steps.map((s) => s.value));
   return (
     <section className="space-y-3">
-      <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">Funnel</h2>
+      <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        Funnel
+      </h2>
       <div className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-card">
         {steps.map((s, i) => {
           const width = Math.round((s.value / max) * 100);

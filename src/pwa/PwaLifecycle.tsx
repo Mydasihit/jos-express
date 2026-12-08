@@ -33,7 +33,8 @@ export function PwaLifecycle() {
         offlineToastIdRef.current = null;
       }
       toast.success("You're back online", {
-        description: "Booking, payments and live trip updates are working again. Any actions you took offline are being sent now.",
+        description:
+          "Booking, payments and live trip updates are working again. Any actions you took offline are being sent now.",
         duration: 4000,
       });
     };

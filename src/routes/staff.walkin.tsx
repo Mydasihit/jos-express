@@ -56,7 +56,11 @@ function StaffWalkIn() {
         <form onSubmit={submit} className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-2xl bg-card p-5 shadow-card">
             <h3 className="font-display text-sm font-bold">Departure</h3>
-            <select className="input mt-3" value={effectiveTripId} onChange={(e) => setTripId(e.target.value)}>
+            <select
+              className="input mt-3"
+              value={effectiveTripId}
+              onChange={(e) => setTripId(e.target.value)}
+            >
               {trips.length === 0 && <option value="">No departures scheduled today</option>}
               {trips.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -75,23 +79,52 @@ function StaffWalkIn() {
           <div className="rounded-2xl bg-card p-5 shadow-card">
             <h3 className="font-display text-sm font-bold">Passenger</h3>
             <div className="mt-3 space-y-3">
-              <input className="input" placeholder="Full name" value={name} onChange={e => setName(e.target.value)} required />
-              <input className="input" placeholder="Phone" value={phone} onChange={e => setPhone(e.target.value)} required />
-              <input className="input" type="number" min={1} max={trip?.capacity || 14} placeholder="Seat" value={seat} onChange={e => setSeat(parseInt(e.target.value) || 1)} />
+              <input
+                className="input"
+                placeholder="Full name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+              <input
+                className="input"
+                placeholder="Phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                required
+              />
+              <input
+                className="input"
+                type="number"
+                min={1}
+                max={trip?.capacity || 14}
+                placeholder="Seat"
+                value={seat}
+                onChange={(e) => setSeat(parseInt(e.target.value) || 1)}
+              />
             </div>
-            <button type="submit" disabled={busy || !trip} className="mt-4 w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={busy || !trip}
+              className="mt-4 w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+            >
               {busy ? "Confirming…" : `Confirm cash payment ${trip ? formatNGN(trip.fare) : ""}`}
             </button>
           </div>
         </form>
 
         {error && (
-          <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</div>
+          <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
+            {error}
+          </div>
         )}
         {ref && (
           <div className="flex items-center gap-3 rounded-2xl border border-success/40 bg-success/10 p-4 text-sm">
             <CheckCircle2 className="h-5 w-5 text-success" />
-            <span>Booked <strong className="font-mono">{ref}</strong> — hand the printed reference to the passenger.</span>
+            <span>
+              Booked <strong className="font-mono">{ref}</strong> — hand the printed reference to
+              the passenger.
+            </span>
           </div>
         )}
       </div>
@@ -100,5 +133,10 @@ function StaffWalkIn() {
 }
 
 function Row({ k, v }: { k: string; v: string }) {
-  return <div className="flex items-center justify-between"><dt className="text-muted-foreground">{k}</dt><dd className="font-medium">{v}</dd></div>;
+  return (
+    <div className="flex items-center justify-between">
+      <dt className="text-muted-foreground">{k}</dt>
+      <dd className="font-medium">{v}</dd>
+    </div>
+  );
 }

@@ -19,11 +19,15 @@ function ParkStaff() {
           rows={data}
           empty="No staff added yet."
           columns={[
-            { key: "name", label: "Name", render: (r) => <span className="font-semibold">{r.full_name || "—"}</span> },
+            {
+              key: "name",
+              label: "Name",
+              render: (r) => <span className="font-semibold">{r.full_name || "—"}</span>,
+            },
             { key: "role", label: "Role", render: (r) => r.staff_role },
             { key: "phone", label: "Phone", render: (r) => r.phone || "—" },
             { key: "park", label: "Park", render: (r) => r.park_name || "—" },
-            { key: "status", label: "Status", render: r => <StatusPill status={r.status} /> },
+            { key: "status", label: "Status", render: (r) => <StatusPill status={r.status} /> },
           ]}
         />
       </div>

@@ -9,10 +9,7 @@ export const getMyRolesFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const { data, error } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId);
+    const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", userId);
     if (error) throw new Error(error.message);
     return ((data ?? []) as { role: AppRole }[]).map((r) => r.role);
   });

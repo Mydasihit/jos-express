@@ -18,7 +18,7 @@ function loadOneSignalSdk(): Promise<void> {
   if (sdkPromise) return sdkPromise;
   sdkPromise = new Promise((resolve, reject) => {
     window.OneSignalDeferred = window.OneSignalDeferred || [];
-    const existing = document.querySelector('script[data-onesignal-sdk]');
+    const existing = document.querySelector("script[data-onesignal-sdk]");
     if (existing) return resolve();
     const s = document.createElement("script");
     s.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";
@@ -65,14 +65,26 @@ export function OneSignalBootstrap() {
         // Link current session (if any)
         const { data } = await supabase.auth.getUser();
         if (data.user) {
-          try { await OneSignal.login(data.user.id); } catch {}
+          try {
+            await OneSignal.login(data.user.id);
+          } catch {
+            // Push linking is best-effort; never block the app on OneSignal.
+          }
         }
         // Track auth changes
         const { data: sub } = supabase.auth.onAuthStateChange(async (event, session) => {
           if (event === "SIGNED_IN" && session?.user) {
-            try { await OneSignal.login(session.user.id); } catch {}
+            try {
+              await OneSignal.login(session.user.id);
+            } catch {
+              // Push linking is best-effort; never block the app on OneSignal.
+            }
           } else if (event === "SIGNED_OUT") {
-            try { await OneSignal.logout(); } catch {}
+            try {
+              await OneSignal.logout();
+            } catch {
+              // Push linking is best-effort; never block the app on OneSignal.
+            }
           }
         });
         unsubAuth = () => sub.subscription.unsubscribe();

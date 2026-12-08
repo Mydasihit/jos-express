@@ -21,12 +21,23 @@ function AdminRevenue() {
       <PageHeader title="Platform revenue" subtitle="Three revenue streams powering Jos Express" />
       <div className="space-y-6 p-6">
         <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard tone="primary" label="Gross bookings" value={formatNGN(gross)} sub={`${bookings} bookings`} />
-          <StatCard tone="accent" label="Platform fees" value={formatNGN(platform)} sub="Booking-fee portion of gross" />
+          <StatCard
+            tone="primary"
+            label="Gross bookings"
+            value={formatNGN(gross)}
+            sub={`${bookings} bookings`}
+          />
+          <StatCard
+            tone="accent"
+            label="Platform fees"
+            value={formatNGN(platform)}
+            sub="Booking-fee portion of gross"
+          />
           <StatCard tone="success" label="Bookings" value={bookings.toString()} />
         </div>
         <p className="text-xs text-muted-foreground">
-          Driver-onboarding and waybill revenue lines appear once those flows collect payment. Today, waybills are pay-on-pickup and driver verification is manual.
+          Driver-onboarding and waybill revenue lines appear once those flows collect payment.
+          Today, waybills are pay-on-pickup and driver verification is manual.
         </p>
       </div>
     </>

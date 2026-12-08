@@ -19,13 +19,21 @@ function AdminDrivers() {
           rows={data}
           empty="No drivers registered yet."
           columns={[
-            { key: "name", label: "Driver", render: (r) => <span className="font-semibold">{r.full_name || "—"}</span> },
+            {
+              key: "name",
+              label: "Driver",
+              render: (r) => <span className="font-semibold">{r.full_name || "—"}</span>,
+            },
             { key: "phone", label: "Phone", render: (r) => r.phone || "—" },
             { key: "park", label: "Park", render: (r) => r.park_name || "—" },
             { key: "license", label: "Licence", render: (r) => r.license_no || "—" },
             { key: "trips", label: "Trips", render: (r) => r.trips_count ?? 0 },
             { key: "rating", label: "Rating", render: (r) => Number(r.rating ?? 0).toFixed(1) },
-            { key: "status", label: "Verification", render: (r) => <StatusPill status={r.verification} /> },
+            {
+              key: "status",
+              label: "Verification",
+              render: (r) => <StatusPill status={r.verification} />,
+            },
           ]}
         />
       </div>

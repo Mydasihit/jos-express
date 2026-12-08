@@ -33,16 +33,33 @@ function StaffCheckIn() {
     <>
       <PageHeader title="Check-in" subtitle="Verify a ticket by reference or QR" />
       <div className="space-y-6 p-6">
-        <form onSubmit={submit} className="flex items-center gap-2 rounded-2xl bg-card p-4 shadow-card">
+        <form
+          onSubmit={submit}
+          className="flex items-center gap-2 rounded-2xl bg-card p-4 shadow-card"
+        >
           <QrCode className="h-5 w-5 text-primary" />
-          <input className="input flex-1" placeholder="Booking reference, e.g. JOS-ABC123" value={ref} onChange={e => setRef(e.target.value.toUpperCase())} />
-          <button disabled={busy || !ref} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60">
+          <input
+            className="input flex-1"
+            placeholder="Booking reference, e.g. JOS-ABC123"
+            value={ref}
+            onChange={(e) => setRef(e.target.value.toUpperCase())}
+          />
+          <button
+            disabled={busy || !ref}
+            className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+          >
             {busy ? "Verifying…" : "Verify"}
           </button>
         </form>
         {result && (
-          <div className={`flex items-center gap-3 rounded-2xl border p-4 text-sm ${result.ok ? "border-success/40 bg-success/10" : "border-destructive/40 bg-destructive/10"}`}>
-            {result.ok ? <CheckCircle2 className="h-5 w-5 text-success" /> : <XCircle className="h-5 w-5 text-destructive" />}
+          <div
+            className={`flex items-center gap-3 rounded-2xl border p-4 text-sm ${result.ok ? "border-success/40 bg-success/10" : "border-destructive/40 bg-destructive/10"}`}
+          >
+            {result.ok ? (
+              <CheckCircle2 className="h-5 w-5 text-success" />
+            ) : (
+              <XCircle className="h-5 w-5 text-destructive" />
+            )}
             <span>{result.msg}</span>
           </div>
         )}

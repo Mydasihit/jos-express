@@ -10,7 +10,9 @@ type PushInput = {
   data?: Record<string, unknown>;
 };
 
-export async function sendPush(input: PushInput): Promise<{ ok: boolean; id?: string; error?: string }> {
+export async function sendPush(
+  input: PushInput,
+): Promise<{ ok: boolean; id?: string; error?: string }> {
   const appId = process.env.ONESIGNAL_APP_ID;
   const apiKey = process.env.ONESIGNAL_REST_API_KEY;
   const recipients = input.userIds.filter(Boolean);

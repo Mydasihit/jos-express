@@ -110,9 +110,7 @@ export function InstallPrompt() {
               <Download className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-semibold text-foreground">
-                Install Jos Express
-              </h3>
+              <h3 className="text-sm font-semibold text-foreground">Install Jos Express</h3>
               <p className="mt-1 text-xs text-muted-foreground">
                 Book faster, get trip alerts, and open your tickets straight from your home screen.
               </p>
@@ -143,7 +141,11 @@ export function InstallPrompt() {
                 1
               </span>
               <span className="pt-0.5">
-                Tap the <span className="inline-flex items-center gap-1 font-medium">Share <Share className="inline h-4 w-4" /></span> button at the bottom of Safari.
+                Tap the{" "}
+                <span className="inline-flex items-center gap-1 font-medium">
+                  Share <Share className="inline h-4 w-4" />
+                </span>{" "}
+                button at the bottom of Safari.
               </span>
             </li>
             <li className="flex items-start gap-3">
@@ -160,12 +162,14 @@ export function InstallPrompt() {
                 3
               </span>
               <span className="pt-0.5">
-                Tap <span className="font-medium">Add</span> in the top right. Jos Express will appear on your home screen like a regular app.
+                Tap <span className="font-medium">Add</span> in the top right. Jos Express will
+                appear on your home screen like a regular app.
               </span>
             </li>
           </ol>
           <p className="text-xs text-muted-foreground">
-            Not seeing the share button? Make sure you opened this page in Safari (not Chrome or in-app browsers).
+            Not seeing the share button? Make sure you opened this page in Safari (not Chrome or
+            in-app browsers).
           </p>
           <Button
             onClick={() => {

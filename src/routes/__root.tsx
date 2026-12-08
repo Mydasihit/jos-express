@@ -92,10 +92,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Jos Express - Book. Board. Travel." },
-      { name: "description", content: "Jos Express is the digital motor park for Jos. Book seats, send waybills, and manage trips across Plateau and beyond." },
+      {
+        name: "description",
+        content:
+          "Jos Express is the digital motor park for Jos. Book seats, send waybills, and manage trips across Plateau and beyond.",
+      },
       { name: "author", content: "Jos Express" },
       { property: "og:title", content: "Jos Express - Book. Board. Travel." },
-      { property: "og:description", content: "Jos Express is the digital motor park for Jos. Book seats, send waybills, and manage trips across Plateau and beyond." },
+      {
+        property: "og:description",
+        content:
+          "Jos Express is the digital motor park for Jos. Book seats, send waybills, and manage trips across Plateau and beyond.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0B6E4F" },
@@ -104,9 +112,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "Jos Express" },
       { name: "twitter:title", content: "Jos Express - Book. Board. Travel." },
-      { name: "twitter:description", content: "Jos Express is the digital motor park for Jos. Book seats, send waybills, and manage trips across Plateau and beyond." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/w192z7KqkheqqFeGBvikA2k0VN33/social-images/social-1782672679577-Pitch_Deck_-_Brandie_–_AI_Brand_Studio_(19).webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/w192z7KqkheqqFeGBvikA2k0VN33/social-images/social-1782672679577-Pitch_Deck_-_Brandie_–_AI_Brand_Studio_(19).webp" },
+      {
+        name: "twitter:description",
+        content:
+          "Jos Express is the digital motor park for Jos. Book seats, send waybills, and manage trips across Plateau and beyond.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/w192z7KqkheqqFeGBvikA2k0VN33/social-images/social-1782672679577-Pitch_Deck_-_Brandie_–_AI_Brand_Studio_(19).webp",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://storage.googleapis.com/gpt-engineer-file-uploads/w192z7KqkheqqFeGBvikA2k0VN33/social-images/social-1782672679577-Pitch_Deck_-_Brandie_–_AI_Brand_Studio_(19).webp",
+      },
     ],
     links: [
       {
@@ -128,15 +148,60 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "/__l5e/assets-v1/a0134d0d-d33a-4aad-a7fa-01bfc0af9cd7/apple-touch-icon.png",
       },
       // iOS splash screens (device-specific portrait). iOS matches on exact device metrics.
-      { rel: "apple-touch-startup-image", href: "/__l5e/assets-v1/d787ba18-223c-4791-bbba-3ebd18c74278/splash-1290x2796.png", media: "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
-      { rel: "apple-touch-startup-image", href: "/__l5e/assets-v1/67d73452-bfc9-4615-8a81-4193a18c54b7/splash-1179x2556.png", media: "(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
-      { rel: "apple-touch-startup-image", href: "/__l5e/assets-v1/c91c3237-e503-44ed-8115-c7303f71b5cd/splash-1170x2532.png", media: "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
-      { rel: "apple-touch-startup-image", href: "/__l5e/assets-v1/5b59d087-07b6-4d21-b8f0-d86337ad72a0/splash-1125x2436.png", media: "(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
-      { rel: "apple-touch-startup-image", href: "/__l5e/assets-v1/08f17a0a-f723-41c2-8894-b93e9bebaf67/splash-750x1334.png", media: "(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" },
-      { rel: "apple-touch-startup-image", href: "/__l5e/assets-v1/3f7e4fa4-6764-4bca-982a-f49bee2ad477/splash-2048x2732.png", media: "(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" },
-      { rel: "apple-touch-startup-image", href: "/__l5e/assets-v1/85540ecc-2f9d-442f-b8ec-2eddfae9fefd/splash-1668x2388.png", media: "(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" },
-      { rel: "apple-touch-startup-image", href: "/__l5e/assets-v1/c4c1df41-0ca3-45d6-8b68-5b7331b1a6e4/splash-1620x2160.png", media: "(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" },
-      { rel: "apple-touch-startup-image", href: "/__l5e/assets-v1/9596a6a4-3f58-44dc-a84d-a62f60199b20/splash-1536x2048.png", media: "(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" },
+      {
+        rel: "apple-touch-startup-image",
+        href: "/__l5e/assets-v1/d787ba18-223c-4791-bbba-3ebd18c74278/splash-1290x2796.png",
+        media:
+          "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+      },
+      {
+        rel: "apple-touch-startup-image",
+        href: "/__l5e/assets-v1/67d73452-bfc9-4615-8a81-4193a18c54b7/splash-1179x2556.png",
+        media:
+          "(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+      },
+      {
+        rel: "apple-touch-startup-image",
+        href: "/__l5e/assets-v1/c91c3237-e503-44ed-8115-c7303f71b5cd/splash-1170x2532.png",
+        media:
+          "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+      },
+      {
+        rel: "apple-touch-startup-image",
+        href: "/__l5e/assets-v1/5b59d087-07b6-4d21-b8f0-d86337ad72a0/splash-1125x2436.png",
+        media:
+          "(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)",
+      },
+      {
+        rel: "apple-touch-startup-image",
+        href: "/__l5e/assets-v1/08f17a0a-f723-41c2-8894-b93e9bebaf67/splash-750x1334.png",
+        media:
+          "(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)",
+      },
+      {
+        rel: "apple-touch-startup-image",
+        href: "/__l5e/assets-v1/3f7e4fa4-6764-4bca-982a-f49bee2ad477/splash-2048x2732.png",
+        media:
+          "(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)",
+      },
+      {
+        rel: "apple-touch-startup-image",
+        href: "/__l5e/assets-v1/85540ecc-2f9d-442f-b8ec-2eddfae9fefd/splash-1668x2388.png",
+        media:
+          "(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)",
+      },
+      {
+        rel: "apple-touch-startup-image",
+        href: "/__l5e/assets-v1/c4c1df41-0ca3-45d6-8b68-5b7331b1a6e4/splash-1620x2160.png",
+        media:
+          "(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)",
+      },
+      {
+        rel: "apple-touch-startup-image",
+        href: "/__l5e/assets-v1/9596a6a4-3f58-44dc-a84d-a62f60199b20/splash-1536x2048.png",
+        media:
+          "(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)",
+      },
     ],
   }),
   shellComponent: RootShell,

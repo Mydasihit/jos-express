@@ -25,7 +25,10 @@ export function useAuth(): AuthState {
       if (cancelled) return;
       const user = session?.user ?? null;
       setState((s) => ({ ...s, user, loading: false, roles: user ? s.roles : [] }));
-      if (user && (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "INITIAL_SESSION")) {
+      if (
+        user &&
+        (event === "SIGNED_IN" || event === "USER_UPDATED" || event === "INITIAL_SESSION")
+      ) {
         // defer to avoid deadlock per Supabase guidance
         setTimeout(() => {
           loadRoles(user.id).then((roles) => {

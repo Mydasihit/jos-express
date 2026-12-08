@@ -87,7 +87,10 @@ function Home() {
       </section>
 
       <section className="px-4">
-        <form onSubmit={submit} className="relative z-10 -mt-8 rounded-3xl bg-card p-4 shadow-elevated">
+        <form
+          onSubmit={submit}
+          className="relative z-10 -mt-8 rounded-3xl bg-card p-4 shadow-elevated"
+        >
           <div className="rounded-2xl border border-border">
             <FieldRow icon={<MapPin className="h-5 w-5 text-primary" />} label="From">
               <select

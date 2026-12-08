@@ -17,23 +17,19 @@ const ROLE_LABEL: Record<Role, string> = {
   super_admin: "Super Admin",
 };
 
-export function RoleShell({
-  role,
-  scope,
-  items,
-}: {
-  role: Role;
-  scope: string;
-  items: NavItem[];
-}) {
-  const pathname = useRouterState({ select: s => s.location.pathname });
+export function RoleShell({ role, scope, items }: { role: Role; scope: string; items: NavItem[] }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const signOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
-    try { await supabase.auth.signOut(); } catch { /* ignore */ }
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      /* ignore */
+    }
     navigate({ to: "/auth", replace: true });
   };
 
@@ -48,8 +44,10 @@ export function RoleShell({
           </div>
         </div>
         <nav className="flex-1 space-y-0.5 px-3">
-          {items.map(n => {
-            const active = n.exact ? pathname === n.to : pathname === n.to || pathname.startsWith(n.to + "/");
+          {items.map((n) => {
+            const active = n.exact
+              ? pathname === n.to
+              : pathname === n.to || pathname.startsWith(n.to + "/");
             const Icon = n.icon;
             return (
               <Link
@@ -68,7 +66,10 @@ export function RoleShell({
           })}
         </nav>
         <div className="space-y-2 border-t border-sidebar-border p-4">
-          <button onClick={signOut} className="flex items-center gap-2 text-xs text-sidebar-foreground/70 hover:text-sidebar-foreground">
+          <button
+            onClick={signOut}
+            className="flex items-center gap-2 text-xs text-sidebar-foreground/70 hover:text-sidebar-foreground"
+          >
             <LogOut className="h-3 w-3" /> Sign out
           </button>
         </div>
@@ -84,17 +85,23 @@ export function RoleShell({
                 <p className="text-xs font-semibold">{ROLE_LABEL[role]}</p>
               </div>
             </div>
-            <button onClick={signOut} className="text-xs opacity-70">Sign out</button>
+            <button onClick={signOut} className="text-xs opacity-70">
+              Sign out
+            </button>
           </div>
           <div className="-mx-px flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {items.map(n => {
-              const active = n.exact ? pathname === n.to : pathname === n.to || pathname.startsWith(n.to + "/");
+            {items.map((n) => {
+              const active = n.exact
+                ? pathname === n.to
+                : pathname === n.to || pathname.startsWith(n.to + "/");
               return (
                 <Link
                   key={n.to}
                   to={n.to}
                   className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                    active ? "bg-primary text-primary-foreground" : "bg-white/10 text-sidebar-foreground/80"
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-white/10 text-sidebar-foreground/80"
                   }`}
                 >
                   {n.label}
@@ -163,9 +170,19 @@ export function StatCard({
   }[tone];
   return (
     <div className={`rounded-2xl p-5 shadow-card ${toneCls}`}>
-      <p className={`text-xs font-medium ${tone === "default" ? "text-muted-foreground" : "opacity-80"}`}>{label}</p>
+      <p
+        className={`text-xs font-medium ${tone === "default" ? "text-muted-foreground" : "opacity-80"}`}
+      >
+        {label}
+      </p>
       <p className="mt-2 font-display text-2xl font-bold tracking-tight">{value}</p>
-      {sub && <p className={`mt-1 text-xs ${tone === "default" ? "text-muted-foreground" : "opacity-75"}`}>{sub}</p>}
+      {sub && (
+        <p
+          className={`mt-1 text-xs ${tone === "default" ? "text-muted-foreground" : "opacity-75"}`}
+        >
+          {sub}
+        </p>
+      )}
     </div>
   );
 }
@@ -198,7 +215,9 @@ export function StatusPill({ status }: { status: string }) {
     pending: "bg-warning/20 text-warning-foreground",
   };
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${map[status] || "bg-muted text-muted-foreground"}`}>
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${map[status] || "bg-muted text-muted-foreground"}`}
+    >
       {status}
     </span>
   );
@@ -210,7 +229,12 @@ export function DataTable<T extends { id?: string }>({
   empty = "No records yet.",
 }: {
   rows: T[];
-  columns: { key: string; label: string; render: (row: T) => React.ReactNode; className?: string }[];
+  columns: {
+    key: string;
+    label: string;
+    render: (row: T) => React.ReactNode;
+    className?: string;
+  }[];
   empty?: string;
 }) {
   if (!rows.length) {
@@ -226,16 +250,20 @@ export function DataTable<T extends { id?: string }>({
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             <tr>
-              {columns.map(c => (
-                <th key={c.key} className={`px-4 py-3 ${c.className || ""}`}>{c.label}</th>
+              {columns.map((c) => (
+                <th key={c.key} className={`px-4 py-3 ${c.className || ""}`}>
+                  {c.label}
+                </th>
               ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {rows.map((row, i) => (
               <tr key={(row.id as string) || i} className="hover:bg-muted/30">
-                {columns.map(c => (
-                  <td key={c.key} className={`px-4 py-3 align-middle ${c.className || ""}`}>{c.render(row)}</td>
+                {columns.map((c) => (
+                  <td key={c.key} className={`px-4 py-3 align-middle ${c.className || ""}`}>
+                    {c.render(row)}
+                  </td>
                 ))}
               </tr>
             ))}

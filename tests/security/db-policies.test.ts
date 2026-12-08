@@ -11,9 +11,7 @@ const connectionString =
 
 const skip = !connectionString;
 const client = new Client(
-  connectionString
-    ? { connectionString, ssl: { rejectUnauthorized: false } }
-    : undefined,
+  connectionString ? { connectionString, ssl: { rejectUnauthorized: false } } : undefined,
 );
 
 beforeAll(async () => {

@@ -19,8 +19,16 @@ function makeCode() {
 }
 
 const createInput = z.object({
-  sender: z.object({ name: z.string().min(1), phone: z.string().min(1), address: z.string().optional() }),
-  receiver: z.object({ name: z.string().min(1), phone: z.string().min(1), address: z.string().optional() }),
+  sender: z.object({
+    name: z.string().min(1),
+    phone: z.string().min(1),
+    address: z.string().optional(),
+  }),
+  receiver: z.object({
+    name: z.string().min(1),
+    phone: z.string().min(1),
+    address: z.string().optional(),
+  }),
   description: z.string().optional(),
   weightKg: z.number().positive(),
   fee: z.number().nonnegative(),
@@ -80,7 +88,9 @@ export const listDriverWaybillsFn = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
     const { data, error } = await supabase
       .from("waybills")
-      .select("id, code, sender_name, receiver_name, from_city, to_city, weight_kg, fee, status, created_at")
+      .select(
+        "id, code, sender_name, receiver_name, from_city, to_city, weight_kg, fee, status, created_at",
+      )
       .eq("driver_user_id", userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
@@ -93,7 +103,9 @@ export const listStaffWaybillsFn = createServerFn({ method: "GET" })
     const { supabase } = context;
     const { data, error } = await supabase
       .from("waybills")
-      .select("id, code, sender_name, receiver_name, from_city, to_city, weight_kg, fee, status, created_at")
+      .select(
+        "id, code, sender_name, receiver_name, from_city, to_city, weight_kg, fee, status, created_at",
+      )
       .order("created_at", { ascending: false })
       .limit(200);
     if (error) throw new Error(error.message);
@@ -132,7 +144,10 @@ export const updateWaybillStatusFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { error } = await supabase.from("waybills").update({ status: data.status }).eq("id", data.id);
+    const { error } = await supabase
+      .from("waybills")
+      .update({ status: data.status })
+      .eq("id", data.id);
     if (error) throw new Error(error.message);
     void notifyWaybillStatusChanged(data.id, data.status);
     return { ok: true };

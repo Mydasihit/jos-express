@@ -168,10 +168,15 @@ export async function seedRbacFixtures(client: Client): Promise<void> {
        ($2, $3, $6, $8, $10, now() - interval '2 days', now() - interval '2 days' + interval '4 hours',
         9000, 500, 14, 2, 'completed')`,
     [
-      t.scheduledA, t.completedB, r.josAbuja,
-      p.parkA, p.parkB,
-      u.driverA, u.driverB,
-      v.vehicleA, v.vehicleB,
+      t.scheduledA,
+      t.completedB,
+      r.josAbuja,
+      p.parkA,
+      p.parkB,
+      u.driverA,
+      u.driverB,
+      v.vehicleA,
+      v.vehicleB,
     ],
   );
 
@@ -217,9 +222,13 @@ export async function tearDownRbacFixtures(client: Client): Promise<void> {
   const waybillIds = Object.values(SEED.waybills);
   const routeIds = Object.values(SEED.routes);
 
-  await client.query(`delete from public.waybill_events where waybill_id = ANY($1::uuid[])`, [waybillIds]);
+  await client.query(`delete from public.waybill_events where waybill_id = ANY($1::uuid[])`, [
+    waybillIds,
+  ]);
   await client.query(`delete from public.waybills where id = ANY($1::uuid[])`, [waybillIds]);
-  await client.query(`delete from public.booking_passengers where booking_id = ANY($1::uuid[])`, [bookingIds]);
+  await client.query(`delete from public.booking_passengers where booking_id = ANY($1::uuid[])`, [
+    bookingIds,
+  ]);
   await client.query(`delete from public.bookings where id = ANY($1::uuid[])`, [bookingIds]);
   await client.query(`delete from public.trips where id = ANY($1::uuid[])`, [tripIds]);
   await client.query(`delete from public.vehicles where id = ANY($1::uuid[])`, [vehicleIds]);

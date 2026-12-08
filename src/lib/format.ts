@@ -19,11 +19,46 @@ export type CatalogRoute = {
 export const ROUTES_CATALOG: CatalogRoute[] = [
   { id: "jos-abj", from: "Jos", to: "Abuja", baseFare: 9000, durationHrs: 4, status: "Active" },
   { id: "abj-jos", from: "Abuja", to: "Jos", baseFare: 9000, durationHrs: 4, status: "Active" },
-  { id: "jos-kad", from: "Jos", to: "Kaduna", baseFare: 8500, durationHrs: 4, status: "Coming soon" },
-  { id: "jos-kan", from: "Jos", to: "Kano", baseFare: 12000, durationHrs: 6, status: "Coming soon" },
-  { id: "jos-laf", from: "Jos", to: "Lafia", baseFare: 6500, durationHrs: 3, status: "Coming soon" },
-  { id: "jos-mkd", from: "Jos", to: "Makurdi", baseFare: 10000, durationHrs: 5, status: "Coming soon" },
-  { id: "jos-bau", from: "Jos", to: "Bauchi", baseFare: 7000, durationHrs: 3, status: "Coming soon" },
+  {
+    id: "jos-kad",
+    from: "Jos",
+    to: "Kaduna",
+    baseFare: 8500,
+    durationHrs: 4,
+    status: "Coming soon",
+  },
+  {
+    id: "jos-kan",
+    from: "Jos",
+    to: "Kano",
+    baseFare: 12000,
+    durationHrs: 6,
+    status: "Coming soon",
+  },
+  {
+    id: "jos-laf",
+    from: "Jos",
+    to: "Lafia",
+    baseFare: 6500,
+    durationHrs: 3,
+    status: "Coming soon",
+  },
+  {
+    id: "jos-mkd",
+    from: "Jos",
+    to: "Makurdi",
+    baseFare: 10000,
+    durationHrs: 5,
+    status: "Coming soon",
+  },
+  {
+    id: "jos-bau",
+    from: "Jos",
+    to: "Bauchi",
+    baseFare: 7000,
+    durationHrs: 3,
+    status: "Coming soon",
+  },
 ];
 
 export const formatNGN = (n: number) => "₦" + Math.round(n).toLocaleString("en-NG");
@@ -40,7 +75,11 @@ export function formatTime(iso: string | null | undefined) {
 
 export function formatDay(iso: string | null | undefined) {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-NG", { weekday: "short", month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString("en-NG", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
 }
 
 export function waybillFee(weightKg: number) {

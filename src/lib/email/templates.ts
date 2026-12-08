@@ -147,7 +147,10 @@ export function departureReminderEmail(input: {
      ])}
      <p style="margin:12px 0 0;color:${MUTED};font-size:13px;">Arrive 30 minutes early with cash for the fare, plus a valid ID.</p>`,
   );
-  return { subject: `Reminder: your trip to ${input.destination} leaves at ${fmtWhen(input.departAt)}`, html };
+  return {
+    subject: `Reminder: your trip to ${input.destination} leaves at ${fmtWhen(input.departAt)}`,
+    html,
+  };
 }
 
 // ---------- Driver-facing ----------

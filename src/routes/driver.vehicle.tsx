@@ -41,7 +41,8 @@ function DriverVehicle() {
           <div className="rounded-2xl bg-card p-5 shadow-card">
             <h3 className="font-display text-sm font-bold">Documents</h3>
             <p className="mt-3 text-sm text-muted-foreground">
-              Document tracking (roadworthiness, insurance, inspections) is coming soon. For now, keep hard copies on you at all times.
+              Document tracking (roadworthiness, insurance, inspections) is coming soon. For now,
+              keep hard copies on you at all times.
             </p>
           </div>
         </div>
@@ -51,5 +52,10 @@ function DriverVehicle() {
 }
 
 function Row({ k, v, right }: { k: string; v: string; right?: React.ReactNode }) {
-  return <div className="flex items-center justify-between text-sm"><dt className="text-muted-foreground">{k}</dt><dd className="font-medium">{right ?? v}</dd></div>;
+  return (
+    <div className="flex items-center justify-between text-sm">
+      <dt className="text-muted-foreground">{k}</dt>
+      <dd className="font-medium">{right ?? v}</dd>
+    </div>
+  );
 }

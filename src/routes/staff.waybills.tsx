@@ -20,12 +20,16 @@ function StaffWaybills() {
           rows={data}
           empty="No waybills registered yet."
           columns={[
-            { key: "id", label: "Ref", render: (r) => <span className="font-mono text-xs">{r.code}</span> },
+            {
+              key: "id",
+              label: "Ref",
+              render: (r) => <span className="font-mono text-xs">{r.code}</span>,
+            },
             { key: "route", label: "Route", render: (r) => `${r.from_city} → ${r.to_city}` },
             { key: "sender", label: "Sender", render: (r) => r.sender_name },
             { key: "receiver", label: "Receiver", render: (r) => r.receiver_name },
-            { key: "fee", label: "Fee", render: r => formatNGN(r.fee) },
-            { key: "status", label: "Status", render: r => <StatusPill status={r.status} /> },
+            { key: "fee", label: "Fee", render: (r) => formatNGN(r.fee) },
+            { key: "status", label: "Status", render: (r) => <StatusPill status={r.status} /> },
           ]}
         />
       </div>

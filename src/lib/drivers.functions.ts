@@ -9,7 +9,9 @@ export const listDriverTripsFn = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
     const { data, error } = await supabase
       .from("trips")
-      .select("id, depart_at, arrive_at, fare, capacity, seats_taken, status, routes(origin, destination)")
+      .select(
+        "id, depart_at, arrive_at, fare, capacity, seats_taken, status, routes(origin, destination)",
+      )
       .eq("driver_user_id", userId)
       .order("depart_at", { ascending: false })
       .limit(50);
@@ -39,7 +41,10 @@ export const setTripStatusFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { error } = await supabase.from("trips").update({ status: data.status }).eq("id", data.tripId);
+    const { error } = await supabase
+      .from("trips")
+      .update({ status: data.status })
+      .eq("id", data.tripId);
     if (error) throw new Error(error.message);
     void notifyTripStatusChanged(data.tripId, data.status);
     return { ok: true };
@@ -52,7 +57,9 @@ export const listDriverEarningsFn = createServerFn({ method: "GET" })
     // Trips assigned to me + total booked revenue per trip.
     const { data: trips, error } = await supabase
       .from("trips")
-      .select("id, depart_at, fare, booking_fee, capacity, seats_taken, status, routes(origin, destination)")
+      .select(
+        "id, depart_at, fare, booking_fee, capacity, seats_taken, status, routes(origin, destination)",
+      )
       .eq("driver_user_id", userId)
       .order("depart_at", { ascending: false })
       .limit(30);
@@ -85,11 +92,20 @@ export const listDriverPassengersFn = createServerFn({ method: "GET" })
     const { supabase } = context;
     const { data: rows, error } = await supabase
       .from("bookings")
-      .select("id, reference, seats, status, channel, booking_passengers(full_name, phone, seat_no, checked_in)")
+      .select(
+        "id, reference, seats, status, channel, booking_passengers(full_name, phone, seat_no, checked_in)",
+      )
       .eq("trip_id", data.tripId)
       .neq("status", "cancelled");
     if (error) throw new Error(error.message);
-    const out: Array<{ reference: string; seat_no: number; name: string; phone: string | null; checked_in: boolean; status: string }> = [];
+    const out: Array<{
+      reference: string;
+      seat_no: number;
+      name: string;
+      phone: string | null;
+      checked_in: boolean;
+      status: string;
+    }> = [];
     for (const b of (rows ?? []) as any[]) {
       for (const p of (b.booking_passengers ?? []) as any[]) {
         out.push({
@@ -113,7 +129,9 @@ export const parkListDriversFn = createServerFn({ method: "GET" })
     const { supabase } = context;
     const { data, error } = await supabase
       .from("drivers")
-      .select("id, user_id, license_no, rating, trips_count, verification, park_id, parks(name), profiles!drivers_user_id_fkey(full_name, phone)")
+      .select(
+        "id, user_id, license_no, rating, trips_count, verification, park_id, parks(name), profiles!drivers_user_id_fkey(full_name, phone)",
+      )
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return (data ?? []).map((d: any) => ({
@@ -147,7 +165,9 @@ export const parkListStaffFn = createServerFn({ method: "GET" })
     const { supabase } = context;
     const { data, error } = await supabase
       .from("park_staff")
-      .select("id, user_id, park_id, staff_role, status, created_at, parks(name), profiles!park_staff_user_id_fkey(full_name, phone)")
+      .select(
+        "id, user_id, park_id, staff_role, status, created_at, parks(name), profiles!park_staff_user_id_fkey(full_name, phone)",
+      )
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return (data ?? []).map((s: any) => ({
@@ -167,7 +187,9 @@ export const parkListDeparturesFn = createServerFn({ method: "GET" })
     const { supabase } = context;
     const { data, error } = await supabase
       .from("trips")
-      .select("id, depart_at, capacity, seats_taken, status, routes(origin, destination), parks(name), vehicles(plate)")
+      .select(
+        "id, depart_at, capacity, seats_taken, status, routes(origin, destination), parks(name), vehicles(plate)",
+      )
       .gte("depart_at", new Date(Date.now() - 6 * 3600 * 1000).toISOString())
       .order("depart_at", { ascending: true })
       .limit(50);
@@ -207,7 +229,9 @@ export const adminListDriversFn = createServerFn({ method: "GET" })
     const { supabase } = context;
     const { data, error } = await supabase
       .from("drivers")
-      .select("id, user_id, license_no, rating, trips_count, verification, park_id, parks(name), profiles!drivers_user_id_fkey(full_name, phone)")
+      .select(
+        "id, user_id, license_no, rating, trips_count, verification, park_id, parks(name), profiles!drivers_user_id_fkey(full_name, phone)",
+      )
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return (data ?? []).map((d: any) => ({

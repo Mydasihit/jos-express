@@ -22,7 +22,9 @@ export const listManifestTripsFn = createServerFn({ method: "GET" })
     const end = new Date(`${data.date}T23:59:59Z`).toISOString();
     const { data: rows, error } = await supabase
       .from("trips")
-      .select("id,depart_at,capacity,seats_taken,status,routes!inner(origin,destination),parks(name)")
+      .select(
+        "id,depart_at,capacity,seats_taken,status,routes!inner(origin,destination),parks(name)",
+      )
       .gte("depart_at", start)
       .lte("depart_at", end)
       .order("depart_at", { ascending: true });
@@ -76,7 +78,9 @@ export const getManifestFn = createServerFn({ method: "GET" })
     const { supabase } = context;
     const { data: tripRow, error: tErr } = await supabase
       .from("trips")
-      .select("id,depart_at,arrive_at,capacity,seats_taken,fare,status,routes!inner(origin,destination),parks(name,address),vehicles(plate,type)")
+      .select(
+        "id,depart_at,arrive_at,capacity,seats_taken,fare,status,routes!inner(origin,destination),parks(name,address),vehicles(plate,type)",
+      )
       .eq("id", data.tripId)
       .maybeSingle();
     if (tErr) throw new Error(tErr.message);
@@ -130,7 +134,13 @@ export const getManifestFn = createServerFn({ method: "GET" })
 export const setPassengerCheckedInFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
-    z.object({ bookingId: z.string(), seatNo: z.number().int().positive(), checkedIn: z.boolean() }).parse(input),
+    z
+      .object({
+        bookingId: z.string(),
+        seatNo: z.number().int().positive(),
+        checkedIn: z.boolean(),
+      })
+      .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;

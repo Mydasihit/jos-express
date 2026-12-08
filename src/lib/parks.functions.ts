@@ -95,9 +95,12 @@ export const getMyParkFn = createServerFn({ method: "GET" })
       .select("park_id, staff_role, parks(id, name, address, status)")
       .eq("user_id", userId);
     if (error) throw new Error(error.message);
-    return (data ?? [])
-      .map((r: any) => r.parks)
-      .filter(Boolean) as Array<{ id: string; name: string; address: string; status: string }>;
+    return (data ?? []).map((r: any) => r.parks).filter(Boolean) as Array<{
+      id: string;
+      name: string;
+      address: string;
+      status: string;
+    }>;
   });
 
 // Super-admin: platform-wide routes CRUD.

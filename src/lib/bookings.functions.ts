@@ -156,7 +156,9 @@ export const getMyBookingsFn = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
     const { data, error } = await supabase
       .from("bookings")
-      .select("id, reference, seats, total, status, created_at, trips(depart_at, fare, routes(origin, destination))")
+      .select(
+        "id, reference, seats, total, status, created_at, trips(depart_at, fare, routes(origin, destination))",
+      )
       .eq("passenger_user_id", userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
@@ -180,7 +182,9 @@ export const getBookingByRefFn = createServerFn({ method: "GET" })
     const { supabase } = context;
     const { data: booking, error } = await supabase
       .from("bookings")
-      .select("id, reference, seats, total, status, created_at, trip_id, trips(depart_at, arrive_at, fare, routes(origin, destination), parks(name, address))")
+      .select(
+        "id, reference, seats, total, status, created_at, trip_id, trips(depart_at, arrive_at, fare, routes(origin, destination), parks(name, address))",
+      )
       .eq("reference", data.reference)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -204,7 +208,12 @@ export const getBookingByRefFn = createServerFn({ method: "GET" })
       arrive_at: b.trips?.arrive_at ?? null,
       park_name: b.trips?.parks?.name ?? null,
       park_address: b.trips?.parks?.address ?? null,
-      passengers: (pax ?? []) as { full_name: string; phone: string | null; seat_no: number; checked_in: boolean }[],
+      passengers: (pax ?? []) as {
+        full_name: string;
+        phone: string | null;
+        seat_no: number;
+        checked_in: boolean;
+      }[],
     };
   });
 

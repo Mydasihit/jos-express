@@ -52,7 +52,9 @@ export async function sendEmail(input: SendEmailInput): Promise<{ ok: boolean; e
     });
     if (!res.ok) {
       const body = await res.text();
-      console.error(`[email] Resend send failed [${res.status}] to=${clean.join(",")} subject="${input.subject}": ${body}`);
+      console.error(
+        `[email] Resend send failed [${res.status}] to=${clean.join(",")} subject="${input.subject}": ${body}`,
+      );
       return { ok: false, error: `resend_${res.status}` };
     }
     return { ok: true };

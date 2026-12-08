@@ -25,11 +25,20 @@ function adminRecipients(): string[] {
     .filter(Boolean);
 }
 
-async function notifyAdminInternal(event: string, summary: string, fields?: Array<[string, string]>) {
+async function notifyAdminInternal(
+  event: string,
+  summary: string,
+  fields?: Array<[string, string]>,
+) {
   const to = adminRecipients();
   if (to.length === 0) return;
   const t = adminAlertEmail({ event, summary, fields });
-  await sendEmail({ to, subject: t.subject, html: t.html, tags: [{ name: "type", value: "admin_alert" }] });
+  await sendEmail({
+    to,
+    subject: t.subject,
+    html: t.html,
+    tags: [{ name: "type", value: "admin_alert" }],
+  });
 }
 
 // --- Public admin alert (called from client after non-server events) ---
@@ -40,7 +49,10 @@ export const notifyAdminFn = createServerFn({ method: "POST" })
       .object({
         event: z.string().min(1).max(80),
         summary: z.string().min(1).max(200),
-        fields: z.array(z.tuple([z.string(), z.string()])).max(20).optional(),
+        fields: z
+          .array(z.tuple([z.string(), z.string()]))
+          .max(20)
+          .optional(),
       })
       .parse(input),
   )
@@ -70,7 +82,10 @@ export const sendWelcomeIfNeededFn = createServerFn({ method: "POST" })
       tags: [{ name: "type", value: "welcome" }],
     });
     if (res.ok) {
-      await supabase.from("profiles").update({ welcomed_at: new Date().toISOString() }).eq("id", userId);
+      await supabase
+        .from("profiles")
+        .update({ welcomed_at: new Date().toISOString() })
+        .eq("id", userId);
       await notifyAdminInternal("new_user", `New user signed up: ${p.email}`, [
         ["Name", p.full_name ?? "(no name)"],
         ["Email", p.email],
@@ -186,7 +201,9 @@ export async function notifyBookingCheckedIn(bookingId: string) {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: b } = await supabaseAdmin
       .from("bookings")
-      .select("id, reference, seats, passenger_user_id, trips(routes(origin, destination), parks(name))")
+      .select(
+        "id, reference, seats, passenger_user_id, trips(routes(origin, destination), parks(name))",
+      )
       .eq("id", bookingId)
       .maybeSingle();
     if (!b || !b.passenger_user_id) return;
@@ -254,14 +271,20 @@ export async function notifyTripStatusChanged(tripId: string, status: string) {
 }
 
 // --- Departure reminder (used by pg_cron hook) ---
-export async function notifyDepartureReminderPush(passengerUserId: string, opts: {
-  reference: string;
-  origin: string;
-  destination: string;
-  departAt: string;
-}) {
+export async function notifyDepartureReminderPush(
+  passengerUserId: string,
+  opts: {
+    reference: string;
+    origin: string;
+    destination: string;
+    departAt: string;
+  },
+) {
   try {
-    const when = new Date(opts.departAt).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit" });
+    const when = new Date(opts.departAt).toLocaleTimeString("en-NG", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
     await sendPush({
       userIds: [passengerUserId],
       title: "Departure reminder ⏰",
@@ -280,7 +303,9 @@ export async function notifyWaybillCreated(waybillId: string) {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: w } = await supabaseAdmin
       .from("waybills")
-      .select("id, code, sender_user_id, sender_name, receiver_name, from_city, to_city, weight_kg, fee")
+      .select(
+        "id, code, sender_user_id, sender_name, receiver_name, from_city, to_city, weight_kg, fee",
+      )
       .eq("id", waybillId)
       .maybeSingle();
     if (!w) return;
@@ -328,7 +353,9 @@ export async function notifyWaybillStatusChanged(waybillId: string, status: stri
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: w } = await supabaseAdmin
       .from("waybills")
-      .select("id, code, sender_user_id, sender_name, receiver_name, receiver_phone, from_city, to_city")
+      .select(
+        "id, code, sender_user_id, sender_name, receiver_name, receiver_phone, from_city, to_city",
+      )
       .eq("id", waybillId)
       .maybeSingle();
     if (!w) return;
@@ -363,6 +390,10 @@ export async function notifyWaybillStatusChanged(waybillId: string, status: stri
 }
 
 // --- Park / driver / role events (fired from admin flows) ---
-export async function notifyPlatformEvent(event: string, summary: string, fields?: Array<[string, string]>) {
+export async function notifyPlatformEvent(
+  event: string,
+  summary: string,
+  fields?: Array<[string, string]>,
+) {
   await notifyAdminInternal(event, summary, fields);
 }

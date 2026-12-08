@@ -15,8 +15,10 @@ function DriverTrips() {
   const update = useServerFn(setTripStatusFn);
   const { data: trips = [] } = useQuery({ queryKey: ["driver", "trips"], queryFn: () => list() });
   const mut = useMutation({
-    mutationFn: (v: { tripId: string; status: "scheduled" | "boarding" | "departed" | "completed" | "cancelled" }) =>
-      update({ data: v }),
+    mutationFn: (v: {
+      tripId: string;
+      status: "scheduled" | "boarding" | "departed" | "completed" | "cancelled";
+    }) => update({ data: v }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["driver", "trips"] }),
   });
 
@@ -29,21 +31,30 @@ function DriverTrips() {
 
   return (
     <>
-      <PageHeader
-        title="Trips"
-        subtitle="Manage your scheduled departures"
-      />
+      <PageHeader title="Trips" subtitle="Manage your scheduled departures" />
       <div className="space-y-6 p-6">
         <DataTable
           rows={trips}
           columns={[
-            { key: "route", label: "Route", render: r => <span className="font-semibold">{r.from} → {r.to}</span> },
-            { key: "date", label: "Date", render: r => formatDate(r.depart_at, { dateStyle: "medium" }) },
-            { key: "dep", label: "Depart", render: r => formatTime(r.depart_at) },
-            { key: "arr", label: "Arrive", render: r => formatTime(r.arrive_at) },
-            { key: "seats", label: "Seats sold", render: r => `${r.seats_taken}/${r.capacity}` },
-            { key: "fare", label: "Fare", render: r => formatNGN(r.fare) },
-            { key: "status", label: "Status", render: r => <StatusPill status={r.status} /> },
+            {
+              key: "route",
+              label: "Route",
+              render: (r) => (
+                <span className="font-semibold">
+                  {r.from} → {r.to}
+                </span>
+              ),
+            },
+            {
+              key: "date",
+              label: "Date",
+              render: (r) => formatDate(r.depart_at, { dateStyle: "medium" }),
+            },
+            { key: "dep", label: "Depart", render: (r) => formatTime(r.depart_at) },
+            { key: "arr", label: "Arrive", render: (r) => formatTime(r.arrive_at) },
+            { key: "seats", label: "Seats sold", render: (r) => `${r.seats_taken}/${r.capacity}` },
+            { key: "fare", label: "Fare", render: (r) => formatNGN(r.fare) },
+            { key: "status", label: "Status", render: (r) => <StatusPill status={r.status} /> },
             {
               key: "action",
               label: "",

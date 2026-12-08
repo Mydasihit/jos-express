@@ -71,7 +71,11 @@ export const adminPwaFunnelFn = createServerFn({ method: "GET" })
       .order("created_at", { ascending: true })
       .limit(10000);
     if (error) throw new Error(error.message);
-    const rows = (data ?? []) as Array<{ event: string; platform: string | null; created_at: string }>;
+    const rows = (data ?? []) as Array<{
+      event: string;
+      platform: string | null;
+      created_at: string;
+    }>;
 
     const totals: Record<InstallEventName, number> = {
       prompt_shown: 0,
@@ -103,7 +107,8 @@ export const adminPwaFunnelFn = createServerFn({ method: "GET" })
     const dismissRate = totals.prompt_shown > 0 ? totals.prompt_dismissed / totals.prompt_shown : 0;
     const installRate = impressions > 0 ? totals.installed / impressions : 0;
     const iosGuideRate = impressions > 0 ? totals.ios_guide_shown / impressions : 0;
-    const iosVerifyRate = totals.ios_guide_shown > 0 ? totals.install_verified / totals.ios_guide_shown : 0;
+    const iosVerifyRate =
+      totals.ios_guide_shown > 0 ? totals.install_verified / totals.ios_guide_shown : 0;
 
     return {
       totals: { ...totals, total: rows.length },

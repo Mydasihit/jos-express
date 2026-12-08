@@ -25,11 +25,15 @@ export type StaffTodayTrip = {
 export const getStaffTodayFn = createServerFn({ method: "GET" }).handler(async () => {
   const sb = publicClient();
   const now = new Date();
-  const start = new Date(now); start.setUTCHours(0, 0, 0, 0);
-  const end = new Date(now); end.setUTCHours(23, 59, 59, 999);
+  const start = new Date(now);
+  start.setUTCHours(0, 0, 0, 0);
+  const end = new Date(now);
+  end.setUTCHours(23, 59, 59, 999);
   const { data, error } = await sb
     .from("trips")
-    .select("id,depart_at,fare,booking_fee,capacity,seats_taken,status,routes!inner(origin,destination),parks(name)")
+    .select(
+      "id,depart_at,fare,booking_fee,capacity,seats_taken,status,routes!inner(origin,destination),parks(name)",
+    )
     .gte("depart_at", start.toISOString())
     .lte("depart_at", end.toISOString())
     .order("depart_at", { ascending: true });
@@ -87,10 +91,17 @@ export const getAdminOverviewFn = createServerFn({ method: "GET" })
     const parksApproved = (parks.data ?? []).filter((p: any) => p.status === "approved").length;
     const parksPending = (parks.data ?? []).filter((p: any) => p.status === "pending").length;
     const driversTotal = (drivers.data ?? []).length;
-    const driversVerified = (drivers.data ?? []).filter((d: any) => d.verification === "verified").length;
-    const tripsScheduled = (trips.data ?? []).filter((t: any) => t.status === "scheduled" || t.status === "boarding").length;
+    const driversVerified = (drivers.data ?? []).filter(
+      (d: any) => d.verification === "verified",
+    ).length;
+    const tripsScheduled = (trips.data ?? []).filter(
+      (t: any) => t.status === "scheduled" || t.status === "boarding",
+    ).length;
     const seatsSold = (trips.data ?? []).reduce((s: number, t: any) => s + (t.seats_taken ?? 0), 0);
-    const platformRevenue = (trips.data ?? []).reduce((s: number, t: any) => s + (t.seats_taken ?? 0) * (t.booking_fee ?? 0), 0);
+    const platformRevenue = (trips.data ?? []).reduce(
+      (s: number, t: any) => s + (t.seats_taken ?? 0) * (t.booking_fee ?? 0),
+      0,
+    );
     const bookingsTotal = (bookings.data ?? []).length;
 
     const byDay = new Map<string, { day: string; revenue: number; trips: number }>();
@@ -120,7 +131,13 @@ export const getAdminOverviewFn = createServerFn({ method: "GET" })
   });
 
 export type DriverOverview = {
-  driver: { id: string; rating: number; trips_count: number; verification: string; license_no: string | null } | null;
+  driver: {
+    id: string;
+    rating: number;
+    trips_count: number;
+    verification: string;
+    license_no: string | null;
+  } | null;
   vehicle: { id: string; plate: string; type: string; capacity: number } | null;
   upcoming: Array<{
     id: string;

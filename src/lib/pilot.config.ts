@@ -20,12 +20,15 @@ export const PILOT = {
   /** How late a guaranteed departure may leave, shown to customers. */
   departureWindowMinutes: 30,
 
-  /** Bank account customers transfer to. FILL THESE IN before launch. */
+  /** Bank account customers transfer to. */
   bank: {
-    bankName: "[BANK NAME]",
-    accountName: "[ACCOUNT NAME]",
-    accountNumber: "[ACCOUNT NUMBER]",
+    bankName: "UBA",
+    accountName: "YARIES DIGITAL LABS",
+    accountNumber: "1031839199",
   },
+
+  /** Abuja drop-off point shown on Jos → Abuja departures. */
+  abujaDropoff: "Jabi",
 
   /** WhatsApp line for payment proof and support, international format, digits only. */
   whatsappNumber: "2348064103799",

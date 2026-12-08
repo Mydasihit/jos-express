@@ -21,11 +21,7 @@ function isRefusedContext(): { refused: boolean; reason?: string } {
   if (host.startsWith("id-preview--") || host.startsWith("preview--")) {
     return { refused: true, reason: "lovable-preview-host" };
   }
-  const previewHostSuffixes = [
-    "lovableproject.com",
-    "lovableproject-dev.com",
-    "beta.lovable.dev",
-  ];
+  const previewHostSuffixes = ["lovableproject.com", "lovableproject-dev.com", "beta.lovable.dev"];
   if (previewHostSuffixes.some((s) => host === s || host.endsWith("." + s))) {
     return { refused: true, reason: "lovable-preview-suffix" };
   }

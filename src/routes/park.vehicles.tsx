@@ -19,11 +19,15 @@ function ParkVehicles() {
           rows={data as any[]}
           empty="No vehicles registered yet."
           columns={[
-            { key: "plate", label: "Plate", render: r => <span className="font-mono font-semibold">{r.plate}</span> },
-            { key: "type", label: "Type", render: r => r.type },
-            { key: "cap", label: "Capacity", render: r => `${r.capacity} seats` },
+            {
+              key: "plate",
+              label: "Plate",
+              render: (r) => <span className="font-mono font-semibold">{r.plate}</span>,
+            },
+            { key: "type", label: "Type", render: (r) => r.type },
+            { key: "cap", label: "Capacity", render: (r) => `${r.capacity} seats` },
             { key: "park", label: "Park", render: (r: any) => r.parks?.name ?? "—" },
-            { key: "status", label: "Status", render: r => <StatusPill status={r.status} /> },
+            { key: "status", label: "Status", render: (r) => <StatusPill status={r.status} /> },
           ]}
         />
       </div>
