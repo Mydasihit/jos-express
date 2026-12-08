@@ -52,6 +52,15 @@ export type Database = {
       }
       bookings: {
         Row: {
+          admin_note: string | null
+          cancel_reason: string | null
+          cancelled_at: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          paid_at: string | null
+          payment_method: string | null
+          refund_due: boolean
+          source: string | null
           channel: Database["public"]["Enums"]["booking_channel"]
           created_at: string
           id: string
@@ -64,6 +73,15 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          admin_note?: string | null
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          refund_due?: boolean
+          source?: string | null
           channel?: Database["public"]["Enums"]["booking_channel"]
           created_at?: string
           id?: string
@@ -75,6 +93,15 @@ export type Database = {
           trip_id: string
         }
         Update: {
+          admin_note?: string | null
+          cancel_reason?: string | null
+          cancelled_at?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          refund_due?: boolean
+          source?: string | null
           channel?: Database["public"]["Enums"]["booking_channel"]
           created_at?: string
           id?: string
@@ -303,6 +330,10 @@ export type Database = {
       trips: {
         Row: {
           arrive_at: string | null
+          booking_cutoff_at: string | null
+          dropoff_point: string | null
+          guarantee_cost: number
+          guaranteed: boolean
           booking_fee: number
           capacity: number
           created_at: string
@@ -320,6 +351,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           arrive_at?: string | null
+          booking_cutoff_at?: string | null
+          dropoff_point?: string | null
+          guarantee_cost?: number
+          guaranteed?: boolean
           booking_fee?: number
           capacity?: number
           created_at?: string
@@ -336,6 +371,10 @@ export type Database = {
         }
         Update: {
           arrive_at?: string | null
+          booking_cutoff_at?: string | null
+          dropoff_point?: string | null
+          guarantee_cost?: number
+          guaranteed?: boolean
           booking_fee?: number
           capacity?: number
           created_at?: string
@@ -548,7 +587,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      pilot_create_booking: {
+        Args: {
+          _contact_name: string
+          _contact_phone: string
+          _hold_minutes?: number
+          _passengers: Json
+          _seats: number[]
+          _source: string
+          _trip_id: string
+        }
+        Returns: {
+          o_booking_id: string
+          o_hold_until: string
+          o_reference: string
+          o_total: number
+        }[]
+      }
+      pilot_expire_reservations: {
+        Args: { _hold_minutes?: number }
+        Returns: number
+      }
     }
     Enums: {
       app_role:
@@ -566,6 +625,7 @@ export type Database = {
         | "completed"
         | "cancelled"
         | "refunded"
+        | "no_show"
       park_status: "approved" | "pending" | "suspended"
       trip_status:
         | "scheduled"
@@ -724,6 +784,7 @@ export const Constants = {
         "completed",
         "cancelled",
         "refunded",
+        "no_show",
       ],
       park_status: ["approved", "pending", "suspended"],
       trip_status: [

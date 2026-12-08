@@ -1,21 +1,22 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { getTripFn } from "@/lib/trips.functions";
-import { createBookingFn } from "@/lib/bookings.functions";
+import { createGuestBookingFn } from "@/lib/pilot.functions";
 import { formatNGN } from "@/lib/format";
-import { useAuth } from "@/hooks/use-auth";
+import { PILOT, fmtLagosDateTime, fmtLagosTime, seatLabel, toIntlPhone } from "@/lib/pilot.config";
+import { getSource, rememberTicket } from "@/lib/pilot-browser";
 import { requireOnline } from "@/pwa/require-online";
-import { Loader2, MapPin } from "lucide-react";
+import { Loader2, ShieldCheck, Clock, Landmark } from "lucide-react";
 
 const search = z.object({ seats: z.string().default("") });
 
 export const Route = createFileRoute("/trip/$tripId/pay")({
   validateSearch: (s) => search.parse(s),
-  head: () => ({ meta: [{ title: "Confirm reservation — Jos Express" }] }),
+  head: () => ({ meta: [{ title: "Your details — Jos Express" }] }),
   component: PayPage,
 });
 
@@ -23,9 +24,8 @@ function PayPage() {
   const { tripId } = Route.useParams();
   const { seats } = Route.useSearch();
   const navigate = useNavigate();
-  const auth = useAuth();
   const get = useServerFn(getTripFn);
-  const create = useServerFn(createBookingFn);
+  const create = useServerFn(createGuestBookingFn);
 
   const { data: trip } = useQuery({
     queryKey: ["trip", tripId],
@@ -36,16 +36,12 @@ function PayPage() {
     .split(",")
     .map((s: string) => Number(s))
     .filter((n: number) => Number.isFinite(n) && n > 0);
-  type Pax = { name: string; phone: string };
-  const [passengers, setPassengers] = useState<Pax[]>(() => seatNums.map(() => ({ name: "", phone: "" })));
 
-  // Gate: send to /auth if not signed in. Preserve where we came from in sessionStorage.
-  useEffect(() => {
-    if (!auth.loading && !auth.user) {
-      sessionStorage.setItem("jos.afterAuth", window.location.pathname + window.location.search);
-      navigate({ to: "/auth" });
-    }
-  }, [auth.loading, auth.user, navigate]);
+  const [contactName, setContactName] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [others, setOthers] = useState<string[]>(() => seatNums.slice(1).map(() => ""));
+  const [agreed, setAgreed] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const mutation = useMutation({
     mutationFn: () =>
@@ -53,13 +49,16 @@ function PayPage() {
         data: {
           tripId,
           seats: seatNums,
-          passengers: passengers.map((p, i) => ({
-            name: p.name || auth.user?.user_metadata?.full_name || `Passenger ${i + 1}`,
-            phone: p.phone || auth.user?.user_metadata?.phone || "+234 800 000 0000",
+          contactName: contactName.trim(),
+          contactPhone: contactPhone.trim(),
+          passengers: seatNums.map((_, i) => ({
+            name: (i === 0 ? contactName : others[i - 1] || "").trim(),
           })),
+          source: getSource(),
         },
       }),
     onSuccess: ({ reference }) => {
+      rememberTicket(reference);
       navigate({ to: "/booking/$ref", params: { ref: reference } });
     },
   });
@@ -67,72 +66,173 @@ function PayPage() {
   if (!trip) {
     return (
       <MobileShell>
-        <MobileHeader title="Loading checkout…" />
-        <div className="grid h-32 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+        <MobileHeader title="Loading…" />
+        <div className="grid h-32 place-items-center">
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+        </div>
       </MobileShell>
     );
   }
 
   const total = trip.fare * seatNums.length;
-  const pay = (e: React.FormEvent) => {
+
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!requireOnline({ action: "confirm your booking and pay", retry: () => mutation.mutate() })) return;
+    setFormError(null);
+    if (contactName.trim().length < 2) return setFormError("Enter your full name.");
+    if (!toIntlPhone(contactPhone))
+      return setFormError("Enter a valid Nigerian phone number, e.g. 0803 123 4567.");
+    if (others.some((n) => n.trim().length < 2))
+      return setFormError("Enter a name for every seat.");
+    if (!agreed) return setFormError("Please accept the booking terms.");
+    if (!requireOnline({ action: "reserve your seat", retry: () => mutation.mutate() })) return;
     mutation.mutate();
   };
 
   return (
     <MobileShell>
-      <MobileHeader title="Confirm reservation" subtitle={`${trip.from} → ${trip.to}`} />
-      <form onSubmit={pay} className="space-y-4 px-4 py-4">
+      <MobileHeader
+        title="Your details"
+        subtitle={`${trip.from} → ${trip.to} · ${fmtLagosDateTime(trip.depart_at)}`}
+      />
+      <form onSubmit={submit} className="space-y-4 px-4 py-4" noValidate>
         <div className="rounded-2xl bg-card p-4 shadow-card">
-          <h3 className="font-display text-sm font-bold">Passenger details</h3>
+          <h2 className="font-display text-sm font-bold">
+            Lead passenger · {seatLabel(seatNums[0])}
+          </h2>
           <div className="mt-3 space-y-3">
-            {passengers.map((p, i) => (
-              <div key={i} className="rounded-xl border border-border p-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Seat {seatNums[i]}</p>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <input className="input" placeholder="Full name" value={p.name} onChange={(e) => setPassengers((arr) => arr.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
-                  <input className="input" placeholder="Phone" value={p.phone} onChange={(e) => setPassengers((arr) => arr.map((x, j) => (j === i ? { ...x, phone: e.target.value } : x)))} />
-                </div>
-              </div>
-            ))}
+            <label className="block">
+              <span className="text-xs font-medium text-muted-foreground">Full name</span>
+              <input
+                className="input mt-1"
+                autoComplete="name"
+                value={contactName}
+                onChange={(e) => setContactName(e.target.value)}
+                required
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-medium text-muted-foreground">
+                Phone number (WhatsApp)
+              </span>
+              <input
+                className="input mt-1"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="0803 123 4567"
+                value={contactPhone}
+                onChange={(e) => setContactPhone(e.target.value)}
+                required
+              />
+              <span className="mt-1 block text-[11px] text-muted-foreground">
+                We send your ticket and reminders here.
+              </span>
+            </label>
           </div>
-        </div>
-
-        <div className="rounded-2xl bg-primary-soft p-4 text-sm">
-          <div className="flex items-start gap-3">
-            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-            <div>
-              <p className="font-display text-sm font-semibold text-primary">Pay at the park</p>
-              <p className="mt-1 text-xs text-primary/80">
-                Reserve your seat now and pay {formatNGN(total)} in cash at{" "}
-                {trip.park_name ?? "the departure park"} before boarding. Bring your QR ticket.
-              </p>
-            </div>
-          </div>
+          {seatNums.slice(1).map((seat, i) => (
+            <label key={seat} className="mt-3 block">
+              <span className="text-xs font-medium text-muted-foreground">
+                Passenger name · {seatLabel(seat)}
+              </span>
+              <input
+                className="input mt-1"
+                value={others[i] ?? ""}
+                onChange={(e) =>
+                  setOthers((arr) => arr.map((x, j) => (j === i ? e.target.value : x)))
+                }
+                required
+              />
+            </label>
+          ))}
         </div>
 
         <div className="rounded-2xl bg-card p-4 shadow-card">
-          <h3 className="font-display text-sm font-bold">Summary</h3>
+          <h2 className="font-display text-sm font-bold">Summary</h2>
           <dl className="mt-3 space-y-2 text-sm">
-            <Row k="Departure" v={new Date(trip.depart_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" })} />
+            <Row k="Departure" v={fmtLagosDateTime(trip.depart_at)} />
+            <Row k="From" v={trip.park_name ?? "—"} />
+            {trip.dropoff_point && <Row k="Drop-off" v={trip.dropoff_point} />}
             <Row k="Seats" v={seatNums.join(", ")} />
-            <Row k={`Fare × ${seatNums.length}`} v={formatNGN(total)} />
+            <Row k={`${formatNGN(trip.fare)} × ${seatNums.length}`} v={formatNGN(total)} />
             <div className="my-2 h-px bg-border" />
-            <Row k="Payable at park" v={formatNGN(total)} bold />
+            <Row k="Total to transfer" v={formatNGN(total)} bold />
           </dl>
         </div>
 
-        {mutation.isError && (
-          <p className="rounded-xl bg-destructive/15 px-3 py-2 text-xs font-medium text-destructive">
-            {(mutation.error as Error).message}
+        <div className="space-y-3 rounded-2xl bg-primary-soft p-4 text-xs text-primary">
+          <p className="flex gap-2">
+            <Landmark className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              <b>Pay by bank transfer.</b> We hold your seat for {PILOT.holdMinutes} minutes.
+              Transfer details and a WhatsApp button for your receipt are on the next screen.
+            </span>
+          </p>
+          <p className="flex gap-2">
+            {trip.guaranteed ? (
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+            ) : (
+              <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+            )}
+            <span>
+              {trip.guaranteed ? (
+                <>
+                  <b>Guaranteed departure.</b> The car leaves between {fmtLagosTime(trip.depart_at)}{" "}
+                  and{" "}
+                  {fmtLagosTime(
+                    new Date(
+                      new Date(trip.depart_at).getTime() + PILOT.departureWindowMinutes * 60_000,
+                    ).toISOString(),
+                  )}
+                  .
+                </>
+              ) : (
+                <>
+                  <b>Priority boarding.</b> You board first; the car leaves when full.
+                </>
+              )}
+            </span>
+          </p>
+        </div>
+
+        <label className="flex min-h-[44px] items-start gap-3 rounded-2xl bg-card p-4 text-xs shadow-card">
+          <input
+            type="checkbox"
+            className="mt-0.5 h-5 w-5 shrink-0"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+          />
+          <span className="text-muted-foreground">
+            I understand:{" "}
+            <b className="text-foreground">free cancellation until 8pm the night before</b>. After
+            that, or if I miss the car, the fare is not refundable. Arrive at the park 15 minutes
+            early.
+          </span>
+        </label>
+
+        {(formError || mutation.isError) && (
+          <p
+            role="alert"
+            className="rounded-xl bg-destructive/15 px-3 py-2 text-xs font-medium text-destructive"
+          >
+            {formError ?? (mutation.error as Error).message}
           </p>
         )}
 
-        <button type="submit" disabled={mutation.isPending} className="grid h-14 w-full place-items-center rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-card disabled:opacity-60">
-          {mutation.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : `Reserve seat${seatNums.length > 1 ? "s" : ""}`}
+        <button
+          type="submit"
+          disabled={mutation.isPending}
+          className="grid h-14 w-full place-items-center rounded-2xl bg-primary text-base font-semibold text-primary-foreground shadow-card disabled:opacity-60"
+        >
+          {mutation.isPending ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            `Hold my seat${seatNums.length > 1 ? "s" : ""} · ${formatNGN(total)}`
+          )}
         </button>
-        <Link to="/" className="block text-center text-xs text-muted-foreground">Cancel</Link>
+        <Link to="/" className="block py-2 text-center text-xs text-muted-foreground">
+          Cancel
+        </Link>
       </form>
     </MobileShell>
   );
@@ -140,9 +240,13 @@ function PayPage() {
 
 function Row({ k, v, bold }: { k: string; v: string; bold?: boolean }) {
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between gap-3">
       <dt className={bold ? "font-semibold" : "text-muted-foreground"}>{k}</dt>
-      <dd className={bold ? "font-display text-base font-bold text-primary" : "font-medium"}>{v}</dd>
+      <dd
+        className={`text-right ${bold ? "font-display text-base font-bold text-primary" : "font-medium"}`}
+      >
+        {v}
+      </dd>
     </div>
   );
 }

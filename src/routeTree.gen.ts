@@ -24,8 +24,10 @@ import { Route as TicketsRouteImport } from './routes/tickets'
 import { Route as WaybillRouteImport } from './routes/waybill'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminComplianceRouteImport } from './routes/admin.compliance'
+import { Route as AdminDeparturesRouteImport } from './routes/admin.departures'
 import { Route as AdminDriversRouteImport } from './routes/admin.drivers'
 import { Route as AdminParksRouteImport } from './routes/admin.parks'
+import { Route as AdminPilotRouteImport } from './routes/admin.pilot'
 import { Route as AdminPwaRouteImport } from './routes/admin.pwa'
 import { Route as AdminRevenueRouteImport } from './routes/admin.revenue'
 import { Route as AdminRoutesRouteImport } from './routes/admin.routes'
@@ -131,6 +133,11 @@ const AdminComplianceRoute = AdminComplianceRouteImport.update({
   path: '/compliance',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminDeparturesRoute = AdminDeparturesRouteImport.update({
+  id: '/departures',
+  path: '/departures',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminDriversRoute = AdminDriversRouteImport.update({
   id: '/drivers',
   path: '/drivers',
@@ -139,6 +146,11 @@ const AdminDriversRoute = AdminDriversRouteImport.update({
 const AdminParksRoute = AdminParksRouteImport.update({
   id: '/parks',
   path: '/parks',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPilotRoute = AdminPilotRouteImport.update({
+  id: '/pilot',
+  path: '/pilot',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminPwaRoute = AdminPwaRouteImport.update({
@@ -303,8 +315,10 @@ export interface FileRoutesByFullPath {
   '/tickets': typeof TicketsRoute
   '/waybill': typeof WaybillRouteWithChildren
   '/admin/compliance': typeof AdminComplianceRoute
+  '/admin/departures': typeof AdminDeparturesRoute
   '/admin/drivers': typeof AdminDriversRoute
   '/admin/parks': typeof AdminParksRoute
+  '/admin/pilot': typeof AdminPilotRoute
   '/admin/pwa': typeof AdminPwaRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/routes': typeof AdminRoutesRoute
@@ -347,8 +361,10 @@ export interface FileRoutesByTo {
   '/tickets': typeof TicketsRoute
   '/waybill': typeof WaybillRouteWithChildren
   '/admin/compliance': typeof AdminComplianceRoute
+  '/admin/departures': typeof AdminDeparturesRoute
   '/admin/drivers': typeof AdminDriversRoute
   '/admin/parks': typeof AdminParksRoute
+  '/admin/pilot': typeof AdminPilotRoute
   '/admin/pwa': typeof AdminPwaRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/routes': typeof AdminRoutesRoute
@@ -396,8 +412,10 @@ export interface FileRoutesById {
   '/tickets': typeof TicketsRoute
   '/waybill': typeof WaybillRouteWithChildren
   '/admin/compliance': typeof AdminComplianceRoute
+  '/admin/departures': typeof AdminDeparturesRoute
   '/admin/drivers': typeof AdminDriversRoute
   '/admin/parks': typeof AdminParksRoute
+  '/admin/pilot': typeof AdminPilotRoute
   '/admin/pwa': typeof AdminPwaRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/routes': typeof AdminRoutesRoute
@@ -446,8 +464,10 @@ export interface FileRouteTypes {
     | '/tickets'
     | '/waybill'
     | '/admin/compliance'
+    | '/admin/departures'
     | '/admin/drivers'
     | '/admin/parks'
+    | '/admin/pilot'
     | '/admin/pwa'
     | '/admin/revenue'
     | '/admin/routes'
@@ -490,8 +510,10 @@ export interface FileRouteTypes {
     | '/tickets'
     | '/waybill'
     | '/admin/compliance'
+    | '/admin/departures'
     | '/admin/drivers'
     | '/admin/parks'
+    | '/admin/pilot'
     | '/admin/pwa'
     | '/admin/revenue'
     | '/admin/routes'
@@ -538,8 +560,10 @@ export interface FileRouteTypes {
     | '/tickets'
     | '/waybill'
     | '/admin/compliance'
+    | '/admin/departures'
     | '/admin/drivers'
     | '/admin/parks'
+    | '/admin/pilot'
     | '/admin/pwa'
     | '/admin/revenue'
     | '/admin/routes'
@@ -699,6 +723,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminComplianceRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/departures': {
+      id: '/admin/departures'
+      path: '/departures'
+      fullPath: '/admin/departures'
+      preLoaderRoute: typeof AdminDeparturesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/drivers': {
       id: '/admin/drivers'
       path: '/drivers'
@@ -711,6 +742,13 @@ declare module '@tanstack/react-router' {
       path: '/parks'
       fullPath: '/admin/parks'
       preLoaderRoute: typeof AdminParksRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/pilot': {
+      id: '/admin/pilot'
+      path: '/pilot'
+      fullPath: '/admin/pilot'
+      preLoaderRoute: typeof AdminPilotRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/pwa': {
@@ -921,8 +959,10 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminComplianceRoute: typeof AdminComplianceRoute
+  AdminDeparturesRoute: typeof AdminDeparturesRoute
   AdminDriversRoute: typeof AdminDriversRoute
   AdminParksRoute: typeof AdminParksRoute
+  AdminPilotRoute: typeof AdminPilotRoute
   AdminPwaRoute: typeof AdminPwaRoute
   AdminRevenueRoute: typeof AdminRevenueRoute
   AdminRoutesRoute: typeof AdminRoutesRoute
@@ -934,8 +974,10 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminComplianceRoute: AdminComplianceRoute,
+  AdminDeparturesRoute: AdminDeparturesRoute,
   AdminDriversRoute: AdminDriversRoute,
   AdminParksRoute: AdminParksRoute,
+  AdminPilotRoute: AdminPilotRoute,
   AdminPwaRoute: AdminPwaRoute,
   AdminRevenueRoute: AdminRevenueRoute,
   AdminRoutesRoute: AdminRoutesRoute,

@@ -1,8 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RoleShell, type NavItem } from "@/components/role-shell";
-import { LayoutDashboard, Building2, Users, UserCog, Map, Wallet, Headphones, ShieldCheck, Rocket, Smartphone } from "lucide-react";
+import {
+  LayoutDashboard,
+  Building2,
+  Users,
+  UserCog,
+  Map,
+  Wallet,
+  Headphones,
+  ShieldCheck,
+  Rocket,
+  Smartphone,
+  ClipboardList,
+  CalendarPlus,
+} from "lucide-react";
 
 const items: NavItem[] = [
+  { to: "/admin/pilot", label: "Pilot desk", icon: ClipboardList },
+  { to: "/admin/departures", label: "Departures", icon: CalendarPlus },
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/setup", label: "Setup wizard", icon: Rocket },
   { to: "/admin/parks", label: "Parks", icon: Building2 },

@@ -1,18 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import type { Database } from "@/integrations/supabase/types";
+import { PILOT, lagosDayBounds } from "./pilot.config";
 
-function publicClient() {
-  return createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-  });
+// Public trip reads go through the service-role client on the server so
+// anonymous visitors see accurate seat availability (bookings are not
+// readable by anon under RLS). Only safe, public fields are returned.
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+async function releaseExpiredHolds() {
+  try {
+    const sb = await admin();
+    await sb.rpc("pilot_expire_reservations", { _hold_minutes: PILOT.holdMinutes });
+  } catch (e) {
+    console.error("[trips] expire holds failed", e);
+  }
 }
 
 const searchInput = z.object({
-  from: z.string(),
-  to: z.string(),
-  date: z.string(), // YYYY-MM-DD
+  from: z.string().max(40),
+  to: z.string().max(40),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
 export type SearchedTrip = {
@@ -26,62 +36,83 @@ export type SearchedTrip = {
   capacity: number;
   seats_taken: number;
   park_name: string | null;
+  guaranteed: boolean;
+  dropoff_point: string | null;
+  booking_cutoff_at: string | null;
+  closed: boolean;
 };
 
 export const searchTripsFn = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => searchInput.parse(input))
   .handler(async ({ data }) => {
-    const sb = publicClient();
-    const dayStart = new Date(`${data.date}T00:00:00Z`).toISOString();
-    const dayEnd = new Date(`${data.date}T23:59:59Z`).toISOString();
+    await releaseExpiredHolds();
+    const sb = await admin();
+    const { start, end } = lagosDayBounds(data.date);
     const { data: rows, error } = await sb
       .from("trips")
-      .select("id,depart_at,arrive_at,fare,booking_fee,capacity,seats_taken,status,routes!inner(origin,destination),parks(name)")
-      .gte("depart_at", dayStart)
-      .lte("depart_at", dayEnd)
+      .select(
+        "id,depart_at,arrive_at,fare,booking_fee,capacity,seats_taken,status,guaranteed,dropoff_point,booking_cutoff_at,routes!inner(origin,destination),parks(name)",
+      )
+      .gte("depart_at", start)
+      .lte("depart_at", end)
       .in("status", ["scheduled", "boarding"])
       .eq("routes.origin", data.from)
       .eq("routes.destination", data.to)
       .order("depart_at", { ascending: true });
-    if (error) throw new Error(error.message);
-    return (rows ?? []).map((r: any) => ({
-      id: r.id,
-      from: r.routes.origin,
-      to: r.routes.destination,
-      depart_at: r.depart_at,
-      arrive_at: r.arrive_at,
-      fare: r.fare,
-      booking_fee: r.booking_fee,
-      capacity: r.capacity,
-      seats_taken: r.seats_taken,
-      park_name: r.parks?.name ?? null,
-    })) as SearchedTrip[];
+    if (error) {
+      console.error("[search] query failed", error);
+      throw new Error(error.message);
+    }
+    const now = Date.now();
+    return (rows ?? []).map((r: any) => {
+      const cutoff = r.booking_cutoff_at ?? r.depart_at;
+      return {
+        id: r.id,
+        from: r.routes.origin,
+        to: r.routes.destination,
+        depart_at: r.depart_at,
+        arrive_at: r.arrive_at,
+        fare: r.fare,
+        booking_fee: r.booking_fee,
+        capacity: r.capacity,
+        seats_taken: r.seats_taken,
+        park_name: r.parks?.name ?? null,
+        guaranteed: !!r.guaranteed,
+        dropoff_point: r.dropoff_point ?? null,
+        booking_cutoff_at: r.booking_cutoff_at ?? null,
+        closed: new Date(cutoff).getTime() < now,
+      };
+    }) as SearchedTrip[];
   });
 
 export const getTripFn = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({ id: z.string() }).parse(input))
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
-    const sb = publicClient();
+    await releaseExpiredHolds();
+    const sb = await admin();
     const { data: row, error } = await sb
       .from("trips")
-      .select("id,depart_at,arrive_at,fare,booking_fee,capacity,seats_taken,status,routes!inner(origin,destination),parks(name,address)")
+      .select(
+        "id,depart_at,arrive_at,fare,booking_fee,capacity,seats_taken,status,guaranteed,dropoff_point,booking_cutoff_at,routes!inner(origin,destination),parks(name,address)",
+      )
       .eq("id", data.id)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!row) return null;
-    // taken seats: aggregate from active bookings via a separate query
     const { data: bookings } = await sb
       .from("bookings")
       .select("seats,status")
       .eq("trip_id", data.id)
-      .neq("status", "cancelled");
+      .not("status", "in", "(cancelled,refunded)");
     const taken: number[] = [];
-    for (const b of bookings ?? []) for (const s of (b.seats ?? []) as number[]) if (!taken.includes(s)) taken.push(s);
+    for (const b of bookings ?? [])
+      for (const s of (b.seats ?? []) as number[]) if (!taken.includes(s)) taken.push(s);
     const r: any = row;
+    const cutoff = r.booking_cutoff_at ?? r.depart_at;
     return {
-      id: r.id,
-      from: r.routes.origin,
-      to: r.routes.destination,
+      id: r.id as string,
+      from: r.routes.origin as string,
+      to: r.routes.destination as string,
       depart_at: r.depart_at as string,
       arrive_at: r.arrive_at as string | null,
       fare: r.fare as number,
@@ -89,8 +120,13 @@ export const getTripFn = createServerFn({ method: "GET" })
       capacity: r.capacity as number,
       seats_taken: r.seats_taken as number,
       status: r.status as string,
-      park_name: r.parks?.name ?? null,
-      park_address: r.parks?.address ?? null,
+      park_name: (r.parks?.name ?? null) as string | null,
+      park_address: (r.parks?.address ?? null) as string | null,
+      guaranteed: !!r.guaranteed,
+      dropoff_point: (r.dropoff_point ?? null) as string | null,
+      booking_cutoff_at: (r.booking_cutoff_at ?? null) as string | null,
+      closed:
+        new Date(cutoff).getTime() < Date.now() || !["scheduled", "boarding"].includes(r.status),
       taken_seats: taken,
     };
   });

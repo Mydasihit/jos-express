@@ -2,6 +2,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+// public.has_role was moved to the private schema (not exposed over the
+// API), so check the caller's own user_roles rows instead.
+async function assertSuperAdmin(supabase: any, userId: string) {
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "super_admin")
+    .limit(1);
+  if (error) throw new Error(error.message);
+  if (!data || data.length === 0) throw new Error("Forbidden");
+}
+
 export type PlatformUser = {
   id: string;
   email: string | null;
@@ -15,11 +28,7 @@ export const adminListUsersFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<PlatformUser[]> => {
     const { supabase, userId } = context;
-    const { data: isSuper } = await (supabase.rpc as any)("has_role", {
-      _user_id: userId,
-      _role: "super_admin",
-    });
-    if (!isSuper) throw new Error("Forbidden");
+    await assertSuperAdmin(supabase, userId);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: page, error } = await supabaseAdmin.auth.admin.listUsers({ perPage: 200 });
@@ -47,14 +56,6 @@ export const adminListUsersFn = createServerFn({ method: "GET" })
       roles: rMap.get(u.id) ?? [],
     }));
   });
-
-async function assertSuperAdmin(supabase: any, userId: string) {
-  const { data: isSuper } = await supabase.rpc("has_role", {
-    _user_id: userId,
-    _role: "super_admin",
-  });
-  if (!isSuper) throw new Error("Forbidden");
-}
 
 // Super-admin: invite a park staff/admin by email. Creates the auth user
 // (or reuses an existing one), assigns the requested role, and links them
@@ -93,7 +94,10 @@ export const adminInviteStaffFn = createServerFn({ method: "POST" })
 
     await supabaseAdmin
       .from("profiles")
-      .upsert({ id: user.id, full_name: data.full_name, phone: data.phone ?? null }, { onConflict: "id" });
+      .upsert(
+        { id: user.id, full_name: data.full_name, phone: data.phone ?? null },
+        { onConflict: "id" },
+      );
 
     await supabaseAdmin
       .from("user_roles")
@@ -124,12 +128,16 @@ export const adminSetupStatusFn = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<SetupStatus> => {
     const { supabase, userId } = context;
     await assertSuperAdmin(supabase, userId);
-    const [{ count: parks }, { count: routes }, { data: roles }, { count: drivers }] = await Promise.all([
-      supabase.from("parks").select("id", { count: "exact", head: true }).eq("status", "approved"),
-      supabase.from("routes").select("id", { count: "exact", head: true }).eq("active", true),
-      supabase.from("user_roles").select("role"),
-      supabase.from("drivers").select("id", { count: "exact", head: true }),
-    ]);
+    const [{ count: parks }, { count: routes }, { data: roles }, { count: drivers }] =
+      await Promise.all([
+        supabase
+          .from("parks")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "approved"),
+        supabase.from("routes").select("id", { count: "exact", head: true }).eq("active", true),
+        supabase.from("user_roles").select("role"),
+        supabase.from("drivers").select("id", { count: "exact", head: true }),
+      ]);
     const parkAdmins = (roles ?? []).filter((r: any) => r.role === "park_admin").length;
     const parkStaff = (roles ?? []).filter((r: any) => r.role === "park_staff").length;
     const p = parks ?? 0;
