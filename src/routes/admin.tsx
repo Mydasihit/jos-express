@@ -1,0 +1,21 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { RoleShell, type NavItem } from "@/components/role-shell";
+import { LayoutDashboard, Building2, Users, UserCog, Map, Wallet, Headphones, ShieldCheck, Rocket, Smartphone } from "lucide-react";
+
+const items: NavItem[] = [
+  { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
+  { to: "/admin/setup", label: "Setup wizard", icon: Rocket },
+  { to: "/admin/parks", label: "Parks", icon: Building2 },
+  { to: "/admin/drivers", label: "Drivers", icon: Users },
+  { to: "/admin/users", label: "Users", icon: UserCog },
+  { to: "/admin/routes", label: "Routes", icon: Map },
+  { to: "/admin/revenue", label: "Revenue", icon: Wallet },
+  { to: "/admin/pwa", label: "PWA installs", icon: Smartphone },
+  { to: "/admin/support", label: "Support", icon: Headphones },
+  { to: "/admin/compliance", label: "Compliance", icon: ShieldCheck },
+];
+
+export const Route = createFileRoute("/admin")({
+  head: () => ({ meta: [{ title: "Super admin — Jos Express" }] }),
+  component: () => <RoleShell role="super_admin" scope="Super Admin" items={items} />,
+});

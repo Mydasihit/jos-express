@@ -1,0 +1,118 @@
+{
+  "name": "Jos Express",
+  "short_name": "Jos Express",
+  "description": "Book. Board. Travel. The digital motor park for Jos.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B6E4F",
+  "theme_color": "#0B6E4F",
+  "categories": ["travel", "transportation", "utilities"],
+  "icons": [
+    {
+      "src": "/__l5e/assets-v1/560dd753-de07-440f-966a-bb613b671669/icon-72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/__l5e/assets-v1/f197b479-4a8e-40e7-836c-7c9f3e4482f0/icon-96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/__l5e/assets-v1/8f5f7fea-ba38-46b6-8adf-4769e2c7d27b/icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/__l5e/assets-v1/e4bbd605-3b70-449b-b662-86fa8998158b/icon-144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/__l5e/assets-v1/9d3cc6bc-f87f-40cf-af6c-b9c19d90d298/icon-152.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/__l5e/assets-v1/002e0772-901f-4e98-b1d2-d9a7e5629870/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/__l5e/assets-v1/e964d21b-86bd-41e8-83a6-2642bcb7d47a/icon-384.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/__l5e/assets-v1/0f916ae1-31ff-47a2-ab3d-550720fb2954/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/__l5e/assets-v1/72a576e7-8a17-4a9e-8f0d-164833eab649/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/__l5e/assets-v1/f232afb3-92aa-4e16-8584-8ffd0bd5587d/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Book a seat",
+      "short_name": "Book",
+      "description": "Search trips and reserve a seat",
+      "url": "/search",
+      "icons": [
+        {
+          "src": "/__l5e/assets-v1/b95d3f0c-03cd-451b-99c6-1a950287ac91/shortcut-book-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "Send a waybill",
+      "short_name": "Waybill",
+      "description": "Register a parcel for delivery",
+      "url": "/waybill",
+      "icons": [
+        {
+          "src": "/__l5e/assets-v1/b02058a1-ac37-4b79-87f9-4db57c4aba89/shortcut-waybill-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    },
+    {
+      "name": "My tickets",
+      "short_name": "Tickets",
+      "description": "View saved bookings and QR tickets",
+      "url": "/tickets",
+      "icons": [
+        {
+          "src": "/__l5e/assets-v1/827588a8-6cf7-4bd2-a1b6-ce416d25bfca/shortcut-tickets-192.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        }
+      ]
+    }
+  ]
+}
