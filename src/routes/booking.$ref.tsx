@@ -7,7 +7,7 @@ import { getPublicBookingFn, cancelGuestBookingFn } from "@/lib/pilot.functions"
 import { formatNGN } from "@/lib/format";
 import { PILOT, fmtLagosDateTime, fmtLagosTime, seatLabel, waLink } from "@/lib/pilot.config";
 import { rememberTicket } from "@/lib/pilot-browser";
-import { paymentOptionsFn } from "@/lib/payments.functions";
+import { usePayOnline } from "@/lib/use-payment-options";
 import { PaystackButton } from "@/components/paystack-button";
 import {
   CheckCircle2,
@@ -73,12 +73,7 @@ function BookingPage() {
   }, [b]);
 
   const minutesLeft = useCountdown(b?.hold_until ?? null);
-  const optionsFn = useServerFn(paymentOptionsFn);
-  const { data: payOpts } = useQuery({
-    queryKey: ["payment-options"],
-    queryFn: () => optionsFn(),
-    staleTime: 10 * 60_000,
-  });
+  const payOnline = usePayOnline();
 
   const cancelMut = useMutation({
     mutationFn: () => cancel({ data: { reference, phoneLast4: last4 } }),
@@ -171,53 +166,76 @@ function BookingPage() {
                 </>
               ) : (
                 <>
-                  Your hold is ending. Pay now and send your receipt, or the seat will be released.
+                  Your hold is ending. Pay now
+                  {payOnline === false ? " and send your receipt" : ""}, or the seat will be
+                  released.
                 </>
               )}
             </p>
             <div className="mt-4">
               <PaystackButton reference={b.reference} total={b.total} />
             </div>
-            {payOpts?.paystack && (
-              <p className="mt-4 text-center text-xs font-semibold text-muted-foreground">
-                Or pay by bank transfer
+            {payOnline && (
+              <p className="mt-3 text-center text-[11px] text-muted-foreground">
+                Trouble paying?{" "}
+                <a
+                  className="font-semibold text-primary"
+                  href={waLink(
+                    PILOT.whatsappNumber,
+                    `Hi Jos Express, I need help paying for booking ${b.reference}.`,
+                  )}
+                >
+                  WhatsApp us
+                </a>
+                . This page updates by itself once you pay.
               </p>
             )}
-            <dl className="mt-4 space-y-2 text-sm">
-              <CopyRow
-                label="Amount"
-                value={formatNGN(b.total)}
-                raw={String(b.total)}
-                copied={copied}
-                onCopy={copy}
-              />
-              <CopyRow label="Bank" value={PILOT.bank.bankName} copied={copied} onCopy={copy} />
-              <CopyRow
-                label="Account name"
-                value={PILOT.bank.accountName}
-                copied={copied}
-                onCopy={copy}
-              />
-              <CopyRow
-                label="Account no."
-                value={PILOT.bank.accountNumber}
-                copied={copied}
-                onCopy={copy}
-                mono
-              />
-              <CopyRow label="Narration" value={b.reference} copied={copied} onCopy={copy} mono />
-            </dl>
-            <a
-              href={waLink(PILOT.whatsappNumber, proofText)}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-success text-sm font-semibold text-success-foreground"
-            >
-              <MessageCircle className="h-4 w-4" /> I've paid: send receipt on WhatsApp
-            </a>
-            <p className="mt-2 text-center text-[11px] text-muted-foreground">
-              We confirm your seat as soon as we see the transfer. This page updates by itself.
-            </p>
+            {/* Manual bank transfer: only while Paystack keys are not set. */}
+            {payOnline === false && (
+              <>
+                <dl className="mt-4 space-y-2 text-sm">
+                  <CopyRow
+                    label="Amount"
+                    value={formatNGN(b.total)}
+                    raw={String(b.total)}
+                    copied={copied}
+                    onCopy={copy}
+                  />
+                  <CopyRow label="Bank" value={PILOT.bank.bankName} copied={copied} onCopy={copy} />
+                  <CopyRow
+                    label="Account name"
+                    value={PILOT.bank.accountName}
+                    copied={copied}
+                    onCopy={copy}
+                  />
+                  <CopyRow
+                    label="Account no."
+                    value={PILOT.bank.accountNumber}
+                    copied={copied}
+                    onCopy={copy}
+                    mono
+                  />
+                  <CopyRow
+                    label="Narration"
+                    value={b.reference}
+                    copied={copied}
+                    onCopy={copy}
+                    mono
+                  />
+                </dl>
+                <a
+                  href={waLink(PILOT.whatsappNumber, proofText)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-success text-sm font-semibold text-success-foreground"
+                >
+                  <MessageCircle className="h-4 w-4" /> I've paid: send receipt on WhatsApp
+                </a>
+                <p className="mt-2 text-center text-[11px] text-muted-foreground">
+                  We confirm your seat as soon as we see the transfer. This page updates by itself.
+                </p>
+              </>
+            )}
           </div>
         )}
 
@@ -242,7 +260,7 @@ function BookingPage() {
         {b.status === "cancelled" && (
           <div className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
             {b.cancel_reason === "payment_timeout"
-              ? "This hold expired before payment arrived, so the seat was released. If you already paid, message us on WhatsApp with your receipt."
+              ? "This hold expired before payment arrived, so the seat was released. If you were charged, message us on WhatsApp and we'll sort it out."
               : "This booking was cancelled. If you paid, your refund is being processed."}
           </div>
         )}

@@ -11,7 +11,8 @@ import { PILOT, fmtLagosDateTime, fmtLagosTime, seatLabel, toIntlPhone } from "@
 import { getSource, rememberTicket } from "@/lib/pilot-browser";
 import { requireOnline } from "@/pwa/require-online";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, ShieldCheck, Clock, Landmark } from "lucide-react";
+import { Loader2, ShieldCheck, Clock, Landmark, CreditCard } from "lucide-react";
+import { usePayOnline } from "@/lib/use-payment-options";
 
 // A single seat in the URL (?seats=2) is parsed as a number; accept both.
 const search = z.object({
@@ -30,6 +31,7 @@ function PayPage() {
   const navigate = useNavigate();
   const get = useServerFn(getTripFn);
   const create = useServerFn(createGuestBookingFn);
+  const payOnline = usePayOnline();
 
   const { data: trip } = useQuery({
     queryKey: ["trip", tripId],
@@ -72,7 +74,9 @@ function PayPage() {
       }),
     onSuccess: ({ reference }) => {
       rememberTicket(reference);
-      navigate({ to: "/booking/$ref", params: { ref: reference } });
+      // With Paystack on, the ticket page opens the payment window straight away.
+      if (payOnline) navigate({ href: `/booking/${reference}?pay=1` });
+      else navigate({ to: "/booking/$ref", params: { ref: reference } });
     },
   });
 
@@ -188,17 +192,29 @@ function PayPage() {
             <Row k="Seats" v={seatNums.join(", ")} />
             <Row k={`${formatNGN(trip.fare)} × ${seatNums.length}`} v={formatNGN(total)} />
             <div className="my-2 h-px bg-border" />
-            <Row k="Total to transfer" v={formatNGN(total)} bold />
+            <Row k={payOnline ? "Total" : "Total to transfer"} v={formatNGN(total)} bold />
           </dl>
         </div>
 
         <div className="space-y-3 rounded-2xl bg-primary-soft p-4 text-xs text-primary">
           <p className="flex gap-2">
-            <Landmark className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>
-              <b>Pay by bank transfer.</b> We hold your seat for {PILOT.holdMinutes} minutes.
-              Transfer details and a WhatsApp button for your receipt are on the next screen.
-            </span>
+            {payOnline ? (
+              <>
+                <CreditCard className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  <b>Pay securely with Paystack</b>: card, bank transfer or USSD. Your seat is
+                  confirmed the moment you pay. We hold it for {PILOT.holdMinutes} minutes.
+                </span>
+              </>
+            ) : (
+              <>
+                <Landmark className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  <b>Pay by bank transfer.</b> We hold your seat for {PILOT.holdMinutes} minutes.
+                  Transfer details and a WhatsApp button for your receipt are on the next screen.
+                </span>
+              </>
+            )}
           </p>
           <p className="flex gap-2">
             {trip.guaranteed ? (
@@ -258,6 +274,8 @@ function PayPage() {
         >
           {mutation.isPending ? (
             <Loader2 className="h-5 w-5 animate-spin" />
+          ) : payOnline ? (
+            `Continue to payment · ${formatNGN(total)}`
           ) : (
             `Hold my seat${seatNums.length > 1 ? "s" : ""} · ${formatNGN(total)}`
           )}

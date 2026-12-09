@@ -150,12 +150,18 @@ function tripTable(t: TripInfo, totalLabel?: string): string {
   return kv(rows);
 }
 
-export function welcomeEmail(input: { name: string }) {
+/** True when customers pay through Paystack (keys set); false = manual transfer. */
+type PayMode = { payOnline?: boolean };
+
+export function welcomeEmail(input: { name: string } & PayMode) {
+  const howToPay = input.payOnline
+    ? "You pay online with a card, bank transfer or USSD"
+    : "You pay by bank transfer";
   const html = shell(
     "Welcome to Jos Express",
     `${hi(input.name)}
      ${p("Thanks for joining Jos Express. I'm Mark, and I look after every trip we run.")}
-     ${p(`Here's how it works: one car leaves Jos for Abuja at 9:00am every day, and it goes even if it isn't full. A seat is ${money(PILOT.fare)}. You pay by bank transfer, and you can cancel free until 8pm the night before.`)}
+     ${p(`Here's how it works: one car leaves Jos for Abuja at 9:00am every day, and it goes even if it isn't full. A seat is ${money(PILOT.fare)}. ${howToPay}, and you can cancel free until 8pm the night before.`)}
      ${button(SITE, "Book a seat")}
      ${p("If you ever need anything, reply to this email. It comes straight to me.")}
      ${signoff()}`,
@@ -166,13 +172,31 @@ export function welcomeEmail(input: { name: string }) {
 
 /** Stage 1 (unpaid hold) and stage 2 (payment confirmed). */
 export function bookingConfirmationEmail(
-  input: TripInfo & {
-    /** False for an unpaid hold: the email asks for the bank transfer. */
-    paid: boolean;
-    /** When an unpaid hold is released. */
-    holdUntil?: string | null;
-  },
+  input: TripInfo &
+    PayMode & {
+      /** False for an unpaid hold: the email asks for payment. */
+      paid: boolean;
+      /** When an unpaid hold is released. */
+      holdUntil?: string | null;
+    },
 ) {
+  if (!input.paid && input.payOnline) {
+    const until = input.holdUntil ? ` (until ${esc(time(input.holdUntil))})` : "";
+    const html = shell(
+      "Your seat is on hold",
+      `${hi(input.passengerName)}
+       ${p(`I'm holding your seat on the ${esc(time(input.departAt))} car to ${esc(input.destination)} on ${esc(day(input.departAt))}. The hold lasts ${PILOT.holdMinutes} minutes${until}.`)}
+       ${p(`To lock it in, pay <strong>${esc(money(input.total))}</strong> by card, bank transfer or USSD. It takes a minute, and your seat is confirmed the moment it goes through.`)}
+       ${button(`${ticketUrl(input.reference)}?pay=1`, `Pay ${money(input.total)} now`)}
+       ${p(`Payments are handled securely by Paystack. Stuck? WhatsApp me on ${esc(PILOT.supportPhoneDisplay)}.`)}
+       <p style="margin:0;color:${MUTED};font-size:13px;">Plans change? You can cancel free until 8pm the night before.</p>
+       ${signoff()}`,
+      {
+        preheader: `Pay ${money(input.total)} within ${PILOT.holdMinutes} minutes to keep your seat.`,
+      },
+    );
+    return { subject: `Your seat is on hold — ${input.reference}`, html };
+  }
   if (!input.paid) {
     const until = input.holdUntil ? ` (until ${esc(time(input.holdUntil))})` : "";
     const html = shell(
@@ -215,16 +239,19 @@ export function bookingConfirmationEmail(
 }
 
 /** Hold ran out with no payment. */
-export function holdExpiredEmail(input: TripInfo) {
+export function holdExpiredEmail(input: TripInfo & PayMode) {
+  const paidHint = input.payOnline
+    ? `Were you charged? Reply or WhatsApp me on ${esc(PILOT.supportPhoneDisplay)} and I'll sort it out right away.`
+    : `Already paid? Reply or WhatsApp the receipt to ${esc(PILOT.supportPhoneDisplay)} and I'll sort it out right away.`;
   const html = shell(
     "Your hold ran out",
     `${hi(input.passengerName)}
-     ${p(`I didn't see a transfer for ${esc(input.reference)}, so I've let the seat go.`)}
-     ${p(`Already paid? Reply or WhatsApp the receipt to ${esc(PILOT.supportPhoneDisplay)} and I'll sort it out right away.`)}
+     ${p(`I didn't see a payment for ${esc(input.reference)}, so I've let the seat go.`)}
+     ${p(paidHint)}
      ${p("Still want to travel? There may be a seat left.")}
      ${button(SITE, "Book again")}
      ${signoff()}`,
-    { preheader: "No transfer came in, so the seat was released." },
+    { preheader: "No payment came in, so the seat was released." },
   );
   return { subject: `Your seat hold ran out — ${input.reference}`, html };
 }

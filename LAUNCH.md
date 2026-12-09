@@ -23,8 +23,9 @@ pilot desk before 9 Jan. Supabase email confirmation is **off** (its built-in ma
 
 ## Every evening
 
-- **Before 8:00pm:** on the pilot desk (`/admin/pilot`), open tomorrow. Confirm every bank
-  transfer that has landed: tap **Confirm payment** on that booking.
+- **Before 8:00pm:** on the pilot desk (`/admin/pilot`), open tomorrow. Paystack payments
+  confirm themselves. Only if someone paid you outside Paystack, tap **Confirm payment** on
+  that booking.
 - Unpaid holds release themselves after 60 minutes (checked every 5 minutes), and all of
   them at the 8pm cut-off.
 - **8:00pm:** tap **Copy driver list** or **Send list on WhatsApp** and send it to the driver.
@@ -47,8 +48,9 @@ pilot desk before 9 Jan. Supabase email confirmation is **off** (its built-in ma
 
 ## Turning things on later (no code change, just Vercel env vars + redeploy)
 
-- Card payments: `PAYSTACK_SECRET_KEY`, `PAYSTACK_PUBLIC_KEY`, then the webhook URL in Paystack
-  (see `DEPLOY.md`).
+- Paystack (all customer payments): `PAYSTACK_SECRET_KEY`, `PAYSTACK_PUBLIC_KEY`, then the
+  webhook URL in Paystack (see `DEPLOY.md`). Without them the site falls back to manual
+  bank transfer.
 - SMS: `TERMII_API_KEY`, `TERMII_SENDER_ID`.
 - Email alerts to you: `RESEND_API_KEY`, `ADMIN_ALERT_EMAIL`. With a sender connected in
   Supabase (Auth → SMTP), email confirmation can be switched back on.
@@ -68,8 +70,8 @@ customers' account email is filled in for them. Walk-ins get none.
 
 | When | Email | Sent by |
 | --- | --- | --- |
-| Booking made, unpaid | Seat on hold + bank details | Booking |
-| Transfer confirmed on the desk, or Paystack | You're booked | Desk / Paystack |
+| Booking made, unpaid | Seat on hold + Pay now button (Paystack) | Booking |
+| Paystack payment (or desk confirms) | You're booked | Paystack / Desk |
 | Hold runs out | Hold ran out, book again | Scheduler |
 | After 8pm cut-off | See you tomorrow (park, time, drop-off) | Scheduler |
 | About 2 hours before | Leaving soon | Scheduler |

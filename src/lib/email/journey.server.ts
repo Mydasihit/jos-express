@@ -24,6 +24,7 @@ import {
   type TripInfo,
 } from "./templates";
 import { PILOT } from "../pilot.config";
+import { paystackEnabled } from "../payments/paystack.server";
 
 export type JourneyKind =
   | "held"
@@ -138,13 +139,14 @@ async function optedOut(email: string): Promise<boolean> {
 
 function render(kind: JourneyKind, b: Row, email: string) {
   const info = tripInfo(b);
+  const payOnline = paystackEnabled();
   switch (kind) {
     case "held":
-      return bookingConfirmationEmail({ ...info, paid: false, holdUntil: holdUntil(b) });
+      return bookingConfirmationEmail({ ...info, paid: false, holdUntil: holdUntil(b), payOnline });
     case "confirmed":
       return bookingConfirmationEmail({ ...info, paid: true });
     case "expired":
-      return holdExpiredEmail(info);
+      return holdExpiredEmail({ ...info, payOnline });
     case "cancelled":
       return cancelledEmail({
         ...info,

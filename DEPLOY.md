@@ -51,7 +51,8 @@ on conflict do nothing;
 3. Test mode first (`sk_test_…`), with Paystack's test card. Switch to live keys only after
    a test payment shows as Paid on the pilot desk.
 
-With the keys unset, customers see bank transfer only, exactly as before.
+With the keys set, every customer pays through Paystack (card, bank transfer, USSD) and no
+bank details are shown. With them unset, the site falls back to manual bank transfer.
 
 ## 4. SMS (when you have Termii)
 

@@ -15,7 +15,7 @@ export function paystackPublicKey(): string | null {
   return process.env.PAYSTACK_PUBLIC_KEY?.trim() || null;
 }
 
-/** Paystack is on only when both keys are set. Otherwise the app is bank-transfer only. */
+/** Paystack is on only when both keys are set. Until then the app falls back to manual bank transfer. */
 export function paystackEnabled() {
   return !!(paystackSecret() && paystackPublicKey());
 }
@@ -54,16 +54,18 @@ export async function initializeTransaction(args: {
   bookingReference: string;
   amountKobo: number;
   phoneIntl: string;
+  /** Customer email from checkout; Paystack sends its receipt there. */
+  email?: string | null;
   callbackUrl: string;
 }) {
-  // Paystack needs an email; guests have none, so use a stable placeholder
-  // on our own domain. Receipts go by SMS/WhatsApp instead.
+  // Paystack needs an email. Guests who skipped it get a stable placeholder
+  // on our own domain; our own emails and the ticket page cover them.
   return call<{ authorization_url: string; access_code: string; reference: string }>(
     "/transaction/initialize",
     {
       method: "POST",
       body: JSON.stringify({
-        email: `${args.phoneIntl}@guest.josexpress.online`,
+        email: args.email?.trim() || `${args.phoneIntl}@guest.josexpress.online`,
         amount: args.amountKobo,
         currency: "NGN",
         reference: args.reference,

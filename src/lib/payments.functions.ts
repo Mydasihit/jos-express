@@ -1,7 +1,7 @@
-// Payment server functions. Paystack is the default when configured;
-// manual bank transfer stays available as the fallback. With
-// PAYSTACK_SECRET_KEY unset, everything here reports "not available" and
-// the app behaves exactly as before.
+// Payment server functions. All customer payments go through Paystack
+// once PAYSTACK_SECRET_KEY and PAYSTACK_PUBLIC_KEY are set. Until then,
+// everything here reports "not available" and the app falls back to
+// manual bank transfer.
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -38,12 +38,13 @@ export const startPaystackFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const ps = await import("./payments/paystack.server");
-    if (!ps.paystackEnabled()) throw new Error("Card payment is not available. Pay by transfer.");
+    if (!ps.paystackEnabled())
+      throw new Error("Online payment is not available right now. Please WhatsApp us.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.rpc("pilot_expire_reservations", { _hold_minutes: PILOT.holdMinutes });
     const { data: b, error } = await supabaseAdmin
       .from("bookings")
-      .select("reference,status,total,contact_phone")
+      .select("reference,status,total,contact_phone,contact_email")
       .eq("reference", data.reference)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -66,6 +67,7 @@ export const startPaystackFn = createServerFn({ method: "POST" })
           bookingReference: b.reference,
           amountKobo: b.total * 100,
           phoneIntl: b.contact_phone ?? "2340000000000",
+          email: (b as { contact_email?: string | null }).contact_email ?? null,
           callbackUrl,
         });
         return {
@@ -83,7 +85,7 @@ export const startPaystackFn = createServerFn({ method: "POST" })
         }
       }
     }
-    throw new Error("Could not start card payment. Please pay by transfer.");
+    throw new Error("Could not start payment. Please try again, or WhatsApp us.");
   });
 
 /** Called when the customer returns from Paystack, in case the webhook is late. */

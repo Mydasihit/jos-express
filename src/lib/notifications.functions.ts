@@ -73,7 +73,8 @@ export const sendWelcomeIfNeededFn = createServerFn({ method: "POST" })
       .maybeSingle();
     if (error || !p) return { ok: false };
     if (p.welcomed_at || !p.email) return { ok: true, skipped: true };
-    const t = welcomeEmail({ name: p.full_name ?? "" });
+    const { paystackEnabled } = await import("./payments/paystack.server");
+    const t = welcomeEmail({ name: p.full_name ?? "", payOnline: paystackEnabled() });
     const res = await sendEmail({
       to: p.email,
       subject: t.subject,

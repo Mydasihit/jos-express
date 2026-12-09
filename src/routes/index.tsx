@@ -16,6 +16,7 @@ import { MobileShell } from "@/components/mobile-shell";
 import { Logo } from "@/components/role-shell";
 import { formatNGN } from "@/lib/format";
 import { PILOT, PILOT_CITIES, lagosToday } from "@/lib/pilot.config";
+import { usePayOnline } from "@/lib/use-payment-options";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Book a guaranteed 5-seater seat from Jos to Abuja. Four passengers per car, fixed departure, pay by transfer.",
+          "Book a guaranteed 5-seater seat from Jos to Abuja. Four passengers per car, fixed departure, pay securely online.",
       },
     ],
   }),
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const navigate = useNavigate();
+  const payOnline = usePayOnline();
   const today = lagosToday();
   const [from, setFrom] = useState<string>("Jos");
   const [to, setTo] = useState<string>("Abuja");
@@ -192,8 +194,17 @@ function Home() {
               your name and phone.
             </li>
             <li>
-              <span className="font-semibold text-foreground">2. Pay by bank transfer</span> within{" "}
-              {PILOT.holdMinutes} minutes and send proof on WhatsApp.
+              {payOnline === false ? (
+                <>
+                  <span className="font-semibold text-foreground">2. Pay by bank transfer</span>{" "}
+                  within {PILOT.holdMinutes} minutes and send proof on WhatsApp.
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold text-foreground">2. Pay with Paystack</span>: card,
+                  bank transfer or USSD. Your seat is confirmed instantly.
+                </>
+              )}
             </li>
             <li>
               <span className="font-semibold text-foreground">3. Show your ticket</span> at the

@@ -103,7 +103,7 @@ export const createGuestBookingFn = createServerFn({ method: "POST" })
     }
     // Awaited: on serverless, work left running after the response can be frozen.
     await notifyBookingReserved(row.o_booking_id);
-    void notifyPlatformEvent("pilot_booking", `New booking ${row.o_reference} awaiting transfer`, [
+    void notifyPlatformEvent("pilot_booking", `New booking ${row.o_reference} awaiting payment`, [
       ["Reference", row.o_reference],
       ["Contact", `${data.contactName} · ${contactIntl}`],
       ["Seats", data.seats.join(", ")],

@@ -82,8 +82,6 @@ export function PaystackButton({ reference, total }: { reference: string; total:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opts?.paystack, reference]);
 
-  if (!opts?.paystack) return null;
-
   const pay = async () => {
     if (!requireOnline({ action: "pay" })) return;
     setBusy(true);
@@ -115,6 +113,21 @@ export function PaystackButton({ reference, total }: { reference: string; total:
     }
   };
 
+  // Straight from checkout (?pay=1): open Paystack once, without another tap.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autoStarted.current || !opts?.paystack) return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("pay")) return;
+    autoStarted.current = true;
+    url.searchParams.delete("pay");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    void pay();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opts?.paystack]);
+
+  if (!opts?.paystack) return null;
+
   return (
     <div className="space-y-2">
       <button
@@ -132,7 +145,7 @@ export function PaystackButton({ reference, total }: { reference: string; total:
         )}
       </button>
       <p className="text-center text-[11px] text-muted-foreground">
-        Card, bank transfer or USSD. Your seat is confirmed instantly.
+        Secured by Paystack. Card, bank transfer or USSD. Your seat is confirmed instantly.
       </p>
       {msg && (
         <p role="status" className="rounded-lg bg-muted px-3 py-2 text-center text-xs">

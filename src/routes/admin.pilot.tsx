@@ -47,7 +47,7 @@ export const Route = createFileRoute("/admin/pilot")({
 });
 
 const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
-  reserved: { label: "Awaiting transfer", cls: "bg-warning/20 text-warning-foreground" },
+  reserved: { label: "Awaiting payment", cls: "bg-warning/20 text-warning-foreground" },
   paid: { label: "Paid", cls: "bg-success/15 text-success" },
   checked_in: { label: "Checked in", cls: "bg-success/15 text-success" },
   boarded: { label: "Boarded", cls: "bg-primary-soft text-primary" },
@@ -187,7 +187,7 @@ function PilotDesk() {
                 <p className="mt-3 text-xs text-muted-foreground">
                   {m.awaitingPayment > 0 && (
                     <>
-                      <b className="text-foreground">{m.awaitingPayment}</b> awaiting transfer.{" "}
+                      <b className="text-foreground">{m.awaitingPayment}</b> awaiting payment.{" "}
                     </>
                   )}
                   {m.refundsDue > 0 && (
@@ -506,7 +506,7 @@ function BookingRow({
       : `/booking/${b.reference}`;
   const reminder =
     b.status === "reserved"
-      ? `Hi ${b.contact_name ?? ""}, your Jos Express seat (${b.reference}) is held but we haven't seen your transfer of ${formatNGN(b.total)} yet. Pay here: ${ticketUrl}`
+      ? `Hi ${b.contact_name ?? ""}, your Jos Express seat (${b.reference}) is held but we haven't received your payment of ${formatNGN(b.total)} yet. Pay here: ${ticketUrl}`
       : `Hi ${b.contact_name ?? ""}, reminder from Jos Express: ${trip.from} → ${trip.to}, ${fmtLagosDateTime(trip.depart_at)}, seat ${b.seats.join(", ")}, from ${trip.park_name ?? "the park"}. Please arrive 15 minutes early. Ticket: ${ticketUrl}`;
   const confirmThen = (msg: string, action: Parameters<typeof act.mutate>[0]) => {
     if (confirm(msg)) act.mutate(action);
