@@ -5,7 +5,8 @@
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend/emails";
 
 export const FROM = "Jos Express <noreply@josexpress.online>";
-export const REPLY_TO = "support@josexpress.online";
+// josexpress.online has no mailbox, so replies go to an inbox set in env.
+export const REPLY_TO = process.env.EMAIL_REPLY_TO?.trim() || "support@josexpress.online";
 
 export type SendEmailInput = {
   to: string | string[];
