@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { notifyBookingReserved, notifyBookingCheckedIn } from "./notifications.functions";
+import { toIntlPhone } from "./pilot.config";
 
 function makeRef() {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -69,61 +70,56 @@ export const createBookingFn = createServerFn({ method: "POST" })
     return { reference: booking.reference };
   });
 
-// Walk-in booking created by park staff at the counter. Cash already
-// exchanged, so status defaults to "paid".
+// Walk-in booking sold by park staff at the counter for cash. Goes through
+// pilot_walkin_booking, which locks the departure and refuses a seat that is
+// already sold, so two staff (or staff + website) can't sell the same seat.
 const walkinInput = z.object({
   tripId: z.string(),
   seats: z.array(z.number().int().positive()).min(1),
-  passengers: z.array(z.object({ name: z.string().min(1), phone: z.string().min(1) })).min(1),
+  passengers: z.array(z.object({ name: z.string().trim().min(1), phone: z.string() })).min(1),
+  farePerSeat: z.number().int().positive().optional(),
 });
+
+const SELLER_ROLES = ["park_staff", "park_admin", "super_admin"] as const;
 
 export const createWalkinBookingFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => walkinInput.parse(input))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const { supabase, userId } = context;
     if (data.seats.length !== data.passengers.length) {
       throw new Error("Seats and passengers count must match");
     }
-    const { data: trip, error: tErr } = await supabase
-      .from("trips")
-      .select("id, fare, capacity, seats_taken, status")
-      .eq("id", data.tripId)
-      .maybeSingle();
-    if (tErr) throw new Error(tErr.message);
-    if (!trip) throw new Error("Trip not found");
-    if (trip.status !== "scheduled" && trip.status !== "boarding") {
-      throw new Error("Trip is not open for booking");
-    }
-    if (trip.seats_taken + data.seats.length > trip.capacity) {
-      throw new Error("Not enough seats available");
-    }
-    const total = trip.fare * data.seats.length;
-    const reference = makeRef();
-    const { data: booking, error } = await supabase
-      .from("bookings")
-      .insert({
-        reference,
-        trip_id: data.tripId,
-        passenger_user_id: null,
-        seats: data.seats,
-        total,
-        status: "paid",
-        channel: "walk_in",
-      })
-      .select("id, reference")
-      .single();
-    if (error) throw new Error(error.message);
-    const passRows = data.passengers.map((p, i) => ({
-      booking_id: booking.id,
-      full_name: p.name,
-      phone: p.phone,
-      seat_no: data.seats[i],
-    }));
-    const { error: pErr } = await supabase.from("booking_passengers").insert(passRows);
-    if (pErr) throw new Error(pErr.message);
-    void notifyBookingReserved(booking.id as string);
-    return { reference: booking.reference };
+    const { data: roles, error: rErr } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .in("role", SELLER_ROLES)
+      .limit(1);
+    if (rErr) throw new Error(rErr.message);
+    if (!roles || roles.length === 0) throw new Error("Only park staff can sell walk-in seats.");
+
+    const passengers = data.passengers.map((p) => {
+      const phone = p.phone.trim() ? toIntlPhone(p.phone) : null;
+      if (p.phone.trim() && !phone) {
+        throw new Error(`"${p.phone}" is not a valid Nigerian phone number.`);
+      }
+      return { name: p.name, phone: phone ?? "" };
+    });
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin.rpc("pilot_walkin_booking", {
+      _trip_id: data.tripId,
+      _seats: data.seats,
+      _passengers: passengers,
+      _fare_per_seat: data.farePerSeat,
+      _note: `Walk-in sold by ${userId}`,
+    });
+    if (error) throw new Error(error.message.replace(/^.*?ERROR:\s*/, ""));
+    const row = (rows ?? [])[0];
+    if (!row) throw new Error("Could not create the booking. Please try again.");
+    void notifyBookingReserved(row.o_booking_id);
+    return { reference: row.o_reference, total: row.o_total };
   });
 
 // Staff/driver check-in: mark the booking paid + boarded and stamp each

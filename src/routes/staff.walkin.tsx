@@ -7,6 +7,7 @@ import { getStaffTodayFn } from "@/lib/dashboards.functions";
 import { createWalkinBookingFn } from "@/lib/bookings.functions";
 import { formatNGN, formatTime, todayIso } from "@/lib/format";
 import { CheckCircle2 } from "lucide-react";
+import { PILOT } from "@/lib/pilot.config";
 
 export const Route = createFileRoute("/staff/walkin")({
   component: StaffWalkIn,
@@ -23,6 +24,7 @@ function StaffWalkIn() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [seat, setSeat] = useState(1);
+  const [offer, setOffer] = useState(false); // empty-seat offer price
   const [ref, setRef] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,7 +39,12 @@ function StaffWalkIn() {
     setError(null);
     try {
       const res = await create({
-        data: { tripId: trip.id, seats: [seat], passengers: [{ name, phone }] },
+        data: {
+          tripId: trip.id,
+          seats: [seat],
+          passengers: [{ name, phone }],
+          farePerSeat: offer ? Math.min(PILOT.seatCost, trip.fare) : undefined,
+        },
       });
       setRef(res.reference);
       setName("");
@@ -88,10 +95,10 @@ function StaffWalkIn() {
               />
               <input
                 className="input"
-                placeholder="Phone"
+                placeholder="Phone (optional), e.g. 0803 123 4567"
+                inputMode="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                required
               />
               <input
                 className="input"
@@ -102,13 +109,24 @@ function StaffWalkIn() {
                 value={seat}
                 onChange={(e) => setSeat(parseInt(e.target.value) || 1)}
               />
+              <label className="flex min-h-11 items-center gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5"
+                  checked={offer}
+                  onChange={(e) => setOffer(e.target.checked)}
+                />
+                Empty-seat offer ({formatNGN(PILOT.seatCost)} instead of full fare)
+              </label>
             </div>
             <button
               type="submit"
               disabled={busy || !trip}
-              className="mt-4 w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+              className="mt-4 min-h-12 w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-60"
             >
-              {busy ? "Confirming…" : `Confirm cash payment ${trip ? formatNGN(trip.fare) : ""}`}
+              {busy
+                ? "Confirming…"
+                : `Confirm cash payment ${trip ? formatNGN(offer ? Math.min(PILOT.seatCost, trip.fare) : trip.fare) : ""}`}
             </button>
           </div>
         </form>

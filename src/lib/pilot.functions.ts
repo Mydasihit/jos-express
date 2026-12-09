@@ -527,7 +527,7 @@ export const adminBookingActionFn = createServerFn({ method: "POST" })
     const { data: status, error } = await sb.rpc("pilot_admin_booking_action", {
       _booking_id: data.bookingId,
       _action: data.action,
-      _note: data.note ?? null,
+      _note: data.note ?? undefined,
     });
     if (error) throw new Error(error.message.replace(/^.*?ERROR:\s*/, ""));
     return { ok: true, status: status as string };

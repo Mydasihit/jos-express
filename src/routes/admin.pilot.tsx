@@ -539,7 +539,7 @@ function BookingRow({
           <>
             <a
               href={`tel:+${phone}`}
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-semibold"
+              className="inline-flex h-11 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-semibold"
             >
               <Phone className="h-3.5 w-3.5" /> {displayPhone(b.contact_phone)}
             </a>
@@ -547,7 +547,7 @@ function BookingRow({
               href={waLink(phone, reminder)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-semibold"
+              className="inline-flex h-11 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-semibold"
             >
               <MessageCircle className="h-3.5 w-3.5" />{" "}
               {b.status === "reserved" ? "Chase payment" : "Reminder"}
@@ -564,7 +564,7 @@ function BookingRow({
                 "confirm_paid",
               )
             }
-            className="h-9 rounded-lg bg-success px-3 text-xs font-semibold text-success-foreground"
+            className="h-11 rounded-lg bg-success px-3 text-xs font-semibold text-success-foreground"
           >
             Confirm payment
           </button>
@@ -574,7 +574,7 @@ function BookingRow({
             <button
               disabled={act.isPending}
               onClick={() => act.mutate("mark_boarded")}
-              className="h-9 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"
+              className="h-11 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"
             >
               Boarded
             </button>
@@ -583,7 +583,7 @@ function BookingRow({
               onClick={() =>
                 confirmThen(`Mark ${b.reference} as a no-show? The fare is kept.`, "mark_no_show")
               }
-              className="h-9 rounded-lg border border-border px-3 text-xs font-semibold"
+              className="h-11 rounded-lg border border-border px-3 text-xs font-semibold"
             >
               No-show
             </button>
@@ -600,7 +600,7 @@ function BookingRow({
                 "cancel",
               )
             }
-            className="h-9 rounded-lg border border-destructive/40 px-3 text-xs font-semibold text-destructive"
+            className="h-11 rounded-lg border border-destructive/40 px-3 text-xs font-semibold text-destructive"
           >
             Cancel
           </button>
@@ -614,7 +614,7 @@ function BookingRow({
                 "mark_refunded",
               )
             }
-            className="h-9 rounded-lg border border-border px-3 text-xs font-semibold"
+            className="h-11 rounded-lg border border-border px-3 text-xs font-semibold"
           >
             Mark refunded
           </button>

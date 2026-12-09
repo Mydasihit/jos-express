@@ -3,11 +3,28 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { localSupabaseEnv } from "./local-env";
 import { PILOT, addDays, lagosToday } from "../../src/lib/pilot.config";
 
+// Retry requests that never reached the server (dropped or slow connections).
+async function retryingFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  let last: unknown;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      return await fetch(input, init);
+    } catch (e) {
+      last = e;
+      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+    }
+  }
+  throw last;
+}
+
 let client: SupabaseClient | undefined;
 export function db(): SupabaseClient {
   if (!client) {
     const env = localSupabaseEnv();
-    client = createClient(env.url, env.serviceKey, { auth: { persistSession: false } });
+    client = createClient(env.url, env.serviceKey, {
+      auth: { persistSession: false },
+      global: { fetch: retryingFetch },
+    });
   }
   return client;
 }

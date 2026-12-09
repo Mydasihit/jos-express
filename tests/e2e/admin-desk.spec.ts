@@ -7,7 +7,8 @@ test.afterAll(async () => {
 });
 
 export async function signInAsAdmin(page: Page) {
-  await page.goto("/auth");
+  // Wait for the page to finish loading so the click runs the app's sign-in.
+  await page.goto("/auth", { waitUntil: "networkidle" });
   await page.getByPlaceholder("you@example.com").fill(process.env.E2E_ADMIN_EMAIL!);
   await page.getByPlaceholder("At least 8 characters").fill(process.env.E2E_ADMIN_PASSWORD!);
   await page.locator("form button[type=submit]").click();

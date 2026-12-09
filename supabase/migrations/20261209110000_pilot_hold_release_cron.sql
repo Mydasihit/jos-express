@@ -1,6 +1,8 @@
 -- Release unpaid holds every 5 minutes, even when nobody opens a page,
 -- so the 8pm driver list and seat counts are always clean.
 -- Re-runnable: cron.schedule with a job name replaces the existing job.
+CREATE EXTENSION IF NOT EXISTS pg_cron;
+
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN

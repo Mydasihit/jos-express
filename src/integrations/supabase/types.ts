@@ -4,7 +4,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5";
+    PostgrestVersion: "17.1";
   };
   public: {
     Tables: {
@@ -44,56 +44,25 @@ export type Database = {
           },
         ];
       };
-      payment_events: {
-        Row: {
-          amount_kobo: number | null;
-          booking_reference: string | null;
-          id: string;
-          outcome: string;
-          payload: Json | null;
-          provider: string;
-          received_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          amount_kobo?: number | null;
-          booking_reference?: string | null;
-          id: string;
-          outcome: string;
-          payload?: Json | null;
-          provider: string;
-          received_at?: string;
-        };
-        Update: {
-          amount_kobo?: number | null;
-          booking_reference?: string | null;
-          id?: string;
-          outcome?: string;
-          payload?: Json | null;
-          provider?: string;
-          received_at?: string;
-        };
-        Relationships: [];
-      };
       bookings: {
         Row: {
           admin_note: string | null;
           cancel_reason: string | null;
           cancelled_at: string | null;
+          channel: Database["public"]["Enums"]["booking_channel"];
           contact_name: string | null;
           contact_phone: string | null;
+          created_at: string;
+          id: string;
           paid_at: string | null;
+          passenger_user_id: string | null;
           payment_fee: number | null;
           payment_method: string | null;
           payment_ref: string | null;
-          refund_due: boolean;
-          source: string | null;
-          channel: Database["public"]["Enums"]["booking_channel"];
-          created_at: string;
-          id: string;
-          passenger_user_id: string | null;
           reference: string;
+          refund_due: boolean;
           seats: number[];
+          source: string | null;
           status: Database["public"]["Enums"]["booking_status"];
           total: number;
           trip_id: string;
@@ -103,20 +72,20 @@ export type Database = {
           admin_note?: string | null;
           cancel_reason?: string | null;
           cancelled_at?: string | null;
+          channel?: Database["public"]["Enums"]["booking_channel"];
           contact_name?: string | null;
           contact_phone?: string | null;
+          created_at?: string;
+          id?: string;
           paid_at?: string | null;
+          passenger_user_id?: string | null;
           payment_fee?: number | null;
           payment_method?: string | null;
           payment_ref?: string | null;
-          refund_due?: boolean;
-          source?: string | null;
-          channel?: Database["public"]["Enums"]["booking_channel"];
-          created_at?: string;
-          id?: string;
-          passenger_user_id?: string | null;
           reference: string;
+          refund_due?: boolean;
           seats: number[];
+          source?: string | null;
           status?: Database["public"]["Enums"]["booking_status"];
           total: number;
           trip_id: string;
@@ -125,20 +94,20 @@ export type Database = {
           admin_note?: string | null;
           cancel_reason?: string | null;
           cancelled_at?: string | null;
+          channel?: Database["public"]["Enums"]["booking_channel"];
           contact_name?: string | null;
           contact_phone?: string | null;
+          created_at?: string;
+          id?: string;
           paid_at?: string | null;
+          passenger_user_id?: string | null;
           payment_fee?: number | null;
           payment_method?: string | null;
           payment_ref?: string | null;
-          refund_due?: boolean;
-          source?: string | null;
-          channel?: Database["public"]["Enums"]["booking_channel"];
-          created_at?: string;
-          id?: string;
-          passenger_user_id?: string | null;
           reference?: string;
+          refund_due?: boolean;
           seats?: number[];
+          source?: string | null;
           status?: Database["public"]["Enums"]["booking_status"];
           total?: number;
           trip_id?: string;
@@ -265,6 +234,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      payment_events: {
+        Row: {
+          amount_kobo: number | null;
+          booking_reference: string | null;
+          id: string;
+          outcome: string;
+          payload: Json | null;
+          provider: string;
+          received_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_kobo?: number | null;
+          booking_reference?: string | null;
+          id: string;
+          outcome: string;
+          payload?: Json | null;
+          provider: string;
+          received_at?: string;
+        };
+        Update: {
+          amount_kobo?: number | null;
+          booking_reference?: string | null;
+          id?: string;
+          outcome?: string;
+          payload?: Json | null;
+          provider?: string;
+          received_at?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -362,15 +362,15 @@ export type Database = {
         Row: {
           arrive_at: string | null;
           booking_cutoff_at: string | null;
-          dropoff_point: string | null;
-          guarantee_cost: number;
-          guaranteed: boolean;
           booking_fee: number;
           capacity: number;
           created_at: string;
           depart_at: string;
           driver_user_id: string | null;
+          dropoff_point: string | null;
           fare: number;
+          guarantee_cost: number;
+          guaranteed: boolean;
           id: string;
           park_id: string | null;
           reminder_sent_at: string | null;
@@ -383,15 +383,15 @@ export type Database = {
         Insert: {
           arrive_at?: string | null;
           booking_cutoff_at?: string | null;
-          dropoff_point?: string | null;
-          guarantee_cost?: number;
-          guaranteed?: boolean;
           booking_fee?: number;
           capacity?: number;
           created_at?: string;
           depart_at: string;
           driver_user_id?: string | null;
+          dropoff_point?: string | null;
           fare: number;
+          guarantee_cost?: number;
+          guaranteed?: boolean;
           id?: string;
           park_id?: string | null;
           reminder_sent_at?: string | null;
@@ -403,15 +403,15 @@ export type Database = {
         Update: {
           arrive_at?: string | null;
           booking_cutoff_at?: string | null;
-          dropoff_point?: string | null;
-          guarantee_cost?: number;
-          guaranteed?: boolean;
           booking_fee?: number;
           capacity?: number;
           created_at?: string;
           depart_at?: string;
           driver_user_id?: string | null;
+          dropoff_point?: string | null;
           fare?: number;
+          guarantee_cost?: number;
+          guaranteed?: boolean;
           id?: string;
           park_id?: string | null;
           reminder_sent_at?: string | null;
@@ -619,22 +619,7 @@ export type Database = {
     };
     Functions: {
       pilot_admin_booking_action: {
-        Args: {
-          _action: string;
-          _booking_id: string;
-          _note?: string | null;
-          _payment_method?: string | null;
-        };
-        Returns: string;
-      };
-      pilot_record_payment: {
-        Args: {
-          _amount_naira: number;
-          _fee_naira?: number;
-          _method: string;
-          _provider_ref: string;
-          _reference: string;
-        };
+        Args: { _action: string; _booking_id: string; _note?: string; _payment_method?: string };
         Returns: string;
       };
       pilot_create_booking: {
@@ -654,9 +639,30 @@ export type Database = {
           o_total: number;
         }[];
       };
-      pilot_expire_reservations: {
-        Args: { _hold_minutes?: number };
-        Returns: number;
+      pilot_expire_reservations: { Args: { _hold_minutes?: number }; Returns: number };
+      pilot_record_payment: {
+        Args: {
+          _amount_naira: number;
+          _fee_naira?: number;
+          _method: string;
+          _provider_ref: string;
+          _reference: string;
+        };
+        Returns: string;
+      };
+      pilot_walkin_booking: {
+        Args: {
+          _fare_per_seat?: number;
+          _note?: string;
+          _passengers: Json;
+          _seats: number[];
+          _trip_id: string;
+        };
+        Returns: {
+          o_booking_id: string;
+          o_reference: string;
+          o_total: number;
+        }[];
       };
     };
     Enums: {
@@ -697,9 +703,7 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R;
@@ -723,9 +727,7 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I;
     }
@@ -748,9 +750,7 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U;
     }
@@ -773,9 +773,7 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
@@ -790,9 +788,7 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
-}
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]

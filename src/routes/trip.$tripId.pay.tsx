@@ -12,7 +12,10 @@ import { getSource, rememberTicket } from "@/lib/pilot-browser";
 import { requireOnline } from "@/pwa/require-online";
 import { Loader2, ShieldCheck, Clock, Landmark } from "lucide-react";
 
-const search = z.object({ seats: z.string().default("") });
+// A single seat in the URL (?seats=2) is parsed as a number; accept both.
+const search = z.object({
+  seats: z.union([z.string(), z.number()]).transform(String).default(""),
+});
 
 export const Route = createFileRoute("/trip/$tripId/pay")({
   validateSearch: (s) => search.parse(s),
