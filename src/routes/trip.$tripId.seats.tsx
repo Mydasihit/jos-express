@@ -110,10 +110,10 @@ function SeatsPage() {
             <span>{trip.park_name ?? "Jos Express"}</span>
             <span>{small ? "5-seater · 4 passengers" : `${trip.capacity} seats`}</span>
           </div>
-          <div className="mt-6">
+          <div className="mt-5">
             <CarSeatMap capacity={cap} taken={taken} picked={picked} onToggle={toggle} />
           </div>
-          <p className="mt-5 text-center text-xs text-muted-foreground" aria-live="polite">
+          <p className="mt-4 text-center text-xs text-muted-foreground" aria-live="polite">
             {picked.length ? (
               <>
                 You picked{" "}
