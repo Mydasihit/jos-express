@@ -150,9 +150,7 @@ function PayPage() {
               </span>
             </label>
             <label className="block">
-              <span className="text-xs font-medium text-muted-foreground">
-                Email <span className="font-normal">(optional)</span>
-              </span>
+              <span className="text-xs font-medium text-muted-foreground">Email</span>
               <input
                 className="input mt-1"
                 type="email"
