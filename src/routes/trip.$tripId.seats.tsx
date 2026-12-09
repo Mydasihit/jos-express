@@ -1,5 +1,6 @@
+import { track } from "@/lib/analytics";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -29,6 +30,9 @@ function SeatsPage() {
     queryFn: () => get({ data: { id: tripId } }),
   });
   const [picked, setPicked] = useState<number[]>([]);
+  useEffect(() => {
+    if (trip) track("departure_view", { trip: trip.id });
+  }, [trip?.id]);
 
   if (isLoading) {
     return (
@@ -83,6 +87,7 @@ function SeatsPage() {
 
   const continueTo = () => {
     if (!picked.length) return;
+    track("seat_selected", { trip: tripId, seats: picked.length });
     navigate({
       to: "/trip/$tripId/pay",
       params: { tripId },

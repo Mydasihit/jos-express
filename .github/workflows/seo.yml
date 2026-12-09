@@ -1,0 +1,25 @@
+name: SEO checks
+
+# Policy B7: structured data rules, sitemap from a fixture route, title and
+# description limits, no duplicate titles, stale-fare warning, URL rules.
+# Runs without a database.
+
+on:
+  push:
+    branches: [main, pilot-production]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Typecheck
+        run: bunx tsc --noEmit -p .
+      - name: SEO tests
+        run: bunx vitest run tests/seo

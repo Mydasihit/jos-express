@@ -19,13 +19,15 @@ import "@fontsource/outfit/700.css";
 import "@fontsource/outfit/800.css";
 
 import appCss from "../styles.css?url";
+// Preload the headline font so the H1 does not reflow (policy B1).
+import heroFont from "@fontsource/outfit/files/outfit-latin-700-normal.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { PwaLifecycle } from "@/pwa/PwaLifecycle";
 import { OneSignalBootstrap } from "@/pwa/OneSignalBootstrap";
 import { setupOfflineCache, clearOfflineCache } from "@/pwa/query-persistence";
-import { NOINDEX, OG_IMAGE, SITE_NAME } from "@/lib/seo";
+import { NOINDEX, DEFAULT_OG_IMAGE as OG_IMAGE, SITE_NAME } from "@/lib/seo";
 import { PILOT } from "@/lib/pilot.config";
 
 const DEFAULT_DESCRIPTION = `Book a guaranteed seat from Jos to Abuja. 4 passengers per car, 9:00am departure, ₦${PILOT.fare.toLocaleString("en-NG")} per seat, pay securely online.`;
@@ -38,8 +40,22 @@ function NotFoundComponent() {
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          The page you're looking for doesn't exist or has been moved. These might help:
         </p>
+        <ul className="mt-4 space-y-2 text-sm font-semibold text-primary">
+          <li>
+            <a href="/jos-to-abuja">Book Jos to Abuja</a>
+          </li>
+          <li>
+            <a href="/jos-to-abuja/fare">Jos to Abuja fares</a>
+          </li>
+          <li>
+            <a href="/faq">Booking questions</a>
+          </li>
+          <li>
+            <a href="/contact">Contact us</a>
+          </li>
+        </ul>
         <div className="mt-6">
           <Link
             to="/"
@@ -130,6 +146,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "preload", href: heroFont, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "shortcut icon", href: "/favicon.ico" },
       { rel: "icon", type: "image/x-icon", sizes: "any", href: "/favicon.ico" },

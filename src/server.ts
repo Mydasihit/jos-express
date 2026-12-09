@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { redirectTarget, seoHeaders } from "./lib/seo/edge";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -40,9 +41,25 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const url = new URL(request.url);
+      const vercelEnv = process.env.VERCEL_ENV;
+      if (request.method === "GET" || request.method === "HEAD") {
+        const target = redirectTarget(url, vercelEnv);
+        if (target) return new Response(null, { status: 301, headers: { location: target } });
+      }
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const response = await normalizeCatastrophicSsrResponse(
+        await handler.fetch(request, env, ctx),
+      );
+      const extra = seoHeaders(url, response, vercelEnv);
+      if (!Object.keys(extra).length) return response;
+      const headers = new Headers(response.headers);
+      for (const [k, v] of Object.entries(extra)) headers.set(k, v);
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

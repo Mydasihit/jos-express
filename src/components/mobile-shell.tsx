@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, Ticket, MessageCircle } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { captureSource } from "@/lib/pilot-browser";
+import { startAnalytics } from "@/lib/analytics";
 import { PILOT, waLink } from "@/lib/pilot.config";
 
 // Pilot navigation: booking, tickets and WhatsApp help only. Waybill,
@@ -13,7 +14,10 @@ const tabs = [
 
 export function MobileShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  useEffect(() => captureSource(), []);
+  useEffect(() => {
+    captureSource();
+    startAnalytics();
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">

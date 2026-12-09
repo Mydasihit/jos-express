@@ -253,8 +253,187 @@ export type Database = {
         };
         Relationships: [];
       };
+      faqs: {
+        Row: {
+          active: boolean;
+          answer: string;
+          created_at: string;
+          id: string;
+          question: string;
+          route_id: string | null;
+          scope: string;
+          sort: number;
+          updated_at: string;
+        };
+        Insert: {
+          active?: boolean;
+          answer: string;
+          created_at?: string;
+          id?: string;
+          question: string;
+          route_id?: string | null;
+          scope: string;
+          sort?: number;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          answer?: string;
+          created_at?: string;
+          id?: string;
+          question?: string;
+          route_id?: string | null;
+          scope?: string;
+          sort?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      market_fares: {
+        Row: {
+          booking_method: string | null;
+          checked_at: string;
+          created_at: string;
+          departure_times: string | null;
+          id: string;
+          operator_name: string;
+          pickup_point: string | null;
+          price: number;
+          price_max: number | null;
+          route_id: string;
+          seats: number | null;
+          sort: number;
+          source_url: string | null;
+          updated_at: string;
+          vehicle: string;
+        };
+        Insert: {
+          booking_method?: string | null;
+          checked_at?: string;
+          created_at?: string;
+          departure_times?: string | null;
+          id?: string;
+          operator_name: string;
+          pickup_point?: string | null;
+          price: number;
+          price_max?: number | null;
+          route_id: string;
+          seats?: number | null;
+          sort?: number;
+          source_url?: string | null;
+          updated_at?: string;
+          vehicle: string;
+        };
+        Update: {
+          booking_method?: string | null;
+          checked_at?: string;
+          created_at?: string;
+          departure_times?: string | null;
+          id?: string;
+          operator_name?: string;
+          pickup_point?: string | null;
+          price?: number;
+          price_max?: number | null;
+          route_id?: string;
+          seats?: number | null;
+          sort?: number;
+          source_url?: string | null;
+          updated_at?: string;
+          vehicle?: string;
+        };
+        Relationships: [];
+      };
+      site_settings: {
+        Row: {
+          address: string | null;
+          dropoff_points: Json;
+          email: string | null;
+          google_review_url: string | null;
+          id: number;
+          legal_name: string;
+          phone_display: string;
+          same_as: string[];
+          updated_at: string;
+          whatsapp: string;
+        };
+        Insert: {
+          address?: string | null;
+          dropoff_points?: Json;
+          email?: string | null;
+          google_review_url?: string | null;
+          id?: number;
+          legal_name?: string;
+          phone_display?: string;
+          same_as?: string[];
+          updated_at?: string;
+          whatsapp?: string;
+        };
+        Update: {
+          address?: string | null;
+          dropoff_points?: Json;
+          email?: string | null;
+          google_review_url?: string | null;
+          id?: number;
+          legal_name?: string;
+          phone_display?: string;
+          same_as?: string[];
+          updated_at?: string;
+          whatsapp?: string;
+        };
+        Relationships: [];
+      };
+      testimonials: {
+        Row: {
+          booking_id: string | null;
+          consent_given_at: string;
+          consent_note: string;
+          created_at: string;
+          first_name: string;
+          id: string;
+          published: boolean;
+          quote: string;
+          route_id: string | null;
+          travel_month: string;
+          updated_at: string;
+        };
+        Insert: {
+          booking_id?: string | null;
+          consent_given_at: string;
+          consent_note: string;
+          created_at?: string;
+          first_name: string;
+          id?: string;
+          published?: boolean;
+          quote: string;
+          route_id?: string | null;
+          travel_month: string;
+          updated_at?: string;
+        };
+        Update: {
+          booking_id?: string | null;
+          consent_given_at?: string;
+          consent_note?: string;
+          created_at?: string;
+          first_name?: string;
+          id?: string;
+          published?: boolean;
+          quote?: string;
+          route_id?: string | null;
+          travel_month?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       parks: {
         Row: {
+          directions: string | null;
+          lat: number | null;
+          lng: number | null;
+          opening_hours: string | null;
+          photos: string[];
+          seo_updated_at: string;
+          slug: string | null;
+          what_to_bring: string | null;
           address: string;
           created_at: string;
           id: string;
@@ -265,6 +444,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          directions?: string | null;
+          lat?: number | null;
+          lng?: number | null;
+          opening_hours?: string | null;
+          photos?: string[];
+          seo_updated_at?: string;
+          slug?: string | null;
+          what_to_bring?: string | null;
           address: string;
           created_at?: string;
           id?: string;
@@ -274,6 +461,14 @@ export type Database = {
           status?: Database["public"]["Enums"]["park_status"];
         };
         Update: {
+          directions?: string | null;
+          lat?: number | null;
+          lng?: number | null;
+          opening_hours?: string | null;
+          photos?: string[];
+          seo_updated_at?: string;
+          slug?: string | null;
+          what_to_bring?: string | null;
           address?: string;
           created_at?: string;
           id?: string;

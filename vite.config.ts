@@ -25,14 +25,24 @@ export default defineConfig({
         workbox: {
           globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2}"],
           navigateFallback: "/",
-          navigateFallbackDenylist: [/^\/api\//, /^\/~oauth/, /^\/auth\//, /^\/sw\.js$/],
+          navigateFallbackDenylist: [
+            /^\/api\//,
+            /^\/~oauth/,
+            /^\/auth\//,
+            /^\/sw\.js$/,
+            /^\/(admin|staff|park|driver)(\/|$)/,
+            /^\/(sitemap\.xml|robots\.txt|llms\.txt)$/,
+          ],
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: false,
           runtimeCaching: [
             {
               // HTML navigations — always try network first, fall back to cache
-              urlPattern: ({ request }) => request.mode === "navigate",
+              // Never cache staff dashboards: they hold live, private data.
+              urlPattern: ({ request, url }) =>
+                request.mode === "navigate" &&
+                !/^\/(admin|staff|park|driver)(\/|$)/.test(url.pathname),
               handler: "NetworkFirst",
               options: {
                 cacheName: "html-pages",

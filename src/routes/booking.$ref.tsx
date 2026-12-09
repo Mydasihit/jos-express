@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { privatePage } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -72,6 +73,19 @@ function BookingPage() {
   useEffect(() => {
     if (b) rememberTicket(b.reference);
   }, [b]);
+
+  // Fire payment_confirmed once per booking, the first time this device sees it paid.
+  useEffect(() => {
+    if (!b || b.status !== "paid") return;
+    const key = `jx.paid.${b.reference}`;
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
+    } catch {
+      return;
+    }
+    track("payment_confirmed", { ref: b.reference });
+  }, [b?.status, b?.reference]);
 
   const minutesLeft = useCountdown(b?.hold_until ?? null);
   const payOnline = usePayOnline();

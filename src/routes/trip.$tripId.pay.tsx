@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -74,6 +75,7 @@ function PayPage() {
         },
       }),
     onSuccess: ({ reference }) => {
+      track("booking_created", { trip: tripId, seats: seatNums.length });
       rememberTicket(reference);
       // With Paystack on, the ticket page opens the payment window straight away.
       if (payOnline) navigate({ href: `/booking/${reference}?pay=1` });

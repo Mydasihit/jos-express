@@ -10,36 +10,50 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AbujaDropOffPointsRouteImport } from './routes/abuja-drop-off-points'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DriverRouteImport } from './routes/driver'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as ParkRouteImport } from './routes/park'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as TicketsRouteImport } from './routes/tickets'
 import { Route as WaybillRouteImport } from './routes/waybill'
+import { Route as RouteSlugIndexRouteImport } from './routes/$routeSlug.index'
+import { Route as RouteSlugDepartureTimesRouteImport } from './routes/$routeSlug.departure-times'
+import { Route as RouteSlugFareRouteImport } from './routes/$routeSlug.fare'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminComplianceRouteImport } from './routes/admin.compliance'
 import { Route as AdminDeparturesRouteImport } from './routes/admin.departures'
 import { Route as AdminDriversRouteImport } from './routes/admin.drivers'
+import { Route as AdminMarketFaresRouteImport } from './routes/admin.market-fares'
 import { Route as AdminParksRouteImport } from './routes/admin.parks'
 import { Route as AdminPilotRouteImport } from './routes/admin.pilot'
 import { Route as AdminPwaRouteImport } from './routes/admin.pwa'
 import { Route as AdminRevenueRouteImport } from './routes/admin.revenue'
 import { Route as AdminRoutesRouteImport } from './routes/admin.routes'
 import { Route as AdminSetupRouteImport } from './routes/admin.setup'
+import { Route as AdminSiteContentRouteImport } from './routes/admin.site-content'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as BookingRefRouteImport } from './routes/booking.$ref'
+import { Route as CompareCompareSlugRouteImport } from './routes/compare.$compareSlug'
 import { Route as DriverIndexRouteImport } from './routes/driver.index'
 import { Route as DriverEarningsRouteImport } from './routes/driver.earnings'
 import { Route as DriverTripsRouteImport } from './routes/driver.trips'
 import { Route as DriverVehicleRouteImport } from './routes/driver.vehicle'
 import { Route as DriverWaybillsRouteImport } from './routes/driver.waybills'
+import { Route as GuidesChristmasTravelJosAbujaRouteImport } from './routes/guides.christmas-travel-jos-abuja'
+import { Route as GuidesJosToAbujaTravelGuideRouteImport } from './routes/guides.jos-to-abuja-travel-guide'
 import { Route as ParkIndexRouteImport } from './routes/park.index'
 import { Route as ParkDeparturesRouteImport } from './routes/park.departures'
 import { Route as ParkDriversRouteImport } from './routes/park.drivers'
@@ -47,6 +61,7 @@ import { Route as ParkIncidentsRouteImport } from './routes/park.incidents'
 import { Route as ParkRevenueRouteImport } from './routes/park.revenue'
 import { Route as ParkStaffRouteImport } from './routes/park.staff'
 import { Route as ParkVehiclesRouteImport } from './routes/park.vehicles'
+import { Route as ParksParkSlugRouteImport } from './routes/parks.$parkSlug'
 import { Route as StaffIndexRouteImport } from './routes/staff.index'
 import { Route as StaffCheckinRouteImport } from './routes/staff.checkin'
 import { Route as StaffManifestRouteImport } from './routes/staff.manifest'
@@ -66,6 +81,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AbujaDropOffPointsRoute = AbujaDropOffPointsRouteImport.update({
+  id: '/abuja-drop-off-points',
+  path: '/abuja-drop-off-points',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -76,9 +101,24 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DriverRoute = DriverRouteImport.update({
   id: '/driver',
   path: '/driver',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationsRoute = NotificationsRouteImport.update({
@@ -111,6 +151,11 @@ const SearchRoute = SearchRouteImport.update({
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaffRoute = StaffRouteImport.update({
   id: '/staff',
   path: '/staff',
@@ -124,6 +169,21 @@ const TicketsRoute = TicketsRouteImport.update({
 const WaybillRoute = WaybillRouteImport.update({
   id: '/waybill',
   path: '/waybill',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RouteSlugIndexRoute = RouteSlugIndexRouteImport.update({
+  id: '/$routeSlug/',
+  path: '/$routeSlug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RouteSlugDepartureTimesRoute = RouteSlugDepartureTimesRouteImport.update({
+  id: '/$routeSlug/departure-times',
+  path: '/$routeSlug/departure-times',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RouteSlugFareRoute = RouteSlugFareRouteImport.update({
+  id: '/$routeSlug/fare',
+  path: '/$routeSlug/fare',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -144,6 +204,11 @@ const AdminDeparturesRoute = AdminDeparturesRouteImport.update({
 const AdminDriversRoute = AdminDriversRouteImport.update({
   id: '/drivers',
   path: '/drivers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMarketFaresRoute = AdminMarketFaresRouteImport.update({
+  id: '/market-fares',
+  path: '/market-fares',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminParksRoute = AdminParksRouteImport.update({
@@ -176,6 +241,11 @@ const AdminSetupRoute = AdminSetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSiteContentRoute = AdminSiteContentRouteImport.update({
+  id: '/site-content',
+  path: '/site-content',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSupportRoute = AdminSupportRouteImport.update({
   id: '/support',
   path: '/support',
@@ -189,6 +259,11 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
 const BookingRefRoute = BookingRefRouteImport.update({
   id: '/booking/$ref',
   path: '/booking/$ref',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareCompareSlugRoute = CompareCompareSlugRouteImport.update({
+  id: '/compare/$compareSlug',
+  path: '/compare/$compareSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DriverIndexRoute = DriverIndexRouteImport.update({
@@ -216,6 +291,18 @@ const DriverWaybillsRoute = DriverWaybillsRouteImport.update({
   path: '/waybills',
   getParentRoute: () => DriverRoute,
 } as any)
+const GuidesChristmasTravelJosAbujaRoute =
+  GuidesChristmasTravelJosAbujaRouteImport.update({
+    id: '/guides/christmas-travel-jos-abuja',
+    path: '/guides/christmas-travel-jos-abuja',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesJosToAbujaTravelGuideRoute =
+  GuidesJosToAbujaTravelGuideRouteImport.update({
+    id: '/guides/jos-to-abuja-travel-guide',
+    path: '/guides/jos-to-abuja-travel-guide',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ParkIndexRoute = ParkIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -250,6 +337,11 @@ const ParkVehiclesRoute = ParkVehiclesRouteImport.update({
   id: '/vehicles',
   path: '/vehicles',
   getParentRoute: () => ParkRoute,
+} as any)
+const ParksParkSlugRoute = ParksParkSlugRouteImport.update({
+  id: '/parks/$parkSlug',
+  path: '/parks/$parkSlug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const StaffIndexRoute = StaffIndexRouteImport.update({
   id: '/',
@@ -323,46 +415,61 @@ const ApiPublicPaystackWebhookRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/abuja-drop-off-points': typeof AbujaDropOffPointsRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/driver': typeof DriverRouteWithChildren
+  '/faq': typeof FaqRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/notifications': typeof NotificationsRoute
   '/offline': typeof OfflineRoute
   '/park': typeof ParkRouteWithChildren
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/staff': typeof StaffRouteWithChildren
   '/tickets': typeof TicketsRoute
   '/waybill': typeof WaybillRouteWithChildren
+  '/$routeSlug/departure-times': typeof RouteSlugDepartureTimesRoute
+  '/$routeSlug/fare': typeof RouteSlugFareRoute
   '/admin/compliance': typeof AdminComplianceRoute
   '/admin/departures': typeof AdminDeparturesRoute
   '/admin/drivers': typeof AdminDriversRoute
+  '/admin/market-fares': typeof AdminMarketFaresRoute
   '/admin/parks': typeof AdminParksRoute
   '/admin/pilot': typeof AdminPilotRoute
   '/admin/pwa': typeof AdminPwaRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/routes': typeof AdminRoutesRoute
   '/admin/setup': typeof AdminSetupRoute
+  '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/booking/$ref': typeof BookingRefRoute
+  '/compare/$compareSlug': typeof CompareCompareSlugRoute
   '/driver/earnings': typeof DriverEarningsRoute
   '/driver/trips': typeof DriverTripsRoute
   '/driver/vehicle': typeof DriverVehicleRoute
   '/driver/waybills': typeof DriverWaybillsRoute
+  '/guides/christmas-travel-jos-abuja': typeof GuidesChristmasTravelJosAbujaRoute
+  '/guides/jos-to-abuja-travel-guide': typeof GuidesJosToAbujaTravelGuideRoute
   '/park/departures': typeof ParkDeparturesRoute
   '/park/drivers': typeof ParkDriversRoute
   '/park/incidents': typeof ParkIncidentsRoute
   '/park/revenue': typeof ParkRevenueRoute
   '/park/staff': typeof ParkStaffRoute
   '/park/vehicles': typeof ParkVehiclesRoute
+  '/parks/$parkSlug': typeof ParksParkSlugRoute
   '/staff/checkin': typeof StaffCheckinRoute
   '/staff/manifest': typeof StaffManifestRoute
   '/staff/walkin': typeof StaffWalkinRoute
   '/staff/waybills': typeof StaffWaybillsRoute
   '/waybill/$id': typeof WaybillIdRoute
   '/waybill/new': typeof WaybillNewRoute
+  '/$routeSlug/': typeof RouteSlugIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/driver/': typeof DriverIndexRoute
   '/park/': typeof ParkIndexRoute
@@ -376,42 +483,57 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/abuja-drop-off-points': typeof AbujaDropOffPointsRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/notifications': typeof NotificationsRoute
   '/offline': typeof OfflineRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tickets': typeof TicketsRoute
   '/waybill': typeof WaybillRouteWithChildren
+  '/$routeSlug/departure-times': typeof RouteSlugDepartureTimesRoute
+  '/$routeSlug/fare': typeof RouteSlugFareRoute
   '/admin/compliance': typeof AdminComplianceRoute
   '/admin/departures': typeof AdminDeparturesRoute
   '/admin/drivers': typeof AdminDriversRoute
+  '/admin/market-fares': typeof AdminMarketFaresRoute
   '/admin/parks': typeof AdminParksRoute
   '/admin/pilot': typeof AdminPilotRoute
   '/admin/pwa': typeof AdminPwaRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/routes': typeof AdminRoutesRoute
   '/admin/setup': typeof AdminSetupRoute
+  '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/booking/$ref': typeof BookingRefRoute
+  '/compare/$compareSlug': typeof CompareCompareSlugRoute
   '/driver/earnings': typeof DriverEarningsRoute
   '/driver/trips': typeof DriverTripsRoute
   '/driver/vehicle': typeof DriverVehicleRoute
   '/driver/waybills': typeof DriverWaybillsRoute
+  '/guides/christmas-travel-jos-abuja': typeof GuidesChristmasTravelJosAbujaRoute
+  '/guides/jos-to-abuja-travel-guide': typeof GuidesJosToAbujaTravelGuideRoute
   '/park/departures': typeof ParkDeparturesRoute
   '/park/drivers': typeof ParkDriversRoute
   '/park/incidents': typeof ParkIncidentsRoute
   '/park/revenue': typeof ParkRevenueRoute
   '/park/staff': typeof ParkStaffRoute
   '/park/vehicles': typeof ParkVehiclesRoute
+  '/parks/$parkSlug': typeof ParksParkSlugRoute
   '/staff/checkin': typeof StaffCheckinRoute
   '/staff/manifest': typeof StaffManifestRoute
   '/staff/walkin': typeof StaffWalkinRoute
   '/staff/waybills': typeof StaffWaybillsRoute
   '/waybill/$id': typeof WaybillIdRoute
   '/waybill/new': typeof WaybillNewRoute
+  '/$routeSlug': typeof RouteSlugIndexRoute
   '/admin': typeof AdminIndexRoute
   '/driver': typeof DriverIndexRoute
   '/park': typeof ParkIndexRoute
@@ -426,46 +548,61 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/abuja-drop-off-points': typeof AbujaDropOffPointsRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/driver': typeof DriverRouteWithChildren
+  '/faq': typeof FaqRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/notifications': typeof NotificationsRoute
   '/offline': typeof OfflineRoute
   '/park': typeof ParkRouteWithChildren
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/staff': typeof StaffRouteWithChildren
   '/tickets': typeof TicketsRoute
   '/waybill': typeof WaybillRouteWithChildren
+  '/$routeSlug/departure-times': typeof RouteSlugDepartureTimesRoute
+  '/$routeSlug/fare': typeof RouteSlugFareRoute
   '/admin/compliance': typeof AdminComplianceRoute
   '/admin/departures': typeof AdminDeparturesRoute
   '/admin/drivers': typeof AdminDriversRoute
+  '/admin/market-fares': typeof AdminMarketFaresRoute
   '/admin/parks': typeof AdminParksRoute
   '/admin/pilot': typeof AdminPilotRoute
   '/admin/pwa': typeof AdminPwaRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/routes': typeof AdminRoutesRoute
   '/admin/setup': typeof AdminSetupRoute
+  '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/booking/$ref': typeof BookingRefRoute
+  '/compare/$compareSlug': typeof CompareCompareSlugRoute
   '/driver/earnings': typeof DriverEarningsRoute
   '/driver/trips': typeof DriverTripsRoute
   '/driver/vehicle': typeof DriverVehicleRoute
   '/driver/waybills': typeof DriverWaybillsRoute
+  '/guides/christmas-travel-jos-abuja': typeof GuidesChristmasTravelJosAbujaRoute
+  '/guides/jos-to-abuja-travel-guide': typeof GuidesJosToAbujaTravelGuideRoute
   '/park/departures': typeof ParkDeparturesRoute
   '/park/drivers': typeof ParkDriversRoute
   '/park/incidents': typeof ParkIncidentsRoute
   '/park/revenue': typeof ParkRevenueRoute
   '/park/staff': typeof ParkStaffRoute
   '/park/vehicles': typeof ParkVehiclesRoute
+  '/parks/$parkSlug': typeof ParksParkSlugRoute
   '/staff/checkin': typeof StaffCheckinRoute
   '/staff/manifest': typeof StaffManifestRoute
   '/staff/walkin': typeof StaffWalkinRoute
   '/staff/waybills': typeof StaffWaybillsRoute
   '/waybill/$id': typeof WaybillIdRoute
   '/waybill/new': typeof WaybillNewRoute
+  '/$routeSlug/': typeof RouteSlugIndexRoute
   '/admin/': typeof AdminIndexRoute
   '/driver/': typeof DriverIndexRoute
   '/park/': typeof ParkIndexRoute
@@ -481,46 +618,61 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
+    | '/abuja-drop-off-points'
     | '/admin'
     | '/auth'
+    | '/contact'
     | '/driver'
+    | '/faq'
+    | '/llms.txt'
     | '/notifications'
     | '/offline'
     | '/park'
     | '/profile'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
     | '/staff'
     | '/tickets'
     | '/waybill'
+    | '/$routeSlug/departure-times'
+    | '/$routeSlug/fare'
     | '/admin/compliance'
     | '/admin/departures'
     | '/admin/drivers'
+    | '/admin/market-fares'
     | '/admin/parks'
     | '/admin/pilot'
     | '/admin/pwa'
     | '/admin/revenue'
     | '/admin/routes'
     | '/admin/setup'
+    | '/admin/site-content'
     | '/admin/support'
     | '/admin/users'
     | '/booking/$ref'
+    | '/compare/$compareSlug'
     | '/driver/earnings'
     | '/driver/trips'
     | '/driver/vehicle'
     | '/driver/waybills'
+    | '/guides/christmas-travel-jos-abuja'
+    | '/guides/jos-to-abuja-travel-guide'
     | '/park/departures'
     | '/park/drivers'
     | '/park/incidents'
     | '/park/revenue'
     | '/park/staff'
     | '/park/vehicles'
+    | '/parks/$parkSlug'
     | '/staff/checkin'
     | '/staff/manifest'
     | '/staff/walkin'
     | '/staff/waybills'
     | '/waybill/$id'
     | '/waybill/new'
+    | '/$routeSlug/'
     | '/admin/'
     | '/driver/'
     | '/park/'
@@ -534,42 +686,57 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
+    | '/abuja-drop-off-points'
     | '/auth'
+    | '/contact'
+    | '/faq'
+    | '/llms.txt'
     | '/notifications'
     | '/offline'
     | '/profile'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
     | '/tickets'
     | '/waybill'
+    | '/$routeSlug/departure-times'
+    | '/$routeSlug/fare'
     | '/admin/compliance'
     | '/admin/departures'
     | '/admin/drivers'
+    | '/admin/market-fares'
     | '/admin/parks'
     | '/admin/pilot'
     | '/admin/pwa'
     | '/admin/revenue'
     | '/admin/routes'
     | '/admin/setup'
+    | '/admin/site-content'
     | '/admin/support'
     | '/admin/users'
     | '/booking/$ref'
+    | '/compare/$compareSlug'
     | '/driver/earnings'
     | '/driver/trips'
     | '/driver/vehicle'
     | '/driver/waybills'
+    | '/guides/christmas-travel-jos-abuja'
+    | '/guides/jos-to-abuja-travel-guide'
     | '/park/departures'
     | '/park/drivers'
     | '/park/incidents'
     | '/park/revenue'
     | '/park/staff'
     | '/park/vehicles'
+    | '/parks/$parkSlug'
     | '/staff/checkin'
     | '/staff/manifest'
     | '/staff/walkin'
     | '/staff/waybills'
     | '/waybill/$id'
     | '/waybill/new'
+    | '/$routeSlug'
     | '/admin'
     | '/driver'
     | '/park'
@@ -583,46 +750,61 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
+    | '/abuja-drop-off-points'
     | '/admin'
     | '/auth'
+    | '/contact'
     | '/driver'
+    | '/faq'
+    | '/llms.txt'
     | '/notifications'
     | '/offline'
     | '/park'
     | '/profile'
     | '/reset-password'
     | '/search'
+    | '/sitemap.xml'
     | '/staff'
     | '/tickets'
     | '/waybill'
+    | '/$routeSlug/departure-times'
+    | '/$routeSlug/fare'
     | '/admin/compliance'
     | '/admin/departures'
     | '/admin/drivers'
+    | '/admin/market-fares'
     | '/admin/parks'
     | '/admin/pilot'
     | '/admin/pwa'
     | '/admin/revenue'
     | '/admin/routes'
     | '/admin/setup'
+    | '/admin/site-content'
     | '/admin/support'
     | '/admin/users'
     | '/booking/$ref'
+    | '/compare/$compareSlug'
     | '/driver/earnings'
     | '/driver/trips'
     | '/driver/vehicle'
     | '/driver/waybills'
+    | '/guides/christmas-travel-jos-abuja'
+    | '/guides/jos-to-abuja-travel-guide'
     | '/park/departures'
     | '/park/drivers'
     | '/park/incidents'
     | '/park/revenue'
     | '/park/staff'
     | '/park/vehicles'
+    | '/parks/$parkSlug'
     | '/staff/checkin'
     | '/staff/manifest'
     | '/staff/walkin'
     | '/staff/waybills'
     | '/waybill/$id'
     | '/waybill/new'
+    | '/$routeSlug/'
     | '/admin/'
     | '/driver/'
     | '/park/'
@@ -637,19 +819,32 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AbujaDropOffPointsRoute: typeof AbujaDropOffPointsRoute
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ContactRoute: typeof ContactRoute
   DriverRoute: typeof DriverRouteWithChildren
+  FaqRoute: typeof FaqRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   NotificationsRoute: typeof NotificationsRoute
   OfflineRoute: typeof OfflineRoute
   ParkRoute: typeof ParkRouteWithChildren
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StaffRoute: typeof StaffRouteWithChildren
   TicketsRoute: typeof TicketsRoute
   WaybillRoute: typeof WaybillRouteWithChildren
+  RouteSlugDepartureTimesRoute: typeof RouteSlugDepartureTimesRoute
+  RouteSlugFareRoute: typeof RouteSlugFareRoute
   BookingRefRoute: typeof BookingRefRoute
+  CompareCompareSlugRoute: typeof CompareCompareSlugRoute
+  GuidesChristmasTravelJosAbujaRoute: typeof GuidesChristmasTravelJosAbujaRoute
+  GuidesJosToAbujaTravelGuideRoute: typeof GuidesJosToAbujaTravelGuideRoute
+  ParksParkSlugRoute: typeof ParksParkSlugRoute
+  RouteSlugIndexRoute: typeof RouteSlugIndexRoute
   TripTripIdPayRoute: typeof TripTripIdPayRoute
   TripTripIdSeatsRoute: typeof TripTripIdSeatsRoute
   ApiPublicEmailUnsubscribeRoute: typeof ApiPublicEmailUnsubscribeRoute
@@ -667,6 +862,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/abuja-drop-off-points': {
+      id: '/abuja-drop-off-points'
+      path: '/abuja-drop-off-points'
+      fullPath: '/abuja-drop-off-points'
+      preLoaderRoute: typeof AbujaDropOffPointsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -681,11 +890,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/driver': {
       id: '/driver'
       path: '/driver'
       fullPath: '/driver'
       preLoaderRoute: typeof DriverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notifications': {
@@ -730,6 +960,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/staff': {
       id: '/staff'
       path: '/staff'
@@ -749,6 +986,27 @@ declare module '@tanstack/react-router' {
       path: '/waybill'
       fullPath: '/waybill'
       preLoaderRoute: typeof WaybillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$routeSlug/': {
+      id: '/$routeSlug/'
+      path: '/$routeSlug'
+      fullPath: '/$routeSlug/'
+      preLoaderRoute: typeof RouteSlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$routeSlug/departure-times': {
+      id: '/$routeSlug/departure-times'
+      path: '/$routeSlug/departure-times'
+      fullPath: '/$routeSlug/departure-times'
+      preLoaderRoute: typeof RouteSlugDepartureTimesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$routeSlug/fare': {
+      id: '/$routeSlug/fare'
+      path: '/$routeSlug/fare'
+      fullPath: '/$routeSlug/fare'
+      preLoaderRoute: typeof RouteSlugFareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -777,6 +1035,13 @@ declare module '@tanstack/react-router' {
       path: '/drivers'
       fullPath: '/admin/drivers'
       preLoaderRoute: typeof AdminDriversRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/market-fares': {
+      id: '/admin/market-fares'
+      path: '/market-fares'
+      fullPath: '/admin/market-fares'
+      preLoaderRoute: typeof AdminMarketFaresRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/parks': {
@@ -821,6 +1086,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSetupRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/site-content': {
+      id: '/admin/site-content'
+      path: '/site-content'
+      fullPath: '/admin/site-content'
+      preLoaderRoute: typeof AdminSiteContentRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/support': {
       id: '/admin/support'
       path: '/support'
@@ -840,6 +1112,13 @@ declare module '@tanstack/react-router' {
       path: '/booking/$ref'
       fullPath: '/booking/$ref'
       preLoaderRoute: typeof BookingRefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare/$compareSlug': {
+      id: '/compare/$compareSlug'
+      path: '/compare/$compareSlug'
+      fullPath: '/compare/$compareSlug'
+      preLoaderRoute: typeof CompareCompareSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/driver/': {
@@ -876,6 +1155,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/driver/waybills'
       preLoaderRoute: typeof DriverWaybillsRouteImport
       parentRoute: typeof DriverRoute
+    }
+    '/guides/christmas-travel-jos-abuja': {
+      id: '/guides/christmas-travel-jos-abuja'
+      path: '/guides/christmas-travel-jos-abuja'
+      fullPath: '/guides/christmas-travel-jos-abuja'
+      preLoaderRoute: typeof GuidesChristmasTravelJosAbujaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/jos-to-abuja-travel-guide': {
+      id: '/guides/jos-to-abuja-travel-guide'
+      path: '/guides/jos-to-abuja-travel-guide'
+      fullPath: '/guides/jos-to-abuja-travel-guide'
+      preLoaderRoute: typeof GuidesJosToAbujaTravelGuideRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/park/': {
       id: '/park/'
@@ -925,6 +1218,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/park/vehicles'
       preLoaderRoute: typeof ParkVehiclesRouteImport
       parentRoute: typeof ParkRoute
+    }
+    '/parks/$parkSlug': {
+      id: '/parks/$parkSlug'
+      path: '/parks/$parkSlug'
+      fullPath: '/parks/$parkSlug'
+      preLoaderRoute: typeof ParksParkSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/staff/': {
       id: '/staff/'
@@ -1024,12 +1324,14 @@ interface AdminRouteChildren {
   AdminComplianceRoute: typeof AdminComplianceRoute
   AdminDeparturesRoute: typeof AdminDeparturesRoute
   AdminDriversRoute: typeof AdminDriversRoute
+  AdminMarketFaresRoute: typeof AdminMarketFaresRoute
   AdminParksRoute: typeof AdminParksRoute
   AdminPilotRoute: typeof AdminPilotRoute
   AdminPwaRoute: typeof AdminPwaRoute
   AdminRevenueRoute: typeof AdminRevenueRoute
   AdminRoutesRoute: typeof AdminRoutesRoute
   AdminSetupRoute: typeof AdminSetupRoute
+  AdminSiteContentRoute: typeof AdminSiteContentRoute
   AdminSupportRoute: typeof AdminSupportRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -1039,12 +1341,14 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminComplianceRoute: AdminComplianceRoute,
   AdminDeparturesRoute: AdminDeparturesRoute,
   AdminDriversRoute: AdminDriversRoute,
+  AdminMarketFaresRoute: AdminMarketFaresRoute,
   AdminParksRoute: AdminParksRoute,
   AdminPilotRoute: AdminPilotRoute,
   AdminPwaRoute: AdminPwaRoute,
   AdminRevenueRoute: AdminRevenueRoute,
   AdminRoutesRoute: AdminRoutesRoute,
   AdminSetupRoute: AdminSetupRoute,
+  AdminSiteContentRoute: AdminSiteContentRoute,
   AdminSupportRoute: AdminSupportRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -1126,19 +1430,32 @@ const WaybillRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AbujaDropOffPointsRoute: AbujaDropOffPointsRoute,
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
+  ContactRoute: ContactRoute,
   DriverRoute: DriverRouteWithChildren,
+  FaqRoute: FaqRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   NotificationsRoute: NotificationsRoute,
   OfflineRoute: OfflineRoute,
   ParkRoute: ParkRouteWithChildren,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   StaffRoute: StaffRouteWithChildren,
   TicketsRoute: TicketsRoute,
   WaybillRoute: WaybillRouteWithChildren,
+  RouteSlugDepartureTimesRoute: RouteSlugDepartureTimesRoute,
+  RouteSlugFareRoute: RouteSlugFareRoute,
   BookingRefRoute: BookingRefRoute,
+  CompareCompareSlugRoute: CompareCompareSlugRoute,
+  GuidesChristmasTravelJosAbujaRoute: GuidesChristmasTravelJosAbujaRoute,
+  GuidesJosToAbujaTravelGuideRoute: GuidesJosToAbujaTravelGuideRoute,
+  ParksParkSlugRoute: ParksParkSlugRoute,
+  RouteSlugIndexRoute: RouteSlugIndexRoute,
   TripTripIdPayRoute: TripTripIdPayRoute,
   TripTripIdSeatsRoute: TripTripIdSeatsRoute,
   ApiPublicEmailUnsubscribeRoute: ApiPublicEmailUnsubscribeRoute,

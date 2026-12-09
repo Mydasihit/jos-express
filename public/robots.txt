@@ -1,9 +1,21 @@
+# Jos Express: https://josexpress.online
+# Booking, tickets, checkout and staff pages are private and not for indexing.
+# AI crawlers are welcome on the public pages.
+
 User-agent: *
 Allow: /
+Disallow: /search
+Disallow: /trip/
+Disallow: /booking/
+Disallow: /tickets
+Disallow: /auth
 Disallow: /admin
-Disallow: /driver
-Disallow: /park
 Disallow: /staff
+Disallow: /park
+Disallow: /driver
+Disallow: /profile
+Disallow: /notifications
 Disallow: /api/
+Allow: /parks/
 
 Sitemap: https://josexpress.online/sitemap.xml

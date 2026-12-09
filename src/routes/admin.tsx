@@ -14,11 +14,15 @@ import {
   Smartphone,
   ClipboardList,
   CalendarPlus,
+  Tags,
+  FileText,
 } from "lucide-react";
 
 const items: NavItem[] = [
   { to: "/admin/pilot", label: "Pilot desk", icon: ClipboardList },
   { to: "/admin/departures", label: "Departures", icon: CalendarPlus },
+  { to: "/admin/market-fares", label: "Market fares", icon: Tags },
+  { to: "/admin/site-content", label: "Site content", icon: FileText },
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/setup", label: "Setup wizard", icon: Rocket },
   { to: "/admin/parks", label: "Parks", icon: Building2 },

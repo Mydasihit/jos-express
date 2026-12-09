@@ -17,67 +17,30 @@ import { Logo } from "@/components/role-shell";
 import { formatNGN } from "@/lib/format";
 import { PILOT, PILOT_CITIES, lagosToday } from "@/lib/pilot.config";
 import { usePayOnline } from "@/lib/use-payment-options";
-import { ORGANIZATION_LD, SITE_NAME, SITE_URL, jsonLd, publicPage } from "@/lib/seo";
-
-/** Shown on the page and sent to search engines as FAQ structured data. */
-const FAQ = [
-  {
-    q: "How much is a seat from Jos to Abuja?",
-    a: `${formatNGN(PILOT.fare)} per seat. That's the full price, and you pay online when you book.`,
-  },
-  {
-    q: "What time does the car leave Jos?",
-    a: `9:00am. The car leaves within ${PILOT.departureWindowMinutes} minutes of that, even if it isn't full.`,
-  },
-  {
-    q: "Where do I board, and where do I get dropped in Abuja?",
-    a: `You board at Ngo Talatu Jang Park in Jos. We drop you at ${PILOT.abujaDropoff}, Abuja.`,
-  },
-  {
-    q: "How many people are in the car?",
-    a: "Four passengers and the driver. One in front, three at the back. No squeezing.",
-  },
-  {
-    q: "How do I pay?",
-    a: "Online with Paystack: card, bank transfer or USSD. Your seat is confirmed as soon as you pay.",
-  },
-  {
-    q: "Can I cancel?",
-    a: "Yes. Cancel free until 8pm the night before you travel. After that, a missed trip isn't refunded.",
-  },
-];
+import { getSiteIndexFn } from "@/lib/seo-content.functions";
+import { publicHead } from "@/lib/seo/head";
+import { websiteLd } from "@/lib/seo/schema";
+import { GUIDES, STATIC_PAGES, routePaths } from "@/lib/seo/content";
+import { MoreLink, SiteFooter } from "@/components/seo/public-page";
+import { track } from "@/lib/analytics";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    ...publicPage({
-      title: `Jos to Abuja — Guaranteed Seat from ${formatNGN(PILOT.fare)} | Jos Express`,
-      description: `Book your seat from Jos to Abuja online. 4 passengers per car, 9:00am departure from Jos, drop-off at ${PILOT.abujaDropoff}. ${formatNGN(PILOT.fare)} per seat, pay with card, transfer or USSD.`,
-      path: "/",
-    }),
-    scripts: [
-      jsonLd(ORGANIZATION_LD),
-      jsonLd({
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: SITE_NAME,
-        url: SITE_URL,
-      }),
-      jsonLd({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: FAQ.map(({ q, a }) => ({
-          "@type": "Question",
-          name: q,
-          acceptedAnswer: { "@type": "Answer", text: a },
-        })),
-      }),
-    ],
-  }),
+  loader: () => getSiteIndexFn(),
+  head: ({ loaderData }) =>
+    publicHead(
+      {
+        title: "Jos Express: Book Jos to Abuja seats online",
+        description: `Book a guaranteed 5-seater seat from Jos to Abuja online. 4 passengers per car, fixed morning departure, ${formatNGN(PILOT.fare)} per seat.`,
+        path: "/",
+      },
+      loaderData,
+      [websiteLd()],
+    ),
   component: Home,
 });
-
 function Home() {
   const navigate = useNavigate();
+  const index = Route.useLoaderData();
   const payOnline = usePayOnline();
   const today = lagosToday();
   const [from, setFrom] = useState<string>("Jos");
@@ -92,6 +55,7 @@ function Home() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    track("search", { from, to, pax });
     navigate({ to: "/search", search: { from, to, date, pax } as never });
   };
 
@@ -264,26 +228,31 @@ function Home() {
 
       <section className="mt-6 px-4">
         <div className="rounded-2xl bg-card p-4 shadow-card">
-          <h2 className="font-display text-base font-bold">Questions</h2>
-          <div className="mt-2 divide-y divide-border">
-            {FAQ.map(({ q, a }) => (
-              <details key={q} className="group py-3">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-foreground">
-                  {q}
-                  <span
-                    className="text-muted-foreground transition group-open:rotate-45"
-                    aria-hidden
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="mt-2 text-sm text-muted-foreground">{a}</p>
-              </details>
+          <h2 className="font-display text-base font-bold">Plan your trip</h2>
+          <div className="mt-3 space-y-2">
+            {index.routes.map((r) => (
+              <MoreLink key={r.id} href={routePaths(r).main}>
+                {r.origin} to {r.destination}: times, seats and prices
+              </MoreLink>
             ))}
+            {index.routes
+              .filter((r) => r.hasMarketFares)
+              .map((r) => (
+                <MoreLink key={`${r.id}-fare`} href={routePaths(r).fare}>
+                  {r.origin} to {r.destination} fares compared
+                </MoreLink>
+              ))}
+            {index.parks.map((p) => (
+              <MoreLink key={p.id} href={`/parks/${p.slug}`}>
+                {p.name}: where you board
+              </MoreLink>
+            ))}
+            <MoreLink href={STATIC_PAGES.dropoff}>Abuja drop-off points</MoreLink>
+            <MoreLink href={GUIDES.travel.path}>Jos to Abuja travel guide</MoreLink>
+            <MoreLink href={STATIC_PAGES.faq}>Booking questions</MoreLink>
           </div>
         </div>
       </section>
-
       <section className="mt-6 px-4">
         <Link
           to="/auth"
@@ -296,6 +265,7 @@ function Home() {
           <ArrowRight className="h-4 w-4" />
         </Link>
       </section>
+      <SiteFooter index={index} />
     </MobileShell>
   );
 }

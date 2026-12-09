@@ -5,6 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/role-shell";
+import { adminSeoDeskFn } from "@/lib/seo-admin.functions";
 import {
   adminPilotDayFn,
   adminPilotMetricsFn,
@@ -78,6 +79,7 @@ function PilotDesk() {
     refetchInterval: 120_000,
   });
 
+  const seoDesk = useSeoDesk();
   const refresh = () => qc.invalidateQueries({ queryKey: ["pilot"] });
 
   const future = useMutation({
@@ -108,6 +110,20 @@ function PilotDesk() {
           <div className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
             You need the Super Admin role for this page.
           </div>
+        )}
+
+        {(seoDesk.data?.stale ?? 0) > 0 && (
+          <a
+            href="/admin/market-fares"
+            className="flex gap-2 rounded-2xl bg-warning/20 p-4 text-sm text-warning-foreground"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              {seoDesk.data!.stale} competitor{" "}
+              {seoDesk.data!.stale === 1 ? "price is" : "prices are"} over 45 days old. The fare
+              pages show a warning until you re-check them. <u>Update market fares</u>
+            </span>
+          </a>
         )}
 
         {!pilotBankConfigured() && (
@@ -479,6 +495,11 @@ function TripCard({ trip: t, onChange }: { trip: DeskTrip; onChange: () => void 
   );
 }
 
+function useSeoDesk() {
+  const fn = useServerFn(adminSeoDeskFn);
+  return useQuery({ queryKey: ["pilot", "seo-desk"], queryFn: () => fn(), staleTime: 300_000 });
+}
+
 function BookingRow({
   b,
   trip,
@@ -509,6 +530,13 @@ function BookingRow({
     b.status === "reserved"
       ? `Hi ${b.contact_name ?? ""}, your Jos Express seat (${b.reference}) is held but we haven't received your payment of ${formatNGN(b.total)} yet. Pay here: ${ticketUrl}`
       : `Hi ${b.contact_name ?? ""}, reminder from Jos Express: ${trip.from} → ${trip.to}, ${fmtLagosDateTime(trip.depart_at)}, seat ${b.seats.join(", ")}, from ${trip.park_name ?? "the park"}. Please arrive 15 minutes early. Ticket: ${ticketUrl}`;
+  const reviewUrl = useSeoDesk().data?.reviewUrl;
+  const travelled =
+    ["boarded", "completed"].includes(b.status) && new Date(trip.depart_at).getTime() < Date.now();
+  // One plain ask, no incentive (Google policy and ours).
+  const reviewAsk = reviewUrl
+    ? `Hi ${b.contact_name ?? ""}, thanks for travelling with Jos Express. If you have a minute, would you leave us a Google review? It helps other travellers find us: ${reviewUrl}`
+    : null;
   const confirmThen = (msg: string, action: Parameters<typeof act.mutate>[0]) => {
     if (confirm(msg)) act.mutate(action);
   };
@@ -565,6 +593,16 @@ function BookingRow({
               <MessageCircle className="h-3.5 w-3.5" />{" "}
               {b.status === "reserved" ? "Chase payment" : "Reminder"}
             </a>
+            {travelled && reviewAsk && (
+              <a
+                href={waLink(phone, reviewAsk)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-11 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-semibold"
+              >
+                <MessageCircle className="h-3.5 w-3.5" /> Ask for review
+              </a>
+            )}
           </>
         )}
         {(b.status === "reserved" ||
