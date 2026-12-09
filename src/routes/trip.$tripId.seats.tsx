@@ -7,7 +7,8 @@ import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { getTripFn } from "@/lib/trips.functions";
 import { formatNGN } from "@/lib/format";
 import { ChevronLeft, Loader2 } from "lucide-react";
-import { fmtLagosDateTime } from "@/lib/pilot.config";
+import { fmtLagosDateTime, seatLabel } from "@/lib/pilot.config";
+import { CarSeatMap, SeatLegend } from "@/components/car-seat-map";
 
 const search = z.object({ pax: z.number().default(1) });
 
@@ -88,42 +89,6 @@ function SeatsPage() {
     });
   };
 
-  const rows: number[][] = [];
-  if (small) {
-    rows.push(Array.from({ length: cap - 1 }, (_, i) => i + 2));
-  } else {
-    let n = 1;
-    while (n <= cap) {
-      const row: number[] = [];
-      for (let i = 0; i < 4 && n <= cap; i++, n++) row.push(n);
-      rows.push(row);
-    }
-  }
-
-  const seatButton = (s: number) => {
-    const isTaken = taken.includes(s);
-    const isPicked = picked.includes(s);
-    return (
-      <button
-        key={s}
-        type="button"
-        onClick={() => toggle(s)}
-        disabled={isTaken}
-        aria-pressed={isPicked}
-        aria-label={`Seat ${s}${s === 1 && small ? " (front)" : ""}${isTaken ? ", taken" : ""}`}
-        className={`grid h-12 place-items-center rounded-xl text-sm font-semibold transition ${
-          isTaken
-            ? "cursor-not-allowed bg-muted text-muted-foreground line-through"
-            : isPicked
-              ? "bg-primary text-primary-foreground shadow-card"
-              : "bg-primary-soft text-primary hover:bg-primary-soft/70"
-        }`}
-      >
-        {s}
-      </button>
-    );
-  };
-
   return (
     <MobileShell>
       <MobileHeader
@@ -145,48 +110,21 @@ function SeatsPage() {
             <span>{trip.park_name ?? "Jos Express"}</span>
             <span>{small ? "5-seater · 4 passengers" : `${trip.capacity} seats`}</span>
           </div>
-          <div className="mt-4 rounded-2xl border-2 border-dashed border-border p-4">
-            {small ? (
-              <div className="space-y-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Front
-                </p>
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="grid h-12 place-items-center rounded-xl bg-muted text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Driver
-                  </div>
-                  <div />
-                  {seatButton(1)}
-                </div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Back
-                </p>
-                <div className="grid grid-cols-3 gap-2">{rows[0].map(seatButton)}</div>
-              </div>
-            ) : (
-              <>
-                <div className="mb-3 flex items-start">
-                  <div className="grid h-9 w-12 place-items-center rounded-md bg-muted text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Driver
-                  </div>
-                  <div className="ml-auto text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Front
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  {rows.map((row, ri) => (
-                    <div key={ri} className="grid grid-cols-4 gap-2">
-                      {row.map(seatButton)}
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
+          <div className="mt-6">
+            <CarSeatMap capacity={cap} taken={taken} picked={picked} onToggle={toggle} />
           </div>
-          <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
-            <Legend cls="bg-primary-soft" label="Available" />
-            <Legend cls="bg-primary" label="Selected" />
-            <Legend cls="bg-muted" label="Taken" />
+          <p className="mt-5 text-center text-xs text-muted-foreground" aria-live="polite">
+            {picked.length ? (
+              <>
+                You picked{" "}
+                <b className="text-foreground">{picked.map((n) => seatLabel(n)).join(", ")}</b>
+              </>
+            ) : (
+              `Tap ${pax > 1 ? `${pax} seats` : "a seat"} to choose.${small ? " Seat 1 is up front beside the driver." : ""}`
+            )}
+          </p>
+          <div className="mt-4 border-t border-border pt-4">
+            <SeatLegend />
           </div>
         </div>
 
@@ -211,14 +149,5 @@ function SeatsPage() {
         </div>
       </div>
     </MobileShell>
-  );
-}
-
-function Legend({ cls, label }: { cls: string; label: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className={`h-3 w-3 rounded ${cls}`} />
-      {label}
-    </span>
   );
 }
