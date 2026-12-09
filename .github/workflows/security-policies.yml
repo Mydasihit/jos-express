@@ -9,7 +9,9 @@ on:
 jobs:
   db-policies:
     runs-on: ubuntu-latest
-    if: ${{ vars.RUN_SECURITY_TESTS == 'true' || secrets.DATABASE_URL != '' }}
+    # `secrets` isn't allowed in a job-level `if`, so a repo variable decides.
+    # Set RUN_SECURITY_TESTS=true (and the DATABASE_URL secret) to turn it on.
+    if: ${{ vars.RUN_SECURITY_TESTS == 'true' }}
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
