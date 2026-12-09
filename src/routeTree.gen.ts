@@ -57,6 +57,7 @@ import { Route as WaybillNewRouteImport } from './routes/waybill.new'
 import { Route as TripTripIdPayRouteImport } from './routes/trip.$tripId.pay'
 import { Route as TripTripIdSeatsRouteImport } from './routes/trip.$tripId.seats'
 import { Route as ApiPublicHooksDepartureRemindersRouteImport } from './routes/api/public/hooks/departure-reminders'
+import { Route as ApiPublicPaystackWebhookRouteImport } from './routes/api/public/paystack/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -299,6 +300,12 @@ const ApiPublicHooksDepartureRemindersRoute =
     path: '/api/public/hooks/departure-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicPaystackWebhookRoute =
+  ApiPublicPaystackWebhookRouteImport.update({
+    id: '/api/public/paystack/webhook',
+    path: '/api/public/paystack/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -349,6 +356,7 @@ export interface FileRoutesByFullPath {
   '/trip/$tripId/pay': typeof TripTripIdPayRoute
   '/trip/$tripId/seats': typeof TripTripIdSeatsRoute
   '/api/public/hooks/departure-reminders': typeof ApiPublicHooksDepartureRemindersRoute
+  '/api/public/paystack/webhook': typeof ApiPublicPaystackWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -395,6 +403,7 @@ export interface FileRoutesByTo {
   '/trip/$tripId/pay': typeof TripTripIdPayRoute
   '/trip/$tripId/seats': typeof TripTripIdSeatsRoute
   '/api/public/hooks/departure-reminders': typeof ApiPublicHooksDepartureRemindersRoute
+  '/api/public/paystack/webhook': typeof ApiPublicPaystackWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -446,6 +455,7 @@ export interface FileRoutesById {
   '/trip/$tripId/pay': typeof TripTripIdPayRoute
   '/trip/$tripId/seats': typeof TripTripIdSeatsRoute
   '/api/public/hooks/departure-reminders': typeof ApiPublicHooksDepartureRemindersRoute
+  '/api/public/paystack/webhook': typeof ApiPublicPaystackWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -498,6 +508,7 @@ export interface FileRouteTypes {
     | '/trip/$tripId/pay'
     | '/trip/$tripId/seats'
     | '/api/public/hooks/departure-reminders'
+    | '/api/public/paystack/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -544,6 +555,7 @@ export interface FileRouteTypes {
     | '/trip/$tripId/pay'
     | '/trip/$tripId/seats'
     | '/api/public/hooks/departure-reminders'
+    | '/api/public/paystack/webhook'
   id:
     | '__root__'
     | '/'
@@ -594,6 +606,7 @@ export interface FileRouteTypes {
     | '/trip/$tripId/pay'
     | '/trip/$tripId/seats'
     | '/api/public/hooks/departure-reminders'
+    | '/api/public/paystack/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -614,6 +627,7 @@ export interface RootRouteChildren {
   TripTripIdPayRoute: typeof TripTripIdPayRoute
   TripTripIdSeatsRoute: typeof TripTripIdSeatsRoute
   ApiPublicHooksDepartureRemindersRoute: typeof ApiPublicHooksDepartureRemindersRoute
+  ApiPublicPaystackWebhookRoute: typeof ApiPublicPaystackWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -954,6 +968,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksDepartureRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/paystack/webhook': {
+      id: '/api/public/paystack/webhook'
+      path: '/api/public/paystack/webhook'
+      fullPath: '/api/public/paystack/webhook'
+      preLoaderRoute: typeof ApiPublicPaystackWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1079,6 +1100,7 @@ const rootRouteChildren: RootRouteChildren = {
   TripTripIdPayRoute: TripTripIdPayRoute,
   TripTripIdSeatsRoute: TripTripIdSeatsRoute,
   ApiPublicHooksDepartureRemindersRoute: ApiPublicHooksDepartureRemindersRoute,
+  ApiPublicPaystackWebhookRoute: ApiPublicPaystackWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

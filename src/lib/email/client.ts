@@ -20,8 +20,8 @@ export type SendEmailInput = {
 export async function sendEmail(input: SendEmailInput): Promise<{ ok: boolean; error?: string }> {
   const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
   const RESEND_API_KEY = process.env.RESEND_API_KEY;
-  if (!LOVABLE_API_KEY || !RESEND_API_KEY) {
-    console.error("[email] missing LOVABLE_API_KEY or RESEND_API_KEY; skipping send");
+  if (!RESEND_API_KEY) {
+    console.error("[email] missing RESEND_API_KEY; skipping send");
     return { ok: false, error: "email_not_configured" };
   }
 
@@ -29,15 +29,19 @@ export async function sendEmail(input: SendEmailInput): Promise<{ ok: boolean; e
   const clean = recipients.map((r) => r?.trim()).filter((r): r is string => !!r);
   if (clean.length === 0) return { ok: false, error: "no_recipients" };
 
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${LOVABLE_API_KEY}`,
-    "X-Connection-Api-Key": RESEND_API_KEY,
-  };
+  // On Lovable hosting, go through Lovable's gateway; elsewhere (Vercel) call Resend directly.
+  const viaGateway = !!LOVABLE_API_KEY;
+  const headers: Record<string, string> = viaGateway
+    ? {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "X-Connection-Api-Key": RESEND_API_KEY,
+      }
+    : { "Content-Type": "application/json", Authorization: `Bearer ${RESEND_API_KEY}` };
   if (input.idempotencyKey) headers["Idempotency-Key"] = input.idempotencyKey.slice(0, 256);
 
   try {
-    const res = await fetch(GATEWAY_URL, {
+    const res = await fetch(viaGateway ? GATEWAY_URL : "https://api.resend.com/emails", {
       method: "POST",
       headers,
       body: JSON.stringify({

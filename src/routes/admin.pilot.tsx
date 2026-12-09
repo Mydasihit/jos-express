@@ -39,6 +39,9 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/pilot")({
+  // ?date=YYYY-MM-DD opens the desk on that day (handy for shared links).
+  validateSearch: (s: Record<string, unknown>): { date?: string } =>
+    typeof s.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? { date: s.date } : {},
   head: () => ({ meta: [{ title: "Pilot desk — Jos Express" }] }),
   component: PilotDesk,
 });
@@ -57,7 +60,8 @@ const CONFIRMED = ["paid", "checked_in", "boarded", "completed"];
 
 function PilotDesk() {
   const qc = useQueryClient();
-  const [date, setDate] = useState(() => lagosToday());
+  const initial = Route.useSearch().date;
+  const [date, setDate] = useState(() => initial ?? lagosToday());
   const dayFn = useServerFn(adminPilotDayFn);
   const metricsFn = useServerFn(adminPilotMetricsFn);
   const futureFn = useServerFn(adminSetFutureGuaranteeFn);

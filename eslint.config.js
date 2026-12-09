@@ -7,7 +7,15 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["dist", ".output", ".vinxi", "playwright-report", "test-results", "supabase/.temp"],
+    ignores: [
+      "dist",
+      ".output",
+      ".vercel",
+      ".vinxi",
+      "playwright-report",
+      "test-results",
+      "supabase/.temp",
+    ],
   },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

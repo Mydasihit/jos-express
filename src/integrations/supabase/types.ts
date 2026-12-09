@@ -44,6 +44,37 @@ export type Database = {
           },
         ];
       };
+      payment_events: {
+        Row: {
+          amount_kobo: number | null;
+          booking_reference: string | null;
+          id: string;
+          outcome: string;
+          payload: Json | null;
+          provider: string;
+          received_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_kobo?: number | null;
+          booking_reference?: string | null;
+          id: string;
+          outcome: string;
+          payload?: Json | null;
+          provider: string;
+          received_at?: string;
+        };
+        Update: {
+          amount_kobo?: number | null;
+          booking_reference?: string | null;
+          id?: string;
+          outcome?: string;
+          payload?: Json | null;
+          provider?: string;
+          received_at?: string;
+        };
+        Relationships: [];
+      };
       bookings: {
         Row: {
           admin_note: string | null;
@@ -52,7 +83,9 @@ export type Database = {
           contact_name: string | null;
           contact_phone: string | null;
           paid_at: string | null;
+          payment_fee: number | null;
           payment_method: string | null;
+          payment_ref: string | null;
           refund_due: boolean;
           source: string | null;
           channel: Database["public"]["Enums"]["booking_channel"];
@@ -73,7 +106,9 @@ export type Database = {
           contact_name?: string | null;
           contact_phone?: string | null;
           paid_at?: string | null;
+          payment_fee?: number | null;
           payment_method?: string | null;
+          payment_ref?: string | null;
           refund_due?: boolean;
           source?: string | null;
           channel?: Database["public"]["Enums"]["booking_channel"];
@@ -93,7 +128,9 @@ export type Database = {
           contact_name?: string | null;
           contact_phone?: string | null;
           paid_at?: string | null;
+          payment_fee?: number | null;
           payment_method?: string | null;
+          payment_ref?: string | null;
           refund_due?: boolean;
           source?: string | null;
           channel?: Database["public"]["Enums"]["booking_channel"];
@@ -581,6 +618,25 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      pilot_admin_booking_action: {
+        Args: {
+          _action: string;
+          _booking_id: string;
+          _note?: string | null;
+          _payment_method?: string | null;
+        };
+        Returns: string;
+      };
+      pilot_record_payment: {
+        Args: {
+          _amount_naira: number;
+          _fee_naira?: number;
+          _method: string;
+          _provider_ref: string;
+          _reference: string;
+        };
+        Returns: string;
+      };
       pilot_create_booking: {
         Args: {
           _contact_name: string;

@@ -87,31 +87,8 @@ export default defineConfig({
                 expiration: { maxEntries: 60, maxAgeSeconds: 60 * 5 },
               },
             },
-            {
-              // TanStack server function POSTs (bookings, cancel, waybills…).
-              // If offline, queue with Background Sync and replay when online.
-              urlPattern: /\/_serverFn\/.*/i,
-              handler: "NetworkOnly",
-              method: "POST",
-              options: {
-                backgroundSync: {
-                  name: "server-fn-queue",
-                  options: { maxRetentionTime: 24 * 60 }, // minutes
-                },
-              },
-            },
-            {
-              // Supabase REST writes (RLS-scoped) — also queue when offline.
-              urlPattern: /\/rest\/v1\/.*/i,
-              handler: "NetworkOnly",
-              method: "POST",
-              options: {
-                backgroundSync: {
-                  name: "supabase-write-queue",
-                  options: { maxRetentionTime: 24 * 60 },
-                },
-              },
-            },
+            // No Background Sync for writes. A seat hold, payment or cancellation
+            // tapped offline must fail visibly, never replay hours later.
           ],
         },
       }),

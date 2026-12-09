@@ -19,6 +19,11 @@ export const getMyRolesFn = createServerFn({ method: "GET" })
 export const claimSuperAdminFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // Off unless explicitly switched on for a one-time bootstrap. On a fresh
+    // database the first caller would otherwise become super admin.
+    if (process.env.ALLOW_SUPERADMIN_CLAIM !== "true") {
+      throw new Error("Super admin claim is disabled.");
+    }
     const { userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { count, error: cErr } = await supabaseAdmin

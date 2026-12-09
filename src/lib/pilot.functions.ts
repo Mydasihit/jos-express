@@ -8,7 +8,6 @@ import { notifyBookingReserved, notifyPlatformEvent } from "./notifications.func
 import { PILOT, lagosDayBounds, toIntlPhone, maskPhone, addDays } from "./pilot.config";
 import type { Database } from "@/integrations/supabase/types";
 
-type BookingUpdate = Database["public"]["Tables"]["bookings"]["Update"];
 type TripUpdate = Database["public"]["Tables"]["trips"]["Update"];
 
 async function admin() {
@@ -506,7 +505,6 @@ const bookingAction = z.enum([
   "mark_no_show",
   "cancel",
   "mark_refunded",
-  "reinstate_paid",
 ]);
 
 export const adminBookingActionFn = createServerFn({ method: "POST" })
@@ -523,71 +521,16 @@ export const adminBookingActionFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertSuperAdmin(supabase, userId);
-    const { data: b, error } = await supabase
-      .from("bookings")
-      .select("id,status,seats,trip_id")
-      .eq("id", data.bookingId)
-      .maybeSingle();
-    if (error) throw new Error(error.message);
-    if (!b) throw new Error("Booking not found");
-    const cur = (b as any).status as string;
-    const now = new Date().toISOString();
-    let patch: BookingUpdate = {};
-
-    switch (data.action) {
-      case "confirm_paid": {
-        if (cur !== "reserved" && !(cur === "cancelled"))
-          throw new Error(`Cannot confirm payment on a ${cur} booking`);
-        if (cur === "cancelled") {
-          // A transfer arrived after the hold expired: reinstate only if the seats are still free.
-          const { data: others } = await supabase
-            .from("bookings")
-            .select("seats")
-            .eq("trip_id", (b as any).trip_id)
-            .not("status", "in", "(cancelled,refunded)");
-          const taken = new Set<number>();
-          for (const o of others ?? [])
-            for (const s of ((o as any).seats ?? []) as number[]) taken.add(s);
-          if (((b as any).seats as number[]).some((s) => taken.has(s))) {
-            throw new Error("Those seats were resold. Refund this transfer or move the passenger.");
-          }
-        }
-        patch = { status: "paid", paid_at: now, cancel_reason: null, cancelled_at: null };
-        break;
-      }
-      case "reinstate_paid":
-        patch = { status: "paid", cancel_reason: null, cancelled_at: null };
-        break;
-      case "mark_boarded":
-        patch = { status: "boarded" };
-        break;
-      case "mark_no_show":
-        if (!["paid", "checked_in"].includes(cur))
-          throw new Error("Only paid bookings can be marked as no-show");
-        patch = { status: "no_show" };
-        break;
-      case "cancel":
-        patch = {
-          status: "cancelled",
-          cancel_reason: "admin_cancel",
-          cancelled_at: now,
-          refund_due: PAID_LIKE.includes(cur),
-        };
-        break;
-      case "mark_refunded":
-        patch = { status: "refunded", refund_due: false };
-        break;
-    }
-    if (data.note) patch.admin_note = data.note;
-    const { error: uErr } = await supabase.from("bookings").update(patch).eq("id", data.bookingId);
-    if (uErr) throw new Error(uErr.message);
-    if (data.action === "mark_boarded") {
-      await supabase
-        .from("booking_passengers")
-        .update({ checked_in: true })
-        .eq("booking_id", data.bookingId);
-    }
-    return { ok: true };
+    // All status changes run in SQL under the trip row lock, with strict
+    // transition rules (see pilot_admin_booking_action).
+    const sb = await admin();
+    const { data: status, error } = await sb.rpc("pilot_admin_booking_action", {
+      _booking_id: data.bookingId,
+      _action: data.action,
+      _note: data.note ?? null,
+    });
+    if (error) throw new Error(error.message.replace(/^.*?ERROR:\s*/, ""));
+    return { ok: true, status: status as string };
   });
 
 export const adminTripUpdateFn = createServerFn({ method: "POST" })

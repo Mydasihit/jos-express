@@ -7,6 +7,8 @@ import { getPublicBookingFn, cancelGuestBookingFn } from "@/lib/pilot.functions"
 import { formatNGN } from "@/lib/format";
 import { PILOT, fmtLagosDateTime, fmtLagosTime, seatLabel, waLink } from "@/lib/pilot.config";
 import { rememberTicket } from "@/lib/pilot-browser";
+import { paymentOptionsFn } from "@/lib/payments.functions";
+import { PaystackButton } from "@/components/paystack-button";
 import {
   CheckCircle2,
   Clock,
@@ -71,6 +73,12 @@ function BookingPage() {
   }, [b]);
 
   const minutesLeft = useCountdown(b?.hold_until ?? null);
+  const optionsFn = useServerFn(paymentOptionsFn);
+  const { data: payOpts } = useQuery({
+    queryKey: ["payment-options"],
+    queryFn: () => optionsFn(),
+    staleTime: 10 * 60_000,
+  });
 
   const cancelMut = useMutation({
     mutationFn: () => cancel({ data: { reference, phoneLast4: last4 } }),
@@ -167,6 +175,14 @@ function BookingPage() {
                 </>
               )}
             </p>
+            <div className="mt-4">
+              <PaystackButton reference={b.reference} total={b.total} />
+            </div>
+            {payOpts?.paystack && (
+              <p className="mt-4 text-center text-xs font-semibold text-muted-foreground">
+                Or pay by bank transfer
+              </p>
+            )}
             <dl className="mt-4 space-y-2 text-sm">
               <CopyRow
                 label="Amount"

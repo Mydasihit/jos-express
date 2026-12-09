@@ -79,14 +79,17 @@ export function fmtLagosDateTime(iso: string | null | undefined) {
   return `${fmtLagosDay(iso)}, ${fmtLagosTime(iso)}`;
 }
 
-/** Normalise a Nigerian phone number to digits-only international form (234…). */
+/**
+ * Normalise a Nigerian mobile number to 234XXXXXXXXXX (13 digits).
+ * Accepts 0803…, +234 803…, 234803… and 803… with any spacing.
+ * Mobile numbers start 7, 8 or 9 after the country code.
+ */
 export function toIntlPhone(raw: string | null | undefined): string | null {
   if (!raw) return null;
   let d = raw.replace(/\D/g, "");
-  if (d.startsWith("234")) return d.length >= 12 ? d : null;
-  if (d.startsWith("0")) d = d.slice(1);
-  if (d.length === 10) return "234" + d;
-  return null;
+  if (d.startsWith("234")) d = d.slice(3);
+  else if (d.startsWith("0")) d = d.slice(1);
+  return /^[789]\d{9}$/.test(d) ? "234" + d : null;
 }
 
 export function displayPhone(raw: string | null | undefined) {
