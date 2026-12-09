@@ -7,6 +7,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sendEmail } from "./email/client";
+import { PILOT } from "./pilot.config";
 import { sendPush } from "./push/send";
 import {
   adminAlertEmail,
@@ -101,7 +102,7 @@ export async function notifyBookingReserved(bookingId: string) {
     const { data: booking } = await supabaseAdmin
       .from("bookings")
       .select(
-        "id, reference, seats, total, channel, passenger_user_id, booking_passengers(full_name, phone), trips(id, depart_at, capacity, seats_taken, driver_user_id, park_id, routes(origin, destination), parks(name))",
+        "id, reference, seats, total, channel, status, created_at, passenger_user_id, booking_passengers(full_name, phone), trips(id, depart_at, booking_cutoff_at, capacity, seats_taken, driver_user_id, park_id, routes(origin, destination), parks(name))",
       )
       .eq("id", bookingId)
       .maybeSingle();
@@ -120,7 +121,19 @@ export async function notifyBookingReserved(bookingId: string) {
         .maybeSingle();
       passengerEmail = prof?.email ?? null;
       if (passengerEmail) {
+        const paid = ["paid", "checked_in", "boarded", "completed"].includes(
+          String((booking as any).status ?? ""),
+        );
+        // A hold ends 60 minutes after booking or at the 8pm cut-off, whichever is first.
+        const holdEnd = new Date(
+          new Date((booking as any).created_at ?? Date.now()).getTime() +
+            PILOT.holdMinutes * 60_000,
+        );
+        const cutoff = trip?.booking_cutoff_at ? new Date(trip.booking_cutoff_at) : null;
+        const holdUntil = (cutoff && cutoff < holdEnd ? cutoff : holdEnd).toISOString();
         const t = bookingConfirmationEmail({
+          paid,
+          holdUntil,
           passengerName: prof?.full_name ?? pax?.full_name ?? "",
           reference: booking.reference,
           origin: route.origin ?? "",

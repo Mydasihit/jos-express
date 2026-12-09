@@ -2,6 +2,8 @@
 // builders — tables and inline styles keep them rendering the same way in
 // every mail client (Gmail, Outlook, Apple Mail).
 
+import { PILOT, fmtLagosDateTime, fmtLagosTime } from "../pilot.config";
+
 const BRAND = "#0F766E"; // teal-700, matches the app primary
 const BRAND_DARK = "#134E4A";
 const BG = "#F8FAFC";
@@ -20,17 +22,10 @@ function money(n: number): string {
   return "\u20A6" + Math.round(n).toLocaleString("en-NG");
 }
 
+// Always Lagos time: the server runs in UTC, which would show 9:00am as 8:00am.
 function fmtWhen(iso: string): string {
   try {
-    const d = new Date(iso);
-    return d.toLocaleString("en-NG", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    });
+    return fmtLagosDateTime(iso) || iso;
   } catch {
     return iso;
   }
@@ -84,9 +79,9 @@ export function welcomeEmail(input: { name: string }) {
     `<h1 style="margin:0 0 12px;font-size:22px;">Welcome${input.name ? ", " + esc(input.name) : ""} \u{1F44B}</h1>
      <p style="margin:0 0 12px;font-size:15px;line-height:1.55;">Your Jos Express account is ready. You can now search interstate trips, reserve seats, and send waybills across our network.</p>
      <ul style="padding-left:18px;font-size:14px;line-height:1.7;color:${TEXT};">
-       <li>Reserve online, pay cash at the park counter.</li>
-       <li>Get a QR ticket for fast boarding.</li>
-       <li>Track waybills end-to-end.</li>
+       <li>Pick your seat online and pay by bank transfer.</li>
+       <li>One guaranteed 9:00am car from Jos to Abuja every day.</li>
+       <li>Free cancellation until 8pm the night before.</li>
      </ul>
      ${button("https://josexpress.online", "Find a trip")}
      <p style="margin:16px 0 0;color:${MUTED};font-size:13px;">Safe travels,<br/>The Jos Express team</p>`,
@@ -103,11 +98,28 @@ export function bookingConfirmationEmail(input: {
   seats: number[];
   total: number;
   parkName?: string | null;
+  /** False for an unpaid hold: the email asks for the bank transfer. */
+  paid: boolean;
+  /** When an unpaid hold is released. */
+  holdUntil?: string | null;
 }) {
+  const name = input.passengerName ? ", " + esc(input.passengerName) : "";
+  const ticketUrl = `https://josexpress.online/booking/${encodeURIComponent(input.reference)}`;
+  const intro = input.paid
+    ? `<h1 style="margin:0 0 12px;font-size:22px;">You're booked${name}</h1>
+     <p style="margin:0 0 4px;font-size:15px;">Your payment is in and your seat is confirmed.</p>`
+    : `<h1 style="margin:0 0 12px;font-size:22px;">Your seat is held${name}</h1>
+     <p style="margin:0 0 4px;font-size:15px;line-height:1.55;"><strong>Transfer ${esc(money(input.total))} to confirm it.</strong> We hold your seat for ${PILOT.holdMinutes} minutes${input.holdUntil ? ` (until ${esc(fmtLagosTime(input.holdUntil))})` : ""}; unpaid seats are released automatically.</p>
+     ${kv([
+       ["Bank", PILOT.bank.bankName],
+       ["Account name", PILOT.bank.accountName],
+       ["Account no.", PILOT.bank.accountNumber],
+       ["Narration", input.reference],
+     ])}
+     <p style="margin:0 0 4px;font-size:14px;">Then send your receipt on WhatsApp to ${esc(PILOT.supportPhoneDisplay)}.</p>`;
   const html = shell(
-    "Booking confirmed",
-    `<h1 style="margin:0 0 12px;font-size:22px;">You're booked${input.passengerName ? ", " + esc(input.passengerName) : ""}</h1>
-     <p style="margin:0 0 4px;font-size:15px;">Your seat is reserved. <strong>Pay ${esc(money(input.total))} in cash at the park counter</strong> when you check in — bring this reference.</p>
+    input.paid ? "Booking confirmed" : "Seat held: pay to confirm",
+    `${intro}
      <div style="margin:16px 0;padding:14px 16px;background:${BG};border-radius:8px;text-align:center;">
        <div style="color:${MUTED};font-size:12px;text-transform:uppercase;letter-spacing:0.05em;">Booking reference</div>
        <div style="font-size:26px;font-weight:800;letter-spacing:0.05em;color:${BRAND_DARK};margin-top:4px;">${esc(input.reference)}</div>
@@ -117,12 +129,15 @@ export function bookingConfirmationEmail(input: {
        ["Departure", fmtWhen(input.departAt)],
        ["Seat(s)", input.seats.join(", ")],
        ["Park", input.parkName ?? "As shown at booking"],
-       ["Total due", money(input.total)],
+       [input.paid ? "Total paid" : "Total to transfer", money(input.total)],
      ])}
-     ${button("https://josexpress.online/tickets", "View my ticket")}
-     <p style="margin:12px 0 0;color:${MUTED};font-size:13px;">Please arrive at least 30 minutes before departure. Your seat is held for you.</p>`,
+     ${button(ticketUrl, "View my ticket")}
+     <p style="margin:12px 0 0;color:${MUTED};font-size:13px;line-height:1.5;">Arrive at the park 15 minutes early. Free cancellation until 8pm the night before; after that, or if you miss the car, the fare is not refundable.</p>`,
   );
-  return { subject: `Booking confirmed \u2014 ${input.reference}`, html };
+  const subject = input.paid
+    ? `Booking confirmed \u2014 ${input.reference}`
+    : `Seat held: transfer ${money(input.total)} to confirm \u2014 ${input.reference}`;
+  return { subject, html };
 }
 
 export function departureReminderEmail(input: {
