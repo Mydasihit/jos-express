@@ -100,6 +100,11 @@ export function paystackDeps(): PaystackDeps {
         _fee_naira: a.feeNaira ?? undefined,
       });
       if (error) throw new Error(error.message);
+      if (data === "paid" || data === "reinstated") {
+        // "You're booked" email; idempotent, so a repeated webhook sends nothing.
+        const { sendBookingEmail } = await import("@/lib/email/journey.server");
+        await sendBookingEmail("confirmed", { reference: a.reference });
+      }
       return data as Awaited<ReturnType<PaystackDeps["recordPayment"]>>;
     },
     async logEvent(e) {

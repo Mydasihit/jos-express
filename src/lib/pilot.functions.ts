@@ -4,7 +4,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { notifyBookingReserved, notifyPlatformEvent } from "./notifications.functions";
+import {
+  notifyBookingReserved,
+  notifyPlatformEvent,
+  sendJourneyEmail,
+} from "./notifications.functions";
 import { PILOT, lagosDayBounds, toIntlPhone, maskPhone, addDays } from "./pilot.config";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -45,6 +49,13 @@ const guestBookingInput = z.object({
   seats: z.array(z.number().int().positive().max(20)).min(1).max(6),
   contactName: z.string().trim().min(2).max(80),
   contactPhone: phoneSchema,
+  contactEmail: z
+    .string()
+    .trim()
+    .max(120)
+    .email("Enter a valid email address")
+    .optional()
+    .or(z.literal("")),
   passengers: z
     .array(
       z.object({
@@ -82,7 +93,16 @@ export const createGuestBookingFn = createServerFn({ method: "POST" })
     }
     const row = (rows ?? [])[0];
     if (!row) throw new Error("Could not create the booking. Please try again.");
-    void notifyBookingReserved(row.o_booking_id);
+    if (data.contactEmail) {
+      // Saved before the "seat on hold" email so it has somewhere to go.
+      const { error: eErr } = await (sb as any)
+        .from("bookings")
+        .update({ contact_email: data.contactEmail.toLowerCase() })
+        .eq("id", row.o_booking_id);
+      if (eErr) console.error("[pilot] saving contact email failed", eErr);
+    }
+    // Awaited: on serverless, work left running after the response can be frozen.
+    await notifyBookingReserved(row.o_booking_id);
     void notifyPlatformEvent("pilot_booking", `New booking ${row.o_reference} awaiting transfer`, [
       ["Reference", row.o_reference],
       ["Contact", `${data.contactName} · ${contactIntl}`],
@@ -241,6 +261,7 @@ export const cancelGuestBookingFn = createServerFn({ method: "POST" })
       })
       .eq("id", r.id);
     if (uErr) throw new Error(uErr.message);
+    await sendJourneyEmail("cancelled", { id: r.id });
     if (wasPaid) {
       void notifyPlatformEvent("refund_due", `Refund due: ${r.reference}`, [
         ["Reference", r.reference],
@@ -530,6 +551,15 @@ export const adminBookingActionFn = createServerFn({ method: "POST" })
       _note: data.note ?? undefined,
     });
     if (error) throw new Error(error.message.replace(/^.*?ERROR:\s*/, ""));
+    const emailFor = {
+      confirm_paid: "confirmed",
+      cancel: "cancelled",
+      mark_refunded: "refunded",
+      mark_no_show: "no_show",
+      mark_boarded: null,
+    } as const;
+    const kind = emailFor[data.action];
+    if (kind) await sendJourneyEmail(kind, { id: data.bookingId });
     return { ok: true, status: status as string };
   });
 

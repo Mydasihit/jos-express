@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -10,6 +10,7 @@ import { formatNGN } from "@/lib/format";
 import { PILOT, fmtLagosDateTime, fmtLagosTime, seatLabel, toIntlPhone } from "@/lib/pilot.config";
 import { getSource, rememberTicket } from "@/lib/pilot-browser";
 import { requireOnline } from "@/pwa/require-online";
+import { supabase } from "@/integrations/supabase/client";
 import { Loader2, ShieldCheck, Clock, Landmark } from "lucide-react";
 
 // A single seat in the URL (?seats=2) is parsed as a number; accept both.
@@ -42,6 +43,14 @@ function PayPage() {
 
   const [contactName, setContactName] = useState("");
   const [contactPhone, setContactPhone] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  // Signed-in customers: start with their account email.
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      const email = data.session?.user?.email;
+      if (email) setContactEmail((cur) => cur || email);
+    });
+  }, []);
   const [others, setOthers] = useState<string[]>(() => seatNums.slice(1).map(() => ""));
   const [agreed, setAgreed] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -54,6 +63,7 @@ function PayPage() {
           seats: seatNums,
           contactName: contactName.trim(),
           contactPhone: contactPhone.trim(),
+          contactEmail: contactEmail.trim(),
           passengers: seatNums.map((_, i) => ({
             name: (i === 0 ? contactName : others[i - 1] || "").trim(),
           })),
@@ -85,6 +95,8 @@ function PayPage() {
     if (contactName.trim().length < 2) return setFormError("Enter your full name.");
     if (!toIntlPhone(contactPhone))
       return setFormError("Enter a valid Nigerian phone number, e.g. 0803 123 4567.");
+    if (contactEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail.trim()))
+      return setFormError("That email address doesn't look right.");
     if (others.some((n) => n.trim().length < 2))
       return setFormError("Enter a name for every seat.");
     if (!agreed) return setFormError("Please accept the booking terms.");
@@ -130,6 +142,23 @@ function PayPage() {
               />
               <span className="mt-1 block text-[11px] text-muted-foreground">
                 We send your ticket and reminders here.
+              </span>
+            </label>
+            <label className="block">
+              <span className="text-xs font-medium text-muted-foreground">
+                Email <span className="font-normal">(optional)</span>
+              </span>
+              <input
+                className="input mt-1"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={contactEmail}
+                onChange={(e) => setContactEmail(e.target.value)}
+              />
+              <span className="mt-1 block text-[11px] text-muted-foreground">
+                For payment details, your ticket and trip reminders.
               </span>
             </label>
           </div>

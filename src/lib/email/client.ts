@@ -16,6 +16,8 @@ export type SendEmailInput = {
   tags?: Array<{ name: string; value: string }>;
   /** Header the mail client uses to collapse duplicates. */
   idempotencyKey?: string;
+  /** Extra MIME headers, e.g. List-Unsubscribe on marketing emails. */
+  headers?: Record<string, string>;
 };
 
 export async function sendEmail(input: SendEmailInput): Promise<{ ok: boolean; error?: string }> {
@@ -53,6 +55,7 @@ export async function sendEmail(input: SendEmailInput): Promise<{ ok: boolean; e
         html: input.html,
         text: input.text,
         tags: input.tags,
+        headers: input.headers,
       }),
     });
     if (!res.ok) {

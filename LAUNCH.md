@@ -59,3 +59,31 @@ pilot desk before 9 Jan. Supabase email confirmation is **off** (its built-in ma
 
 - Vercel → Deployments → last good one → **Instant Rollback**.
 - Database changes are additive; rolling back the site never needs a database rollback.
+
+## Customer emails (signed by Mark)
+
+Sent from noreply@josexpress.online via Resend. Replies go to `EMAIL_REPLY_TO`.
+Guests get emails only if they enter an email at checkout (optional field); signed-in
+customers' account email is filled in for them. Walk-ins get none.
+
+| When | Email | Sent by |
+| --- | --- | --- |
+| Booking made, unpaid | Seat on hold + bank details | Booking |
+| Transfer confirmed on the desk, or Paystack | You're booked | Desk / Paystack |
+| Hold runs out | Hold ran out, book again | Scheduler |
+| After 8pm cut-off | See you tomorrow (park, time, drop-off) | Scheduler |
+| About 2 hours before | Leaving soon | Scheduler |
+| Customer or desk cancels | Booking cancelled (+ refund note if paid) | Cancel / Desk |
+| Desk marks refunded | Refund sent | Desk |
+| Desk marks no-show | We missed you | Desk |
+| About 6 hours after departure | How was the trip? | Scheduler |
+| 5 days after the trip, nothing booked since | Need another ride? (marketing) | Scheduler |
+| 30 days after, nothing booked since | It's been a while (marketing) | Scheduler |
+
+Each email goes once per booking (`email_log`). Marketing emails carry an unsubscribe link
+(`email_optouts`) and go at most once a week per person. 
+
+**Scheduler setup (once):** `EMAIL_HOOK_SECRET` must be the same in Vercel and in Supabase
+Vault (`email_hook_secret`). A pg_cron job `email-journey` calls
+`POST https://josexpress.online/api/public/hooks/email-journey` every 10 minutes with
+`Authorization: Bearer <secret>`, reading the secret from Vault, so it never sits in git.

@@ -2,15 +2,20 @@
 // builders — tables and inline styles keep them rendering the same way in
 // every mail client (Gmail, Outlook, Apple Mail).
 
-import { PILOT, fmtLagosDateTime, fmtLagosTime } from "../pilot.config";
+import { PILOT, fmtLagosDateTime, fmtLagosDay, fmtLagosTime } from "../pilot.config";
 
-const BRAND = "#0F766E"; // teal-700, matches the app primary
-const BRAND_DARK = "#134E4A";
-const BG = "#F8FAFC";
-const TEXT = "#0F172A";
-const MUTED = "#64748B";
+// Brand: deep navy + signal red, from the logo and the app theme.
+export const NAVY = "#1B2E5F";
+export const RED = "#D81F2A";
+const BRAND = NAVY;
+const BRAND_DARK = NAVY;
+export const BG = "#F4F6FA";
+export const TEXT = "#0F172A";
+export const MUTED = "#5B6478";
+export const SITE = "https://josexpress.online";
+const LOGO = `${SITE}/email/logo.jpg`;
 
-function esc(v: unknown): string {
+export function esc(v: unknown): string {
   return String(v ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -18,12 +23,12 @@ function esc(v: unknown): string {
     .replace(/"/g, "&quot;");
 }
 
-function money(n: number): string {
-  return "\u20A6" + Math.round(n).toLocaleString("en-NG");
+export function money(n: number): string {
+  return "₦" + Math.round(n).toLocaleString("en-NG");
 }
 
 // Always Lagos time: the server runs in UTC, which would show 9:00am as 8:00am.
-function fmtWhen(iso: string): string {
+export function fmtWhen(iso: string): string {
   try {
     return fmtLagosDateTime(iso) || iso;
   } catch {
@@ -31,26 +36,42 @@ function fmtWhen(iso: string): string {
   }
 }
 
-function shell(title: string, bodyHtml: string): string {
+export type ShellOptions = {
+  /** Inbox preview line shown after the subject. */
+  preheader?: string;
+  /** Marketing emails only: link that stops them. */
+  unsubscribeUrl?: string;
+};
+
+export function shell(title: string, bodyHtml: string, opts: ShellOptions = {}): string {
+  const pre = opts.preheader
+    ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${esc(opts.preheader)}</div>`
+    : "";
+  const unsub = opts.unsubscribeUrl
+    ? `<br/>Don't want these trip ideas? <a href="${esc(opts.unsubscribeUrl)}" style="color:${MUTED};text-decoration:underline;">Unsubscribe</a>. You'll still get emails about your bookings.`
+    : "";
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light" />
 <title>${esc(title)}</title>
 </head>
 <body style="margin:0;padding:0;background:${BG};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:${TEXT};">
+  ${pre}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BG};padding:24px 12px;">
     <tr><td align="center">
-      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,0.08);">
-        <tr><td style="background:${BRAND};padding:20px 28px;">
-          <div style="color:#ffffff;font-size:18px;font-weight:700;letter-spacing:-0.01em;">Jos Express</div>
-          <div style="color:rgba(255,255,255,0.85);font-size:12px;margin-top:2px;">Book. Board. Travel.</div>
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,0.08);">
+        <tr><td align="center" style="padding:20px 28px 14px;background:#ffffff;">
+          <a href="${SITE}" style="text-decoration:none;"><img src="${LOGO}" width="150" height="84" alt="Jos Express" style="display:block;border:0;width:150px;height:auto;" /></a>
         </td></tr>
-        <tr><td style="padding:28px;">${bodyHtml}</td></tr>
-        <tr><td style="padding:20px 28px;background:#F1F5F9;color:${MUTED};font-size:12px;line-height:1.5;">
-          You're receiving this email because you use Jos Express.<br/>
-          Questions? Reply to this email or visit <a href="https://josexpress.online" style="color:${BRAND_DARK};text-decoration:none;">josexpress.online</a>.
+        <tr><td style="height:4px;line-height:4px;font-size:0;background:${NAVY};border-bottom:3px solid ${RED};">&nbsp;</td></tr>
+        <tr><td style="padding:28px 28px 24px;font-size:15px;line-height:1.6;">${bodyHtml}</td></tr>
+        <tr><td style="padding:18px 28px;background:${NAVY};color:rgba(255,255,255,0.78);font-size:12px;line-height:1.6;">
+          <strong style="color:#ffffff;">Jos Express</strong> &middot; Book. Board. Travel.<br/>
+          Questions? Just reply, or WhatsApp ${esc(PILOT.supportPhoneDisplay)}.<br/>
+          <a href="${SITE}" style="color:#ffffff;text-decoration:none;">josexpress.online</a>${unsub}
         </td></tr>
       </table>
     </td></tr>
@@ -58,38 +79,46 @@ function shell(title: string, bodyHtml: string): string {
 </body></html>`;
 }
 
-function button(href: string, label: string): string {
-  return `<div style="margin:20px 0;"><a href="${esc(href)}" style="display:inline-block;background:${BRAND};color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600;font-size:14px;">${esc(label)}</a></div>`;
+export function button(href: string, label: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0;"><tr><td style="background:${RED};border-radius:8px;"><a href="${esc(href)}" style="display:inline-block;color:#ffffff;text-decoration:none;padding:12px 22px;font-weight:700;font-size:15px;">${esc(label)}</a></td></tr></table>`;
 }
 
-function kv(rows: Array<[string, string]>): string {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;margin:16px 0;">${rows
+export function kv(rows: Array<[string, string]>): string {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E2E8F0;border-radius:8px;border-collapse:separate;margin:16px 0;">${rows
     .map(
       ([k, v], i) =>
-        `<tr style="${i > 0 ? `border-top:1px solid #E2E8F0;` : ""}"><td style="padding:10px 14px;color:${MUTED};font-size:13px;width:40%;">${esc(k)}</td><td style="padding:10px 14px;font-size:14px;font-weight:600;">${esc(v)}</td></tr>`,
+        `<tr><td style="padding:10px 14px;color:${MUTED};font-size:13px;width:40%;${i > 0 ? "border-top:1px solid #E2E8F0;" : ""}">${esc(k)}</td><td style="padding:10px 14px;font-size:14px;font-weight:600;${i > 0 ? "border-top:1px solid #E2E8F0;" : ""}">${esc(v)}</td></tr>`,
     )
     .join("")}</table>`;
 }
 
-// ---------- Passenger-facing ----------
-
-export function welcomeEmail(input: { name: string }) {
-  const html = shell(
-    "Welcome to Jos Express",
-    `<h1 style="margin:0 0 12px;font-size:22px;">Welcome${input.name ? ", " + esc(input.name) : ""} \u{1F44B}</h1>
-     <p style="margin:0 0 12px;font-size:15px;line-height:1.55;">Your Jos Express account is ready. You can now search interstate trips, reserve seats, and send waybills across our network.</p>
-     <ul style="padding-left:18px;font-size:14px;line-height:1.7;color:${TEXT};">
-       <li>Pick your seat online and pay by bank transfer.</li>
-       <li>One guaranteed 9:00am car from Jos to Abuja every day.</li>
-       <li>Free cancellation until 8pm the night before.</li>
-     </ul>
-     ${button("https://josexpress.online", "Find a trip")}
-     <p style="margin:16px 0 0;color:${MUTED};font-size:13px;">Safe travels,<br/>The Jos Express team</p>`,
-  );
-  return { subject: "Welcome to Jos Express", html };
+/** Big booking reference, the thing people show at the park. */
+export function refBlock(reference: string): string {
+  return `<div style="margin:18px 0;padding:14px 16px;background:${BG};border-left:4px solid ${RED};border-radius:6px;">
+       <div style="color:${MUTED};font-size:12px;text-transform:uppercase;letter-spacing:0.06em;">Booking reference</div>
+       <div style="font-size:24px;font-weight:800;letter-spacing:0.05em;color:${NAVY};margin-top:2px;">${esc(reference)}</div>
+     </div>`;
 }
 
-export function bookingConfirmationEmail(input: {
+export function p(html: string): string {
+  return `<p style="margin:0 0 14px;">${html}</p>`;
+}
+
+export function hi(name?: string | null): string {
+  const first = (name ?? "").trim().split(/\s+/)[0];
+  return p(`Hi${first ? " " + esc(first) : ""},`);
+}
+
+/** Every customer email signs off as Mark. */
+export function signoff(): string {
+  return `<p style="margin:22px 0 0;">Mark<br/><span style="color:${MUTED};font-size:13px;">Jos Express</span></p>`;
+}
+
+// ---------- Passenger-facing ----------
+// Voice: Mark, writing to one person. Short sentences, no jargon, no
+// exclamation spam. Say what happened, what to do next, sign off.
+
+export type TripInfo = {
   passengerName: string;
   reference: string;
   origin: string;
@@ -98,74 +127,226 @@ export function bookingConfirmationEmail(input: {
   seats: number[];
   total: number;
   parkName?: string | null;
-  /** False for an unpaid hold: the email asks for the bank transfer. */
-  paid: boolean;
-  /** When an unpaid hold is released. */
-  holdUntil?: string | null;
-}) {
-  const name = input.passengerName ? ", " + esc(input.passengerName) : "";
-  const ticketUrl = `https://josexpress.online/booking/${encodeURIComponent(input.reference)}`;
-  const intro = input.paid
-    ? `<h1 style="margin:0 0 12px;font-size:22px;">You're booked${name}</h1>
-     <p style="margin:0 0 4px;font-size:15px;">Your payment is in and your seat is confirmed.</p>`
-    : `<h1 style="margin:0 0 12px;font-size:22px;">Your seat is held${name}</h1>
-     <p style="margin:0 0 4px;font-size:15px;line-height:1.55;"><strong>Transfer ${esc(money(input.total))} to confirm it.</strong> We hold your seat for ${PILOT.holdMinutes} minutes${input.holdUntil ? ` (until ${esc(fmtLagosTime(input.holdUntil))})` : ""}; unpaid seats are released automatically.</p>
-     ${kv([
-       ["Bank", PILOT.bank.bankName],
-       ["Account name", PILOT.bank.accountName],
-       ["Account no.", PILOT.bank.accountNumber],
-       ["Narration", input.reference],
-     ])}
-     <p style="margin:0 0 4px;font-size:14px;">Then send your receipt on WhatsApp to ${esc(PILOT.supportPhoneDisplay)}.</p>`;
-  const html = shell(
-    input.paid ? "Booking confirmed" : "Seat held: pay to confirm",
-    `${intro}
-     <div style="margin:16px 0;padding:14px 16px;background:${BG};border-radius:8px;text-align:center;">
-       <div style="color:${MUTED};font-size:12px;text-transform:uppercase;letter-spacing:0.05em;">Booking reference</div>
-       <div style="font-size:26px;font-weight:800;letter-spacing:0.05em;color:${BRAND_DARK};margin-top:4px;">${esc(input.reference)}</div>
-     </div>
-     ${kv([
-       ["Route", `${input.origin} \u2192 ${input.destination}`],
-       ["Departure", fmtWhen(input.departAt)],
-       ["Seat(s)", input.seats.join(", ")],
-       ["Park", input.parkName ?? "As shown at booking"],
-       [input.paid ? "Total paid" : "Total to transfer", money(input.total)],
-     ])}
-     ${button(ticketUrl, "View my ticket")}
-     <p style="margin:12px 0 0;color:${MUTED};font-size:13px;line-height:1.5;">Arrive at the park 15 minutes early. Free cancellation until 8pm the night before; after that, or if you miss the car, the fare is not refundable.</p>`,
-  );
-  const subject = input.paid
-    ? `Booking confirmed \u2014 ${input.reference}`
-    : `Seat held: transfer ${money(input.total)} to confirm \u2014 ${input.reference}`;
-  return { subject, html };
+  parkAddress?: string | null;
+  dropoff?: string | null;
+};
+
+const ticketUrl = (ref: string) => `${SITE}/booking/${encodeURIComponent(ref)}`;
+const route = (t: { origin: string; destination: string }) => `${t.origin} → ${t.destination}`;
+const seatsText = (s: number[]) => (s.length === 1 ? `Seat ${s[0]}` : `Seats ${s.join(", ")}`);
+const day = (iso: string) => fmtLagosDay(iso) || fmtWhen(iso);
+const time = (iso: string) => fmtLagosTime(iso) || fmtWhen(iso);
+
+function tripTable(t: TripInfo, totalLabel?: string): string {
+  const rows: Array<[string, string]> = [
+    ["Trip", route(t)],
+    ["Leaves", fmtWhen(t.departAt)],
+    ["Seat", seatsText(t.seats).replace(/^Seats? /, "")],
+    ["Pick-up", [t.parkName, t.parkAddress].filter(Boolean).join(", ") || "Shown on your ticket"],
+  ];
+  if (t.dropoff || t.destination === "Abuja")
+    rows.push(["Drop-off", t.dropoff || PILOT.abujaDropoff]);
+  if (totalLabel) rows.push([totalLabel, money(t.total)]);
+  return kv(rows);
 }
 
-export function departureReminderEmail(input: {
-  passengerName: string;
-  reference: string;
-  origin: string;
-  destination: string;
-  departAt: string;
-  parkName?: string | null;
-  seats: number[];
-}) {
+export function welcomeEmail(input: { name: string }) {
   const html = shell(
-    "Departure in 2 hours",
-    `<h1 style="margin:0 0 12px;font-size:22px;">Your trip leaves in ~2 hours</h1>
-     <p style="margin:0 0 8px;font-size:15px;">Hi${input.passengerName ? " " + esc(input.passengerName) : ""}, this is a quick reminder to head to the park.</p>
-     ${kv([
-       ["Route", `${input.origin} \u2192 ${input.destination}`],
-       ["Departure", fmtWhen(input.departAt)],
-       ["Reference", input.reference],
-       ["Seat(s)", input.seats.join(", ")],
-       ["Park", input.parkName ?? "As shown at booking"],
-     ])}
-     <p style="margin:12px 0 0;color:${MUTED};font-size:13px;">Arrive 30 minutes early with cash for the fare, plus a valid ID.</p>`,
+    "Welcome to Jos Express",
+    `${hi(input.name)}
+     ${p("Thanks for joining Jos Express. I'm Mark, and I look after every trip we run.")}
+     ${p(`Here's how it works: one car leaves Jos for Abuja at 9:00am every day, and it goes even if it isn't full. A seat is ${money(PILOT.fare)}. You pay by bank transfer, and you can cancel free until 8pm the night before.`)}
+     ${button(SITE, "Book a seat")}
+     ${p("If you ever need anything, reply to this email. It comes straight to me.")}
+     ${signoff()}`,
+    { preheader: "One car, 9:00am, every day. Here's how it works." },
   );
-  return {
-    subject: `Reminder: your trip to ${input.destination} leaves at ${fmtWhen(input.departAt)}`,
-    html,
-  };
+  return { subject: "Welcome to Jos Express", html };
+}
+
+/** Stage 1 (unpaid hold) and stage 2 (payment confirmed). */
+export function bookingConfirmationEmail(
+  input: TripInfo & {
+    /** False for an unpaid hold: the email asks for the bank transfer. */
+    paid: boolean;
+    /** When an unpaid hold is released. */
+    holdUntil?: string | null;
+  },
+) {
+  if (!input.paid) {
+    const until = input.holdUntil ? ` (until ${esc(time(input.holdUntil))})` : "";
+    const html = shell(
+      "Your seat is on hold",
+      `${hi(input.passengerName)}
+       ${p(`I'm holding your seat on the ${esc(time(input.departAt))} car to ${esc(input.destination)} on ${esc(day(input.departAt))}. The hold lasts ${PILOT.holdMinutes} minutes${until}.`)}
+       ${p(`<strong>To lock it in, transfer ${esc(money(input.total))} to:</strong>`)}
+       ${kv([
+         ["Bank", PILOT.bank.bankName],
+         ["Account name", PILOT.bank.accountName],
+         ["Account number", PILOT.bank.accountNumber],
+         ["Narration", input.reference],
+       ])}
+       ${p(`Then WhatsApp the receipt to me on ${esc(PILOT.supportPhoneDisplay)}. I'll confirm your seat as soon as I see it.`)}
+       ${button(ticketUrl(input.reference), "View my booking")}
+       <p style="margin:0;color:${MUTED};font-size:13px;">Plans change? You can cancel free until 8pm the night before.</p>
+       ${signoff()}`,
+      {
+        preheader: `Transfer ${money(input.total)} within ${PILOT.holdMinutes} minutes to keep your seat.`,
+      },
+    );
+    return {
+      subject: `Your seat is on hold — ${input.reference}`,
+      html,
+    };
+  }
+  const html = shell(
+    "You're booked",
+    `${hi(input.passengerName)}
+     ${p(`Your payment's in. You're on the ${esc(time(input.departAt))} car to ${esc(input.destination)} on ${esc(day(input.departAt))}.`)}
+     ${refBlock(input.reference)}
+     ${tripTable(input, "Paid")}
+     ${p("Please be at the park 15 minutes early. We leave on time.")}
+     ${button(ticketUrl(input.reference), "View my ticket")}
+     <p style="margin:0;color:${MUTED};font-size:13px;">You can cancel free until 8pm the night before. After that, or if you miss the car, the fare isn't refundable.</p>
+     ${signoff()}`,
+    { preheader: `See you on ${day(input.departAt)} at ${time(input.departAt)}.` },
+  );
+  return { subject: `You're booked for ${day(input.departAt)} — ${input.reference}`, html };
+}
+
+/** Hold ran out with no payment. */
+export function holdExpiredEmail(input: TripInfo) {
+  const html = shell(
+    "Your hold ran out",
+    `${hi(input.passengerName)}
+     ${p(`I didn't see a transfer for ${esc(input.reference)}, so I've let the seat go.`)}
+     ${p(`Already paid? Reply or WhatsApp the receipt to ${esc(PILOT.supportPhoneDisplay)} and I'll sort it out right away.`)}
+     ${p("Still want to travel? There may be a seat left.")}
+     ${button(SITE, "Book again")}
+     ${signoff()}`,
+    { preheader: "No transfer came in, so the seat was released." },
+  );
+  return { subject: `Your seat hold ran out — ${input.reference}`, html };
+}
+
+export function cancelledEmail(input: TripInfo & { refundDue: boolean; byUs: boolean }) {
+  const lead = input.byUs
+    ? `I've had to cancel your booking ${esc(input.reference)} for ${esc(day(input.departAt))}. I'm sorry about that.`
+    : `Done. Your booking ${esc(input.reference)} for ${esc(day(input.departAt))} is cancelled.`;
+  const refund = input.refundDue
+    ? p(
+        `Your refund of <strong>${esc(money(input.total))}</strong> is on its way. If I don't have your account details yet, I'll message you on WhatsApp. I'll email you once it's sent.`,
+      )
+    : "";
+  const html = shell(
+    "Booking cancelled",
+    `${hi(input.passengerName)}
+     ${p(lead)}
+     ${refund}
+     ${p("Whenever you're ready to travel, the 9:00am car runs every day.")}
+     ${button(SITE, "Book another trip")}
+     ${signoff()}`,
+    { preheader: input.refundDue ? "Your refund is on its way." : "Your booking is cancelled." },
+  );
+  return { subject: `Booking cancelled — ${input.reference}`, html };
+}
+
+export function refundSentEmail(input: TripInfo) {
+  const html = shell(
+    "Your refund is sent",
+    `${hi(input.passengerName)}
+     ${p(`I've sent your refund of <strong>${esc(money(input.total))}</strong> for ${esc(input.reference)}.`)}
+     ${p("It usually lands the same day. If you don't see it by tomorrow, reply here and I'll chase it.")}
+     ${signoff()}`,
+    { preheader: `${money(input.total)} is on its way back to you.` },
+  );
+  return { subject: `Your refund is sent — ${input.reference}`, html };
+}
+
+/** Night before, after the 8pm cut-off. */
+export function nightBeforeEmail(input: TripInfo) {
+  const html = shell(
+    "See you tomorrow",
+    `${hi(input.passengerName)}
+     ${p(`Quick note before tomorrow. Your car to ${esc(input.destination)} leaves at <strong>${esc(time(input.departAt))}</strong>.`)}
+     ${tripTable(input)}
+     ${p("Get there 15 minutes early and show your booking reference at the park. Bring an ID.")}
+     ${refBlock(input.reference)}
+     ${p(`Running late or stuck? WhatsApp me on ${esc(PILOT.supportPhoneDisplay)}.`)}
+     ${signoff()}`,
+    { preheader: `Car leaves at ${time(input.departAt)}. Be there 15 minutes early.` },
+  );
+  return { subject: `Tomorrow, ${time(input.departAt)}: ${route(input)}`, html };
+}
+
+/** Morning of the trip, about two hours before. */
+export function departureReminderEmail(input: TripInfo) {
+  const html = shell(
+    "Leaving soon",
+    `${hi(input.passengerName)}
+     ${p(`Your car to ${esc(input.destination)} leaves at <strong>${esc(time(input.departAt))}</strong>${input.parkName ? ` from ${esc(input.parkName)}` : ""}. Time to head over.`)}
+     ${refBlock(input.reference)}
+     ${p(`If anything's wrong, WhatsApp me now on ${esc(PILOT.supportPhoneDisplay)}.`)}
+     ${signoff()}`,
+    { preheader: `${seatsText(input.seats)}, leaving ${time(input.departAt)}.` },
+  );
+  return { subject: `Leaving at ${time(input.departAt)} — ${input.reference}`, html };
+}
+
+export function noShowEmail(input: TripInfo) {
+  const html = shell(
+    "We missed you",
+    `${hi(input.passengerName)}
+     ${p(`The ${esc(time(input.departAt))} car left without you today. I hope everything's okay.`)}
+     ${p("A missed trip isn't refundable, but your next seat is quick to book.")}
+     ${button(SITE, "Book another trip")}
+     ${p("If something went wrong on our side, reply and tell me. I want to know.")}
+     ${signoff()}`,
+    { preheader: "The car left without you today." },
+  );
+  return { subject: "We missed you this morning", html };
+}
+
+/** A few hours after arrival. */
+export function feedbackEmail(input: TripInfo) {
+  const html = shell(
+    "How was the trip?",
+    `${hi(input.passengerName)}
+     ${p(`Hope you got to ${esc(input.destination)} well.`)}
+     ${p("Quick question: how was the ride? Just hit reply. One line is plenty, and I read every one.")}
+     ${p("Thanks for riding with us.")}
+     ${signoff()}`,
+    { preheader: "One line is plenty. I read every reply." },
+  );
+  return { subject: `How was your trip to ${input.destination}?`, html };
+}
+
+/** Retention: a few days after a trip. */
+export function rebookEmail(input: TripInfo & { unsubscribeUrl: string }) {
+  const html = shell(
+    "Need another ride?",
+    `${hi(input.passengerName)}
+     ${p(`If you're travelling again soon, the 9:00am car runs every day. ${esc(money(PILOT.fare))} a seat, and it leaves even when it isn't full.`)}
+     ${p("Booking takes about a minute.")}
+     ${button(SITE, "Book a seat")}
+     ${signoff()}`,
+    { preheader: "The 9:00am car runs every day.", unsubscribeUrl: input.unsubscribeUrl },
+  );
+  return { subject: "Need another ride?", html };
+}
+
+/** Retention: a month after the last trip, no booking since. */
+export function winbackEmail(input: TripInfo & { unsubscribeUrl: string }) {
+  const html = shell(
+    "It's been a while",
+    `${hi(input.passengerName)}
+     ${p(`It's been about a month since your trip to ${esc(input.destination)}. Same car, same 9:00am start, same ${esc(money(PILOT.fare))}.`)}
+     ${p("You can still cancel free until 8pm the night before, so there's no risk in booking early.")}
+     ${button(SITE, "Book a seat")}
+     ${signoff()}`,
+    { preheader: "Same car, same 9:00am start.", unsubscribeUrl: input.unsubscribeUrl },
+  );
+  return { subject: "It's been a while", html };
 }
 
 // ---------- Driver-facing ----------

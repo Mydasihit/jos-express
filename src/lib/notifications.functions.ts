@@ -7,11 +7,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sendEmail } from "./email/client";
-import { PILOT } from "./pilot.config";
 import { sendPush } from "./push/send";
+import type { JourneyKind } from "./email/journey.server";
 import {
   adminAlertEmail,
-  bookingConfirmationEmail,
   driverNewPassengerEmail,
   waybillCreatedEmail,
   waybillStatusEmail,
@@ -95,6 +94,21 @@ export const sendWelcomeIfNeededFn = createServerFn({ method: "POST" })
     return { ok: res.ok };
   });
 
+// --- Customer booking-journey email (held, confirmed, cancelled, ...) ---
+// Best-effort and idempotent per booking + kind; see email/journey.server.ts.
+export async function sendJourneyEmail(
+  kind: JourneyKind,
+  by: { id: string } | { reference: string },
+): Promise<boolean> {
+  try {
+    const { sendBookingEmail } = await import("./email/journey.server");
+    return await sendBookingEmail(kind, by);
+  } catch (err) {
+    console.error(`[notify] journey ${kind} failed`, err);
+    return false;
+  }
+}
+
 // --- Booking reservation (called from createBookingFn / walk-in) ---
 export async function notifyBookingReserved(bookingId: string) {
   try {
@@ -111,47 +125,11 @@ export async function notifyBookingReserved(bookingId: string) {
     const route = trip?.routes ?? {};
     const pax = (booking.booking_passengers ?? [])[0] as any;
 
-    // 1) Passenger confirmation
-    let passengerEmail: string | null = null;
-    if (booking.passenger_user_id) {
-      const { data: prof } = await supabaseAdmin
-        .from("profiles")
-        .select("email, full_name")
-        .eq("id", booking.passenger_user_id)
-        .maybeSingle();
-      passengerEmail = prof?.email ?? null;
-      if (passengerEmail) {
-        const paid = ["paid", "checked_in", "boarded", "completed"].includes(
-          String((booking as any).status ?? ""),
-        );
-        // A hold ends 60 minutes after booking or at the 8pm cut-off, whichever is first.
-        const holdEnd = new Date(
-          new Date((booking as any).created_at ?? Date.now()).getTime() +
-            PILOT.holdMinutes * 60_000,
-        );
-        const cutoff = trip?.booking_cutoff_at ? new Date(trip.booking_cutoff_at) : null;
-        const holdUntil = (cutoff && cutoff < holdEnd ? cutoff : holdEnd).toISOString();
-        const t = bookingConfirmationEmail({
-          paid,
-          holdUntil,
-          passengerName: prof?.full_name ?? pax?.full_name ?? "",
-          reference: booking.reference,
-          origin: route.origin ?? "",
-          destination: route.destination ?? "",
-          departAt: trip?.depart_at,
-          seats: booking.seats ?? [],
-          total: booking.total ?? 0,
-          parkName: trip?.parks?.name ?? null,
-        });
-        await sendEmail({
-          to: passengerEmail,
-          subject: t.subject,
-          html: t.html,
-          idempotencyKey: `booking-${booking.id}`,
-          tags: [{ name: "type", value: "booking_confirmation" }],
-        });
-      }
-    }
+    // 1) Customer email: "seat on hold" or, if already paid, "you're booked".
+    const paid = ["paid", "checked_in", "boarded", "completed"].includes(
+      String((booking as any).status ?? ""),
+    );
+    await sendJourneyEmail(paid ? "confirmed" : "held", { id: booking.id });
 
     // Push: booking confirmed
     if (booking.passenger_user_id) {

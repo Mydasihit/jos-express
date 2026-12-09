@@ -56,7 +56,9 @@ import { Route as WaybillIdRouteImport } from './routes/waybill.$id'
 import { Route as WaybillNewRouteImport } from './routes/waybill.new'
 import { Route as TripTripIdPayRouteImport } from './routes/trip.$tripId.pay'
 import { Route as TripTripIdSeatsRouteImport } from './routes/trip.$tripId.seats'
+import { Route as ApiPublicEmailUnsubscribeRouteImport } from './routes/api/public/email/unsubscribe'
 import { Route as ApiPublicHooksDepartureRemindersRouteImport } from './routes/api/public/hooks/departure-reminders'
+import { Route as ApiPublicHooksEmailJourneyRouteImport } from './routes/api/public/hooks/email-journey'
 import { Route as ApiPublicPaystackWebhookRouteImport } from './routes/api/public/paystack/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -294,10 +296,22 @@ const TripTripIdSeatsRoute = TripTripIdSeatsRouteImport.update({
   path: '/trip/$tripId/seats',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicEmailUnsubscribeRoute =
+  ApiPublicEmailUnsubscribeRouteImport.update({
+    id: '/api/public/email/unsubscribe',
+    path: '/api/public/email/unsubscribe',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksDepartureRemindersRoute =
   ApiPublicHooksDepartureRemindersRouteImport.update({
     id: '/api/public/hooks/departure-reminders',
     path: '/api/public/hooks/departure-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksEmailJourneyRoute =
+  ApiPublicHooksEmailJourneyRouteImport.update({
+    id: '/api/public/hooks/email-journey',
+    path: '/api/public/hooks/email-journey',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicPaystackWebhookRoute =
@@ -355,7 +369,9 @@ export interface FileRoutesByFullPath {
   '/staff/': typeof StaffIndexRoute
   '/trip/$tripId/pay': typeof TripTripIdPayRoute
   '/trip/$tripId/seats': typeof TripTripIdSeatsRoute
+  '/api/public/email/unsubscribe': typeof ApiPublicEmailUnsubscribeRoute
   '/api/public/hooks/departure-reminders': typeof ApiPublicHooksDepartureRemindersRoute
+  '/api/public/hooks/email-journey': typeof ApiPublicHooksEmailJourneyRoute
   '/api/public/paystack/webhook': typeof ApiPublicPaystackWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -402,7 +418,9 @@ export interface FileRoutesByTo {
   '/staff': typeof StaffIndexRoute
   '/trip/$tripId/pay': typeof TripTripIdPayRoute
   '/trip/$tripId/seats': typeof TripTripIdSeatsRoute
+  '/api/public/email/unsubscribe': typeof ApiPublicEmailUnsubscribeRoute
   '/api/public/hooks/departure-reminders': typeof ApiPublicHooksDepartureRemindersRoute
+  '/api/public/hooks/email-journey': typeof ApiPublicHooksEmailJourneyRoute
   '/api/public/paystack/webhook': typeof ApiPublicPaystackWebhookRoute
 }
 export interface FileRoutesById {
@@ -454,7 +472,9 @@ export interface FileRoutesById {
   '/staff/': typeof StaffIndexRoute
   '/trip/$tripId/pay': typeof TripTripIdPayRoute
   '/trip/$tripId/seats': typeof TripTripIdSeatsRoute
+  '/api/public/email/unsubscribe': typeof ApiPublicEmailUnsubscribeRoute
   '/api/public/hooks/departure-reminders': typeof ApiPublicHooksDepartureRemindersRoute
+  '/api/public/hooks/email-journey': typeof ApiPublicHooksEmailJourneyRoute
   '/api/public/paystack/webhook': typeof ApiPublicPaystackWebhookRoute
 }
 export interface FileRouteTypes {
@@ -507,7 +527,9 @@ export interface FileRouteTypes {
     | '/staff/'
     | '/trip/$tripId/pay'
     | '/trip/$tripId/seats'
+    | '/api/public/email/unsubscribe'
     | '/api/public/hooks/departure-reminders'
+    | '/api/public/hooks/email-journey'
     | '/api/public/paystack/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -554,7 +576,9 @@ export interface FileRouteTypes {
     | '/staff'
     | '/trip/$tripId/pay'
     | '/trip/$tripId/seats'
+    | '/api/public/email/unsubscribe'
     | '/api/public/hooks/departure-reminders'
+    | '/api/public/hooks/email-journey'
     | '/api/public/paystack/webhook'
   id:
     | '__root__'
@@ -605,7 +629,9 @@ export interface FileRouteTypes {
     | '/staff/'
     | '/trip/$tripId/pay'
     | '/trip/$tripId/seats'
+    | '/api/public/email/unsubscribe'
     | '/api/public/hooks/departure-reminders'
+    | '/api/public/hooks/email-journey'
     | '/api/public/paystack/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -626,7 +652,9 @@ export interface RootRouteChildren {
   BookingRefRoute: typeof BookingRefRoute
   TripTripIdPayRoute: typeof TripTripIdPayRoute
   TripTripIdSeatsRoute: typeof TripTripIdSeatsRoute
+  ApiPublicEmailUnsubscribeRoute: typeof ApiPublicEmailUnsubscribeRoute
   ApiPublicHooksDepartureRemindersRoute: typeof ApiPublicHooksDepartureRemindersRoute
+  ApiPublicHooksEmailJourneyRoute: typeof ApiPublicHooksEmailJourneyRoute
   ApiPublicPaystackWebhookRoute: typeof ApiPublicPaystackWebhookRoute
 }
 
@@ -961,11 +989,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TripTripIdSeatsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/email/unsubscribe': {
+      id: '/api/public/email/unsubscribe'
+      path: '/api/public/email/unsubscribe'
+      fullPath: '/api/public/email/unsubscribe'
+      preLoaderRoute: typeof ApiPublicEmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/departure-reminders': {
       id: '/api/public/hooks/departure-reminders'
       path: '/api/public/hooks/departure-reminders'
       fullPath: '/api/public/hooks/departure-reminders'
       preLoaderRoute: typeof ApiPublicHooksDepartureRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/email-journey': {
+      id: '/api/public/hooks/email-journey'
+      path: '/api/public/hooks/email-journey'
+      fullPath: '/api/public/hooks/email-journey'
+      preLoaderRoute: typeof ApiPublicHooksEmailJourneyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/paystack/webhook': {
@@ -1099,7 +1141,9 @@ const rootRouteChildren: RootRouteChildren = {
   BookingRefRoute: BookingRefRoute,
   TripTripIdPayRoute: TripTripIdPayRoute,
   TripTripIdSeatsRoute: TripTripIdSeatsRoute,
+  ApiPublicEmailUnsubscribeRoute: ApiPublicEmailUnsubscribeRoute,
   ApiPublicHooksDepartureRemindersRoute: ApiPublicHooksDepartureRemindersRoute,
+  ApiPublicHooksEmailJourneyRoute: ApiPublicHooksEmailJourneyRoute,
   ApiPublicPaystackWebhookRoute: ApiPublicPaystackWebhookRoute,
 }
 export const routeTree = rootRouteImport

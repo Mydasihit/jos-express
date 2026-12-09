@@ -1,10 +1,10 @@
 // pg_cron target: every 5 minutes, look for trips departing in ~2 hours
-// and email the passengers + driver a reminder. Idempotent via
+// and send passengers a push and the driver an email reminder. Idempotent via
 // trips.reminder_sent_at.
 
 import { createFileRoute } from "@tanstack/react-router";
 import { sendEmail } from "@/lib/email/client";
-import { departureReminderEmail, driverDepartureReminderEmail } from "@/lib/email/templates";
+import { driverDepartureReminderEmail } from "@/lib/email/templates";
 import { notifyDepartureReminderPush } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/api/public/hooks/departure-reminders")({
@@ -51,32 +51,10 @@ export const Route = createFileRoute("/api/public/hooks/departure-reminders")({
             .eq("trip_id", trip.id)
             .in("status", ["reserved", "paid", "checked_in"]);
 
+          // Passenger emails now come from /api/public/hooks/email-journey
+          // ("morning" kind); this hook only sends the push.
           for (const b of (bookings ?? []) as any[]) {
             if (!b.passenger_user_id) continue;
-            const { data: prof } = await supabaseAdmin
-              .from("profiles")
-              .select("email, full_name")
-              .eq("id", b.passenger_user_id)
-              .maybeSingle();
-            if (!prof?.email) continue;
-            const t = departureReminderEmail({
-              passengerName: prof.full_name ?? b.booking_passengers?.[0]?.full_name ?? "",
-              reference: b.reference,
-              origin: route.origin ?? "",
-              destination: route.destination ?? "",
-              departAt: trip.depart_at,
-              parkName: park.name ?? null,
-              seats: b.seats ?? [],
-            });
-            const r = await sendEmail({
-              to: prof.email,
-              subject: t.subject,
-              html: t.html,
-              idempotencyKey: `reminder-${b.id}`,
-              tags: [{ name: "type", value: "departure_reminder" }],
-            });
-            if (r.ok) sent++;
-            // Push reminder alongside the email
             void notifyDepartureReminderPush(b.passenger_user_id, {
               reference: b.reference,
               origin: route.origin ?? "",

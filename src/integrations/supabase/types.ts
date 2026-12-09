@@ -50,6 +50,7 @@ export type Database = {
           cancel_reason: string | null;
           cancelled_at: string | null;
           channel: Database["public"]["Enums"]["booking_channel"];
+          contact_email: string | null;
           contact_name: string | null;
           contact_phone: string | null;
           created_at: string;
@@ -73,6 +74,7 @@ export type Database = {
           cancel_reason?: string | null;
           cancelled_at?: string | null;
           channel?: Database["public"]["Enums"]["booking_channel"];
+          contact_email?: string | null;
           contact_name?: string | null;
           contact_phone?: string | null;
           created_at?: string;
@@ -95,6 +97,7 @@ export type Database = {
           cancel_reason?: string | null;
           cancelled_at?: string | null;
           channel?: Database["public"]["Enums"]["booking_channel"];
+          contact_email?: string | null;
           contact_name?: string | null;
           contact_phone?: string | null;
           created_at?: string;
@@ -202,6 +205,53 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      email_log: {
+        Row: {
+          booking_id: string;
+          created_at: string;
+          email: string;
+          id: string;
+          kind: string;
+        };
+        Insert: {
+          booking_id: string;
+          created_at?: string;
+          email: string;
+          id?: string;
+          kind: string;
+        };
+        Update: {
+          booking_id?: string;
+          created_at?: string;
+          email?: string;
+          id?: string;
+          kind?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "email_log_booking_id_fkey";
+            columns: ["booking_id"];
+            isOneToOne: false;
+            referencedRelation: "bookings";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      email_optouts: {
+        Row: {
+          created_at: string;
+          email: string;
+        };
+        Insert: {
+          created_at?: string;
+          email: string;
+        };
+        Update: {
+          created_at?: string;
+          email?: string;
+        };
+        Relationships: [];
       };
       parks: {
         Row: {
