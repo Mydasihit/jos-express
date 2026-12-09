@@ -291,7 +291,7 @@ function Home() {
         >
           <span className="flex items-center gap-2">
             <Building2 className="h-4 w-4" />
-            Staff or admin? <span className="font-semibold text-foreground">Sign in</span>
+            <span className="font-semibold text-foreground">Sign in</span>
           </span>
           <ArrowRight className="h-4 w-4" />
         </Link>
