@@ -3,11 +3,33 @@
 
 type SeatState = "available" | "selected" | "taken";
 
+// Fill/stroke per state, applied to the seat drawing below.
 const SEAT: Record<SeatState, string> = {
-  available: "border-border bg-card text-foreground hover:border-primary",
-  selected: "border-primary bg-primary text-primary-foreground",
-  taken: "border-transparent bg-muted text-muted-foreground/50 cursor-not-allowed",
+  available: "fill-card stroke-border text-foreground group-hover:stroke-primary",
+  selected: "fill-primary stroke-primary-foreground/35 text-primary-foreground",
+  taken: "fill-muted stroke-card text-muted-foreground/50",
 };
+
+/**
+ * A car seat seen from above, front at the top: the cushion, a bolster on
+ * each side and the backrest across the back.
+ */
+function SeatShape({ cls, dashed }: { cls: string; dashed?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 48 56"
+      className={`absolute inset-0 h-full w-full transition-colors ${cls}`}
+      strokeWidth="1.5"
+      strokeDasharray={dashed ? "3 3" : undefined}
+      aria-hidden
+    >
+      <rect x="1.5" y="12" width="7" height="30" rx="3.5" />
+      <rect x="39.5" y="12" width="7" height="30" rx="3.5" />
+      <rect x="8" y="4" width="32" height="38" rx="9" />
+      <rect x="4" y="42" width="40" height="11" rx="5.5" />
+    </svg>
+  );
+}
 
 function Seat({
   n,
@@ -27,9 +49,14 @@ function Seat({
       disabled={state === "taken"}
       aria-pressed={state === "selected"}
       aria-label={`${label}${state === "taken" ? ", taken" : ""}`}
-      className={`grid h-14 w-14 place-items-center rounded-t-2xl rounded-b-md border text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${SEAT[state]}`}
+      className="group relative h-[62px] w-[53px] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed"
     >
-      {state === "taken" ? "–" : n}
+      <SeatShape cls={SEAT[state]} />
+      <span
+        className={`relative grid h-full place-items-center pb-3 text-sm font-semibold ${SEAT[state]}`}
+      >
+        {state === "taken" ? "–" : n}
+      </span>
     </button>
   );
 }
@@ -51,11 +78,11 @@ function SteeringWheel() {
 
 function Driver() {
   return (
-    <div
-      className="grid h-14 w-14 place-items-center rounded-t-2xl rounded-b-md border border-dashed border-border text-muted-foreground"
-      aria-label="Driver"
-    >
-      <SteeringWheel />
+    <div className="relative h-[62px] w-[53px]" aria-label="Driver">
+      <SeatShape cls="fill-none stroke-border" dashed />
+      <span className="relative grid h-full place-items-center pb-3 text-muted-foreground">
+        <SteeringWheel />
+      </span>
     </div>
   );
 }
@@ -125,20 +152,19 @@ export function CarSeatMap({
 }
 
 export function SeatLegend() {
-  const swatch = (cls: string) => (
-    <span className={`inline-block h-3 w-3 rounded-t-[5px] rounded-b-[2px] border ${cls}`} />
+  const item = (state: SeatState, label: string) => (
+    <span className="inline-flex items-center gap-1.5">
+      <span className="relative inline-block h-[17px] w-[14px]">
+        <SeatShape cls={SEAT[state]} />
+      </span>
+      {label}
+    </span>
   );
   return (
     <div className="flex flex-wrap justify-center gap-5 text-[11px] text-muted-foreground">
-      <span className="inline-flex items-center gap-1.5">
-        {swatch("border-border bg-card")} Available
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        {swatch("border-primary bg-primary")} Selected
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        {swatch("border-transparent bg-muted")} Taken
-      </span>
+      {item("available", "Available")}
+      {item("selected", "Selected")}
+      {item("taken", "Taken")}
     </div>
   );
 }
