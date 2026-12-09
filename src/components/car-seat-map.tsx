@@ -98,6 +98,42 @@ function CarOutline({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * A simple car seen from above (front at the top): body outline, four
+ * wheels, windscreen and rear window. Seats sit inside the cabin.
+ */
+function CarBody({ front, back }: { front: React.ReactNode; back: React.ReactNode }) {
+  return (
+    <div className="relative mx-auto h-[400px] w-[240px]">
+      <svg
+        viewBox="0 0 240 400"
+        className="absolute inset-0 h-full w-full fill-none stroke-border"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        aria-hidden
+      >
+        {/* Wheels */}
+        <rect x="6" y="78" width="10" height="44" rx="4" className="fill-border stroke-none" />
+        <rect x="224" y="78" width="10" height="44" rx="4" className="fill-border stroke-none" />
+        <rect x="6" y="282" width="10" height="44" rx="4" className="fill-border stroke-none" />
+        <rect x="224" y="282" width="10" height="44" rx="4" className="fill-border stroke-none" />
+        {/* Body */}
+        <path
+          d="M120 6 C178 6 214 18 218 70 L220 330 C220 378 190 394 120 394 C50 394 20 378 20 330 L22 70 C26 18 62 6 120 6 Z"
+          className="fill-card"
+        />
+        {/* Windscreen and rear window */}
+        <path d="M44 112 Q120 88 196 112" />
+        <path d="M48 352 Q120 370 192 352" />
+      </svg>
+      <p className="absolute inset-x-0 top-[44px] text-center text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
+        Front
+      </p>
+      <div className="absolute inset-x-[44px] top-[128px] flex justify-between">{front}</div>
+      <div className="absolute inset-x-0 top-[232px] flex justify-center gap-[10px]">{back}</div>
+    </div>
+  );
+}
 export function CarSeatMap({
   capacity,
   taken,
@@ -116,17 +152,17 @@ export function CarSeatMap({
   if (capacity <= 5) {
     const back = Array.from({ length: capacity - 1 }, (_, i) => i + 2);
     return (
-      <CarOutline>
-        <div className="flex justify-between">
-          <Driver />
-          <Seat n={1} state={state(1)} label="Seat 1, front" onToggle={onToggle} />
-        </div>
-        <div className="mt-6 flex gap-3">
-          {back.map((n) => (
-            <Seat key={n} n={n} state={state(n)} label={`Seat ${n}, back`} onToggle={onToggle} />
-          ))}
-        </div>
-      </CarOutline>
+      <CarBody
+        front={
+          <>
+            <Driver />
+            <Seat n={1} state={state(1)} label="Seat 1, front" onToggle={onToggle} />
+          </>
+        }
+        back={back.map((n) => (
+          <Seat key={n} n={n} state={state(n)} label={`Seat ${n}, back`} onToggle={onToggle} />
+        ))}
+      />
     );
   }
 
