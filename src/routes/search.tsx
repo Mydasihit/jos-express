@@ -7,6 +7,7 @@ import { searchTripsFn, type SearchedTrip } from "@/lib/trips.functions";
 import { formatNGN } from "@/lib/format";
 import { PILOT, addDays, fmtLagosTime, lagosToday } from "@/lib/pilot.config";
 import { ArrowRight, Clock, Loader2, MapPin, ShieldCheck, Users } from "lucide-react";
+import { privatePage } from "@/lib/seo";
 
 const searchSchema = z.object({
   from: z.string().default("Jos"),
@@ -18,7 +19,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/search")({
   validateSearch: (s) => searchSchema.parse(s),
-  head: () => ({ meta: [{ title: "Departures — Jos Express" }] }),
+  head: () => privatePage("Departures"),
   component: SearchPage,
 });
 

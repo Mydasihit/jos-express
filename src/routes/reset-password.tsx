@@ -2,9 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import logoAsset from "@/assets/jos-express-logo.png.asset.json";
+import { privatePage } from "@/lib/seo";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "Reset password — Jos Express" }] }),
+  head: () => privatePage("Reset password"),
   component: ResetPasswordPage,
 });
 

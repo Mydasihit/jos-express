@@ -5,9 +5,10 @@ import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { listMyWaybillsFn } from "@/lib/waybills.functions";
 import { Package, Plus, ArrowRight, Loader2 } from "lucide-react";
 import { StatusPill } from "@/components/role-shell";
+import { privatePage } from "@/lib/seo";
 
 export const Route = createFileRoute("/waybill")({
-  head: () => ({ meta: [{ title: "Waybill — Jos Express" }] }),
+  head: () => privatePage("Waybill"),
   component: WaybillIndex,
 });
 

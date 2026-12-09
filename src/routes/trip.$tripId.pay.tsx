@@ -13,6 +13,7 @@ import { requireOnline } from "@/pwa/require-online";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, ShieldCheck, Clock, Landmark, CreditCard } from "lucide-react";
 import { usePayOnline } from "@/lib/use-payment-options";
+import { privatePage } from "@/lib/seo";
 
 // A single seat in the URL (?seats=2) is parsed as a number; accept both.
 const search = z.object({
@@ -21,7 +22,7 @@ const search = z.object({
 
 export const Route = createFileRoute("/trip/$tripId/pay")({
   validateSearch: (s) => search.parse(s),
-  head: () => ({ meta: [{ title: "Your details — Jos Express" }] }),
+  head: () => privatePage("Your details"),
   component: PayPage,
 });
 

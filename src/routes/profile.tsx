@@ -1,3 +1,4 @@
+import { privatePage } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -36,7 +37,7 @@ const ROLE_ROUTES: Array<{ role: string; to: string; icon: React.ReactNode; labe
 ];
 
 export const Route = createFileRoute("/profile")({
-  head: () => ({ meta: [{ title: "Profile — Jos Express" }] }),
+  head: () => privatePage("Profile"),
   component: ProfilePage,
 });
 

@@ -1,3 +1,4 @@
+import { privatePage } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { RoleShell, type NavItem } from "@/components/role-shell";
 import {
@@ -21,6 +22,6 @@ const items: NavItem[] = [
 ];
 
 export const Route = createFileRoute("/park")({
-  head: () => ({ meta: [{ title: "Park admin — Jos Express" }] }),
+  head: () => privatePage("Park admin"),
   component: () => <RoleShell role="park_admin" scope="Park Admin" items={items} />,
 });

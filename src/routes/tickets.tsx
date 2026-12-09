@@ -8,9 +8,10 @@ import { getRememberedTickets } from "@/lib/pilot-browser";
 import { formatNGN } from "@/lib/format";
 import { fmtLagosDateTime } from "@/lib/pilot.config";
 import { Ticket, ArrowRight, Search } from "lucide-react";
+import { privatePage } from "@/lib/seo";
 
 export const Route = createFileRoute("/tickets")({
-  head: () => ({ meta: [{ title: "My tickets — Jos Express" }] }),
+  head: () => privatePage("My tickets"),
   component: TicketsPage,
 });
 

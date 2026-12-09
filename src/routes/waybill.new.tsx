@@ -4,9 +4,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { CITIES, formatNGN, waybillFee } from "@/lib/format";
 import { createWaybillFn } from "@/lib/waybills.functions";
+import { privatePage } from "@/lib/seo";
 
 export const Route = createFileRoute("/waybill/new")({
-  head: () => ({ meta: [{ title: "Send a parcel — Jos Express" }] }),
+  head: () => privatePage("Send a parcel"),
   component: NewWaybillPage,
 });
 

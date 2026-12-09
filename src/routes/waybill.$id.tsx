@@ -6,9 +6,10 @@ import { getWaybillFn } from "@/lib/waybills.functions";
 import { formatNGN, formatDate } from "@/lib/format";
 import { StatusPill } from "@/components/role-shell";
 import { CheckCircle2, Circle, Truck, Package, Loader2 } from "lucide-react";
+import { privatePage } from "@/lib/seo";
 
 export const Route = createFileRoute("/waybill/$id")({
-  head: () => ({ meta: [{ title: "Track waybill — Jos Express" }] }),
+  head: () => privatePage("Track waybill"),
   component: WaybillDetail,
 });
 

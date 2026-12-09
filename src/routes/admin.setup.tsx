@@ -11,9 +11,10 @@ import {
   adminUpsertRouteFn,
 } from "@/lib/parks.functions";
 import { Check, Building2, Map, Users, Rocket, ArrowRight, ArrowLeft, Plus } from "lucide-react";
+import { privatePage } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/setup")({
-  head: () => ({ meta: [{ title: "Setup wizard — Jos Express" }] }),
+  head: () => privatePage("Setup wizard"),
   component: SetupWizard,
 });
 

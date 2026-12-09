@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { Bell } from "lucide-react";
+import { privatePage } from "@/lib/seo";
 
 export const Route = createFileRoute("/notifications")({
-  head: () => ({ meta: [{ title: "Notifications — Jos Express" }] }),
+  head: () => privatePage("Notifications"),
   component: NotificationsPage,
 });
 

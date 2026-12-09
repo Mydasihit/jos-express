@@ -3,9 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { PageHeader, StatCard, DataTable } from "@/components/role-shell";
 import { adminPwaFunnelFn } from "@/lib/pwa-analytics.functions";
+import { privatePage } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/pwa")({
-  head: () => ({ meta: [{ title: "PWA install funnel — Jos Express" }] }),
+  head: () => privatePage("PWA install funnel"),
   component: AdminPwa,
 });
 

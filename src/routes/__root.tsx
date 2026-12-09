@@ -25,10 +25,15 @@ import { Toaster } from "@/components/ui/sonner";
 import { PwaLifecycle } from "@/pwa/PwaLifecycle";
 import { OneSignalBootstrap } from "@/pwa/OneSignalBootstrap";
 import { setupOfflineCache, clearOfflineCache } from "@/pwa/query-persistence";
+import { NOINDEX, OG_IMAGE, SITE_NAME } from "@/lib/seo";
+import { PILOT } from "@/lib/pilot.config";
+
+const DEFAULT_DESCRIPTION = `Book a guaranteed seat from Jos to Abuja. 4 passengers per car, 9:00am departure, ₦${PILOT.fare.toLocaleString("en-NG")} per seat, pay securely online.`;
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <meta name={NOINDEX.name} content={NOINDEX.content} />
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
@@ -57,6 +62,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <meta name={NOINDEX.name} content={NOINDEX.content} />
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           This page didn't load
@@ -91,42 +97,33 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Jos Express - Book. Board. Travel." },
+      { title: "Jos Express — Jos to Abuja, your seat guaranteed" },
       {
         name: "description",
-        content:
-          "Jos Express is the digital motor park for Jos. Book seats, send waybills, and manage trips across Plateau and beyond.",
+        content: DEFAULT_DESCRIPTION,
       },
-      { name: "author", content: "Jos Express" },
-      { property: "og:title", content: "Jos Express - Book. Board. Travel." },
-      {
-        property: "og:description",
-        content:
-          "Jos Express is the digital motor park for Jos. Book seats, send waybills, and manage trips across Plateau and beyond.",
-      },
+      { name: "author", content: SITE_NAME },
+      { name: "application-name", content: SITE_NAME },
+      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:locale", content: "en_NG" },
       { property: "og:type", content: "website" },
+      { property: "og:title", content: "Jos Express — Jos to Abuja, your seat guaranteed" },
+      { property: "og:description", content: DEFAULT_DESCRIPTION },
+      { property: "og:image", content: OG_IMAGE },
+      { property: "og:image:type", content: "image/png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Jos Express: Jos to Abuja, your seat guaranteed" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#0B6E4F" },
+      { name: "twitter:title", content: "Jos Express — Jos to Abuja, your seat guaranteed" },
+      { name: "twitter:description", content: DEFAULT_DESCRIPTION },
+      { name: "twitter:image", content: OG_IMAGE },
+      { name: "theme-color", content: "#1B2E5F" },
+      { name: "format-detection", content: "telephone=no" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Jos Express" },
-      { name: "twitter:title", content: "Jos Express - Book. Board. Travel." },
-      {
-        name: "twitter:description",
-        content:
-          "Jos Express is the digital motor park for Jos. Book seats, send waybills, and manage trips across Plateau and beyond.",
-      },
-      {
-        property: "og:image",
-        content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/w192z7KqkheqqFeGBvikA2k0VN33/social-images/social-1782672679577-Pitch_Deck_-_Brandie_–_AI_Brand_Studio_(19).webp",
-      },
-      {
-        name: "twitter:image",
-        content:
-          "https://storage.googleapis.com/gpt-engineer-file-uploads/w192z7KqkheqqFeGBvikA2k0VN33/social-images/social-1782672679577-Pitch_Deck_-_Brandie_–_AI_Brand_Studio_(19).webp",
-      },
+      { name: "apple-mobile-web-app-title", content: SITE_NAME },
     ],
     links: [
       {
@@ -212,7 +209,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-NG">
       <head>
         <HeadContent />
       </head>

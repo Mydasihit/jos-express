@@ -1,13 +1,13 @@
 {
   "name": "Jos Express",
   "short_name": "Jos Express",
-  "description": "Book. Board. Travel. The digital motor park for Jos.",
+  "description": "Book a guaranteed seat from Jos to Abuja.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0B6E4F",
-  "theme_color": "#0B6E4F",
+  "background_color": "#1B2E5F",
+  "theme_color": "#1B2E5F",
   "categories": ["travel", "transportation", "utilities"],
   "icons": [
     {

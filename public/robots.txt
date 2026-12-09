@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /driver
+Disallow: /park
+Disallow: /staff
+Disallow: /api/
+
+Sitemap: https://josexpress.online/sitemap.xml

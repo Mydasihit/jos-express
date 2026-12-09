@@ -4,9 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth, defaultHomeForRoles } from "@/hooks/use-auth";
 import logoAsset from "@/assets/jos-express-logo.png.asset.json";
 import { Loader2 } from "lucide-react";
+import { privatePage } from "@/lib/seo";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — Jos Express" }] }),
+  head: () => privatePage("Sign in"),
   component: AuthPage,
 });
 

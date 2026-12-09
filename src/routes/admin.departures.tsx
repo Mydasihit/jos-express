@@ -11,9 +11,10 @@ import {
 import { PILOT, addDays, lagosToday } from "@/lib/pilot.config";
 import { formatNGN } from "@/lib/format";
 import { CalendarPlus, CheckCircle2, Loader2, Rocket } from "lucide-react";
+import { privatePage } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/departures")({
-  head: () => ({ meta: [{ title: "Schedule departures — Jos Express" }] }),
+  head: () => privatePage("Schedule departures"),
   component: DeparturesPage,
 });
 

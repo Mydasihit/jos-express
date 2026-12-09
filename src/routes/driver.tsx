@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RoleShell, type NavItem } from "@/components/role-shell";
 import { LayoutDashboard, CalendarClock, Package, Car, Wallet } from "lucide-react";
+import { privatePage } from "@/lib/seo";
 
 const items: NavItem[] = [
   { to: "/driver", label: "Overview", icon: LayoutDashboard, exact: true },
@@ -11,6 +12,6 @@ const items: NavItem[] = [
 ];
 
 export const Route = createFileRoute("/driver")({
-  head: () => ({ meta: [{ title: "Driver — Jos Express" }] }),
+  head: () => privatePage("Driver"),
   component: () => <RoleShell role="driver" scope="Driver" items={items} />,
 });

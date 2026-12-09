@@ -1,3 +1,4 @@
+import { privatePage } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -22,7 +23,7 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/booking/$ref")({
-  head: () => ({ meta: [{ title: "Your ticket — Jos Express" }] }),
+  head: () => privatePage("Your ticket"),
   component: BookingPage,
 });
 

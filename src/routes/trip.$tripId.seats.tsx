@@ -9,12 +9,13 @@ import { formatNGN } from "@/lib/format";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import { fmtLagosDateTime, seatLabel } from "@/lib/pilot.config";
 import { CarSeatMap, SeatLegend } from "@/components/car-seat-map";
+import { privatePage } from "@/lib/seo";
 
 const search = z.object({ pax: z.number().default(1) });
 
 export const Route = createFileRoute("/trip/$tripId/seats")({
   validateSearch: (s) => search.parse(s),
-  head: () => ({ meta: [{ title: "Pick your seats — Jos Express" }] }),
+  head: () => privatePage("Pick your seats"),
   component: SeatsPage,
 });
 

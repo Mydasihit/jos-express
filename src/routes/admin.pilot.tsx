@@ -1,3 +1,4 @@
+import { privatePage } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -42,7 +43,7 @@ export const Route = createFileRoute("/admin/pilot")({
   // ?date=YYYY-MM-DD opens the desk on that day (handy for shared links).
   validateSearch: (s: Record<string, unknown>): { date?: string } =>
     typeof s.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? { date: s.date } : {},
-  head: () => ({ meta: [{ title: "Pilot desk — Jos Express" }] }),
+  head: () => privatePage("Pilot desk"),
   component: PilotDesk,
 });
 
