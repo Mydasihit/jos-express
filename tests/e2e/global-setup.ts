@@ -35,6 +35,14 @@ export default async function globalSetup() {
     if (error) throw error;
   }
 
+  // Remove admins left behind by a run that was cut off before teardown.
+  const { data: list } = await sb.auth.admin.listUsers({ perPage: 1000 });
+  for (const u of list?.users ?? []) {
+    if (/^e2e-admin-[0-9a-f]+@josexpress\.test$/.test(u.email ?? "")) {
+      await sb.auth.admin.deleteUser(u.id);
+    }
+  }
+
   const email = `e2e-admin-${randomBytes(4).toString("hex")}@josexpress.test`;
   const password = randomBytes(18).toString("base64url");
   const { data, error } = await sb.auth.admin.createUser({

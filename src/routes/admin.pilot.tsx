@@ -336,6 +336,12 @@ function TripCard({ trip: t, onChange }: { trip: DeskTrip; onChange: () => void 
   const heldSeats = t.bookings
     .filter((b) => b.status === "reserved")
     .reduce((s, b) => s + b.seats.length, 0);
+  // A no-show keeps their seat (fare forfeited), so it is not free to sell;
+  // this matches trips.seats_taken and the walk-in seat check.
+  const noShowSeats = t.bookings
+    .filter((b) => b.status === "no_show")
+    .reduce((s, b) => s + b.seats.length, 0);
+  const freeSeats = Math.max(0, t.capacity - confirmedSeats - heldSeats - noShowSeats);
   const cutoffPassed = t.booking_cutoff_at
     ? new Date(t.booking_cutoff_at).getTime() < Date.now()
     : false;
@@ -363,8 +369,14 @@ function TripCard({ trip: t, onChange }: { trip: DeskTrip; onChange: () => void 
             {t.status}
           </p>
           <p className="mt-1 text-xs">
-            <b>{confirmedSeats}</b> paid · <b>{heldSeats}</b> held ·{" "}
-            <b>{Math.max(0, t.capacity - confirmedSeats - heldSeats)}</b> free of {t.capacity}
+            <b>{confirmedSeats}</b> paid · <b>{heldSeats}</b> held · <b>{freeSeats}</b> free of{" "}
+            {t.capacity}
+            {noShowSeats > 0 && (
+              <>
+                {" "}
+                · <b>{noShowSeats}</b> no-show
+              </>
+            )}
             <span className="text-muted-foreground">
               {" "}
               · booking{" "}

@@ -36,7 +36,7 @@ test.describe("8. admin pilot desk", () => {
     const b = await bookViaRpc(t.id, [2], "2348030000002", "Bayo NoShow");
     const c = await bookViaRpc(t.id, [3], "2348030000003", "Chi Cancel");
     await openDeskOn(page, t.date);
-    const card = page.locator("section", { hasText: "Jos → Abuja" }).last();
+    const card = page.locator("section", { hasText: a.o_reference });
     await expect(card).toContainText("0 paid · 3 held · 1 free of 4");
 
     for (const r of [a, b, c]) {
@@ -77,12 +77,36 @@ test.describe("8. admin pilot desk", () => {
     expect((await getTrip(t.id)).seats_taken).toBe(0);
   });
 
+  test("walk-in: allowed after the online cut-off, refuses a sold seat, offer price capped", async () => {
+    const t = await createTrip({ cutoffAt: new Date(Date.now() - 60_000).toISOString() });
+    created.push(t.id);
+    const walkin = (seats: number[], fare?: number) =>
+      db().rpc("pilot_walkin_booking", {
+        _trip_id: t.id,
+        _seats: seats,
+        _passengers: seats.map(() => ({ name: "Walk In", phone: "2348031112222" })),
+        _fare_per_seat: fare,
+      });
+    const first = await walkin([3], 17000);
+    expect(first.error).toBeNull();
+    const ref = first.data![0].o_reference;
+    const b = await getBooking(ref);
+    expect(b.status).toBe("paid");
+    expect(b.total).toBe(17000);
+    expect(b.channel).toBe("walk_in");
+    const clash = await walkin([3]);
+    expect(clash.error?.message).toMatch(/already sold/);
+    const tooDear = await walkin([4], 999999);
+    expect(tooDear.error?.message).toMatch(/fare/);
+    expect((await getTrip(t.id)).seats_taken).toBe(1);
+  });
+
   test("guarantee toggle on one departure and the stop rule for all", async ({ page }) => {
-    const t = await createTrip();
+    const t = await createTrip({ time: "07:17" }); // unusual time to pick out this card
     const later = await createTrip();
     created.push(t.id, later.id);
     await openDeskOn(page, t.date);
-    const card = page.locator("section", { hasText: "Jos → Abuja" }).last();
+    const card = page.locator("section", { hasText: "7:17 am" });
     await card.getByRole("button", { name: "Guaranteed" }).click();
     await expect(card.getByRole("button", { name: "Departs when full" })).toBeVisible();
     expect((await getTrip(t.id)).guaranteed).toBe(false);

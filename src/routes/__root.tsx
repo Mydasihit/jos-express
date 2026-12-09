@@ -260,7 +260,8 @@ function RootComponent() {
       <Outlet />
       <PwaLifecycle />
       <OneSignalBootstrap />
-      <Toaster />
+      {/* Top of the screen, so messages never cover the action buttons on a phone. */}
+      <Toaster position="top-center" duration={2500} />
     </QueryClientProvider>
   );
 }
