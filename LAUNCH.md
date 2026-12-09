@@ -3,19 +3,23 @@
 Times are Lagos time. Online booking for a departure closes at **8:00pm the night before**.
 The first departure customers can book from launch day (10 Dec) is **Fri 11 Dec, 9:00am**.
 
-## Once, before launch (with Claude)
+## Once, before launch (with Claude) — done 9 Dec
 
-- [ ] Code pushed to the private GitHub repo `jos-express`.
-- [ ] Vercel project created from that repo; environment variables set (see `.env.example`):
+Live at https://jos-express.vercel.app. Departures exist from 11 Dec to 9 Jan; add more on the
+pilot desk before 9 Jan. Supabase email confirmation is **off** (its built-in mailer sends only
+2 emails an hour), so customers are signed in as soon as they sign up.
+
+- [x] Code pushed to the private GitHub repo `jos-express`.
+- [x] Vercel project created from that repo; environment variables set (see `.env.example`):
       `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
       `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `PUBLIC_APP_URL` (the Vercel address).
-- [ ] Deployed; site opens on a phone.
-- [ ] Supabase → Authentication → URL Configuration: Site URL and Redirect URLs set to the
+- [x] Deployed; site opens on a phone.
+- [x] Supabase → Authentication → URL Configuration: Site URL and Redirect URLs set to the
       Vercel address (otherwise sign-up and password-reset emails link to the wrong site).
-- [ ] Operator signs up on the site; Claude gives that account the super admin role.
-- [ ] Departures created on the pilot desk for 11 Dec onward (one Jos → Abuja, 9:00am, daily).
-- [ ] One real test booking: book, see bank details, mark paid on the desk, cancel, check
-      the seat frees up. Then mark the test refunded.
+- [x] Operator signs up on the site; Claude gives that account the super admin role.
+- [x] Departures created on the pilot desk for 11 Dec onward (one Jos → Abuja, 9:00am, daily).
+- [x] Real test booking JX-7Y9S6Y (9 Jan): held, bank details shown, cancelled by the
+      customer, seat freed. Confirm-payment on the desk is covered by the automated tests.
 
 ## Every evening
 
@@ -46,7 +50,10 @@ The first departure customers can book from launch day (10 Dec) is **Fri 11 Dec,
 - Card payments: `PAYSTACK_SECRET_KEY`, `PAYSTACK_PUBLIC_KEY`, then the webhook URL in Paystack
   (see `DEPLOY.md`).
 - SMS: `TERMII_API_KEY`, `TERMII_SENDER_ID`.
-- Email alerts to you: `RESEND_API_KEY`, `ADMIN_ALERT_EMAIL`.
+- Email alerts to you: `RESEND_API_KEY`, `ADMIN_ALERT_EMAIL`. With a sender connected in
+  Supabase (Auth → SMTP), email confirmation can be switched back on.
+- Offline mode / install prompt: the service worker (`/sw.js`) is not produced by the Vercel
+  build yet, so the app runs as a normal website. Fix after the pilot is stable.
 
 ## If something breaks
 

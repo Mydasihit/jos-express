@@ -54,7 +54,9 @@ let dayOffset = 20;
 /** A Lagos date far enough out that it never collides with seeded or other test trips. */
 export function freshDate() {
   dayOffset += 1;
-  return addDays(lagosToday(), dayOffset + Math.floor(Math.random() * 300));
+  // 400+ days out: never near real departures, since tests may run against
+  // the live database.
+  return addDays(lagosToday(), 400 + dayOffset + Math.floor(Math.random() * 300));
 }
 
 export type TripOpts = {
