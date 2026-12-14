@@ -25,11 +25,27 @@ export const listApprovedParksFn = createServerFn({ method: "GET" }).handler(asy
   return data ?? [];
 });
 
+// Admin reads and writes go through the service role after a super_admin
+// check: authenticated users only have column grants on some park fields
+// (manager_name and phone are hidden), so the user client can't list them.
+async function adminDb(supabase: any, userId: string): Promise<any> {
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "super_admin")
+    .limit(1);
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("Forbidden");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
 // Super-admin: list every park, newest first, with how much is linked to it.
 export const adminListParksFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase } = context;
+    const supabase = await adminDb(context.supabase, context.userId);
     const { data, error } = await supabase
       .from("parks")
       .select("id, name, slug, address, manager_name, phone, status, created_at, trips(count)")
@@ -68,7 +84,7 @@ export const adminUpsertParkFn = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const supabase = await adminDb(context.supabase, context.userId);
     const row = {
       name: data.name,
       address: data.address,
@@ -84,7 +100,7 @@ export const adminUpsertParkFn = createServerFn({ method: "POST" })
         .eq("id", data.id)
         .select("id");
       if (error) throw new Error(error.message);
-      if (!done?.length) throw new Error("Park not found, or you don't have permission.");
+      if (!done?.length) throw new Error("Park not found.");
     } else {
       const { data: taken } = await supabase.from("parks").select("slug");
       const used = new Set((taken ?? []).map((r: any) => r.slug));
@@ -108,9 +124,8 @@ export const adminDeleteParkFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
-    // Count with the service role so rows hidden by RLS still block the delete.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const supabase = await adminDb(context.supabase, context.userId);
+    const supabaseAdmin = supabase;
     const counts = await Promise.all(
       (["trips", "drivers", "vehicles"] as const).map(async (t) => {
         const { count, error } = await (supabaseAdmin as any)
@@ -136,7 +151,7 @@ export const adminDeleteParkFn = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) throw new Error(error.message);
-    if (!gone?.length) throw new Error("Park not found, or you don't have permission.");
+    if (!gone?.length) throw new Error("Park not found.");
     return { ok: true };
   });
 // Park admin surface: read the park(s) I administer via park_staff or a
@@ -164,8 +179,8 @@ export const getMyParkFn = createServerFn({ method: "GET" })
 export const adminListRoutesFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase } = context;
-    const { data, error } = await (supabase as any)
+    const supabase = await adminDb(context.supabase, context.userId);
+    const { data, error } = await supabase
       .from("routes")
       .select(
         "id, origin, destination, base_fare, booking_fee, duration_hrs, distance_km, default_dropoff, active, created_at, trips(count)",
@@ -220,7 +235,7 @@ export const adminUpsertRouteFn = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const supabase = await adminDb(context.supabase, context.userId);
     const row = {
       origin: data.origin,
       destination: data.destination,
