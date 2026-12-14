@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { PageHeader, DataTable, StatusPill } from "@/components/role-shell";
 import { adminListParksFn, adminUpsertParkFn } from "@/lib/parks.functions";
 import { Plus } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/parks")({
   component: AdminParks,
@@ -14,7 +15,11 @@ function AdminParks() {
   const qc = useQueryClient();
   const list = useServerFn(adminListParksFn);
   const upsert = useServerFn(adminUpsertParkFn);
-  const { data = [] } = useQuery({ queryKey: ["admin", "parks"], queryFn: () => list() });
+  const {
+    data = [],
+    error: listError,
+    isLoading,
+  } = useQuery({ queryKey: ["admin", "parks"], queryFn: () => list() });
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", address: "", manager_name: "", phone: "" });
   const mut = useMutation({
@@ -23,7 +28,9 @@ function AdminParks() {
       setOpen(false);
       setForm({ name: "", address: "", manager_name: "", phone: "" });
       qc.invalidateQueries({ queryKey: ["admin", "parks"] });
+      toast.success("Park saved");
     },
+    onError: (e: Error) => toast.error(`Couldn't save the park: ${e.message}`),
   });
   return (
     <>
@@ -82,9 +89,19 @@ function AdminParks() {
             </button>
           </form>
         )}
+        {listError && (
+          <p
+            role="alert"
+            className="mb-4 rounded-xl bg-destructive/10 p-4 text-sm text-destructive"
+          >
+            Couldn't load parks: {(listError as Error).message}. Try signing out and back in.
+          </p>
+        )}
         <DataTable
           rows={data}
-          empty="No parks yet. Click New park to add one."
+          empty={
+            isLoading ? "Loading…" : listError ? "—" : "No parks yet. Click New park to add one."
+          }
           columns={[
             {
               key: "name",

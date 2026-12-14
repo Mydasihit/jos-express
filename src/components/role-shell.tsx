@@ -3,6 +3,8 @@ import type { LucideIcon } from "lucide-react";
 import { LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useAuth } from "@/hooks/use-auth";
 import logoAsset from "@/assets/jos-express-logo.png.asset.json";
 
 export type Role = "passenger" | "driver" | "staff" | "park_admin" | "super_admin";
@@ -21,6 +23,21 @@ export function RoleShell({ role, scope, items }: { role: Role; scope: string; i
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const auth = useAuth();
+
+  // Staff pages need a live login: without one every action fails as
+  // "Unauthorized". Send signed-out (or expired) users to sign in, then back here.
+  useEffect(() => {
+    if (auth.loading || auth.user) return;
+    const here = window.location.pathname + window.location.search;
+    if (here.startsWith("/auth")) return;
+    try {
+      sessionStorage.setItem("jos.afterAuth", here);
+    } catch {
+      /* ignore */
+    }
+    navigate({ to: "/auth", replace: true });
+  }, [auth.loading, auth.user, navigate]);
 
   const signOut = async () => {
     await queryClient.cancelQueries();
@@ -113,7 +130,11 @@ export function RoleShell({ role, scope, items }: { role: Role; scope: string; i
       </div>
 
       <main className="min-w-0 flex-1">
-        <Outlet />
+        {auth.user ? (
+          <Outlet />
+        ) : (
+          <p className="p-6 text-sm text-muted-foreground">Checking your sign-in…</p>
+        )}
       </main>
     </div>
   );
