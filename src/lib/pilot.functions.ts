@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
+  notifyAdminBooking,
   notifyBookingReserved,
   notifyPlatformEvent,
   sendJourneyEmail,
@@ -103,13 +104,7 @@ export const createGuestBookingFn = createServerFn({ method: "POST" })
     }
     // Awaited: on serverless, work left running after the response can be frozen.
     await notifyBookingReserved(row.o_booking_id);
-    void notifyPlatformEvent("pilot_booking", `New booking ${row.o_reference} awaiting payment`, [
-      ["Reference", row.o_reference],
-      ["Contact", `${data.contactName} · ${contactIntl}`],
-      ["Seats", data.seats.join(", ")],
-      ["Total", `₦${row.o_total.toLocaleString("en-NG")}`],
-      ["Source", data.source || "direct"],
-    ]);
+    await notifyAdminBooking("new", { id: row.o_booking_id });
     return { reference: row.o_reference as string, holdUntil: row.o_hold_until as string };
   });
 
@@ -263,7 +258,7 @@ export const cancelGuestBookingFn = createServerFn({ method: "POST" })
     if (uErr) throw new Error(uErr.message);
     await sendJourneyEmail("cancelled", { id: r.id });
     if (wasPaid) {
-      void notifyPlatformEvent("refund_due", `Refund due: ${r.reference}`, [
+      await notifyPlatformEvent("refund_due", `Refund due: ${r.reference}`, [
         ["Reference", r.reference],
         ["Amount", `₦${Number(r.total).toLocaleString("en-NG")}`],
         ["Phone", r.contact_phone],
@@ -560,6 +555,7 @@ export const adminBookingActionFn = createServerFn({ method: "POST" })
     } as const;
     const kind = emailFor[data.action];
     if (kind) await sendJourneyEmail(kind, { id: data.bookingId });
+    if (data.action === "confirm_paid") await notifyAdminBooking("paid", { id: data.bookingId });
     return { ok: true, status: status as string };
   });
 

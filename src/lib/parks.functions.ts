@@ -93,7 +93,7 @@ export const adminUpsertParkFn = createServerFn({ method: "POST" })
       for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
       const { error } = await supabase.from("parks").insert({ ...row, slug } as any);
       if (error) throw new Error(error.message);
-      void notifyPlatformEvent("new_park", `Park registered: ${data.name}`, [
+      await notifyPlatformEvent("new_park", `Park registered: ${data.name}`, [
         ["Name", data.name],
         ["Address", data.address],
         ["Status", data.status],

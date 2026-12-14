@@ -2,7 +2,7 @@
 // secret key. Route files and *.functions.ts must import it dynamically
 // inside handlers.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { notifyPlatformEvent } from "@/lib/notifications.functions";
+import { notifyAdminBooking, notifyPlatformEvent } from "@/lib/notifications.functions";
 import { handleChargeSuccess, type ChargeData, type PaystackDeps } from "./paystack.core";
 
 const API = "https://api.paystack.co";
@@ -106,6 +106,7 @@ export function paystackDeps(): PaystackDeps {
         // "You're booked" email; idempotent, so a repeated webhook sends nothing.
         const { sendBookingEmail } = await import("@/lib/email/journey.server");
         await sendBookingEmail("confirmed", { reference: a.reference });
+        await notifyAdminBooking("paid", { reference: a.reference });
       }
       return data as Awaited<ReturnType<PaystackDeps["recordPayment"]>>;
     },

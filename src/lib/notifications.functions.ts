@@ -387,5 +387,75 @@ export async function notifyPlatformEvent(
   summary: string,
   fields?: Array<[string, string]>,
 ) {
-  await notifyAdminInternal(event, summary, fields);
+  try {
+    await notifyAdminInternal(event, summary, fields);
+  } catch (err) {
+    console.error(`[notify] admin alert ${event} failed`, err);
+  }
+}
+
+// --- Admin email for each booking: when it's made, and when it's paid ---
+// Awaited by callers: on serverless, work left running after the response
+// can be frozen and the email never sent.
+export async function notifyAdminBooking(
+  stage: "new" | "paid",
+  by: { id: string } | { reference: string },
+) {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let q = (supabaseAdmin as any)
+      .from("bookings")
+      .select(
+        "id, reference, seats, total, status, channel, source, payment_method, contact_name, contact_phone, contact_email, booking_passengers(full_name, seat_no), trips(depart_at, seats_taken, capacity, routes(origin, destination), parks(name))",
+      );
+    q = "id" in by ? q.eq("id", by.id) : q.eq("reference", by.reference);
+    const { data: b } = await q.maybeSingle();
+    if (!b) return;
+    const t = b.trips ?? {};
+    const naira = (n: number) => `\u20A6${Number(n ?? 0).toLocaleString("en-NG")}`;
+    const when = t.depart_at
+      ? new Date(t.depart_at).toLocaleString("en-NG", {
+          timeZone: "Africa/Lagos",
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        })
+      : "?";
+    const route = `${t.routes?.origin ?? "?"} \u2192 ${t.routes?.destination ?? "?"}`;
+    const passengers = (
+      (b.booking_passengers ?? []) as Array<{ full_name: string; seat_no: number }>
+    )
+      .sort((x, y) => x.seat_no - y.seat_no)
+      .map((p) => `Seat ${p.seat_no}: ${p.full_name}`)
+      .join("; ");
+    const fields: Array<[string, string]> = [
+      ["Reference", b.reference],
+      ["Trip", `${route}, ${when}`],
+      ["Park", t.parks?.name ?? "?"],
+      ["Passengers", passengers || (b.seats ?? []).join(", ")],
+      [
+        "Contact",
+        [b.contact_name, b.contact_phone, b.contact_email].filter(Boolean).join(" \u00B7 "),
+      ],
+      ["Total", naira(b.total)],
+      [
+        "Status",
+        stage === "paid"
+          ? `Paid${b.payment_method ? ` (${b.payment_method})` : ""}`
+          : String(b.status),
+      ],
+      ["Car", `${t.seats_taken ?? "?"} of ${t.capacity ?? "?"} seats taken`],
+      ["Source", b.source || (b.channel === "walk_in" ? "walk-in" : "direct")],
+    ];
+    const summary =
+      stage === "paid"
+        ? `${b.reference} paid: ${naira(b.total)}, ${route} ${when}`
+        : `${b.reference}: ${(b.seats ?? []).length} seat${(b.seats ?? []).length === 1 ? "" : "s"}, ${route} ${when}`;
+    await notifyAdminInternal(stage === "paid" ? "Booking paid" : "New booking", summary, fields);
+  } catch (err) {
+    console.error(`[notify] admin booking ${stage} failed`, err);
+  }
 }

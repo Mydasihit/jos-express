@@ -36,7 +36,7 @@ export const claimSuperAdminFn = createServerFn({ method: "POST" })
       .from("user_roles")
       .insert({ user_id: userId, role: "super_admin" });
     if (error) throw new Error(error.message);
-    void notifyPlatformEvent("super_admin_claimed", "First-signup super admin claim", [
+    await notifyPlatformEvent("super_admin_claimed", "First-signup super admin claim", [
       ["User ID", userId],
     ]);
     return { ok: true };
