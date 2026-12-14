@@ -286,4 +286,14 @@ export const STATIC_PAGES = {
   about: "/about",
   contact: "/contact",
   dropoff: "/abuja-drop-off-points",
+  privacy: "/privacy",
+  terms: "/terms",
+} as const;
+
+/** Privacy Policy and Terms of Service: contact and date shown on both. */
+export const LEGAL = {
+  contactEmail: "yariesdigitallabs@gmail.com",
+  effectiveDate: "14 December 2026",
+  /** ISO date for the sitemap. Bump with effectiveDate when either page changes. */
+  updated: "2026-12-14",
 } as const;

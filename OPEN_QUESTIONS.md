@@ -28,6 +28,19 @@ All editable in Admin → Site content / Market fares once the SEO migration is 
 | 15 | `www.josexpress.online` DNS: add it to Vercel so the 301 to the bare domain works | Code redirects www once the domain reaches Vercel | Vercel → Domains |
 | 16 | Business email and registered address for the contact/about pages | Hidden when empty | Site content → Business details |
 
+## Privacy Policy and Terms of Service, added 2026-12-14
+
+Pages: `/privacy` and `/terms` (src/routes/privacy.tsx, terms.tsx). Contact email and effective date live in `LEGAL` in src/lib/seo/content.ts.
+
+| # | Question | Current default | Where to change |
+|---|---|---|---|
+| 17 | Have a Nigerian lawyer review both pages before relying on them | Written against the NDPA 2023 and FCCPA 2018 from how the app works | Both pages |
+| 18 | Registered address and RC number of Yaries Digital Labs Ltd | Pages say "a company registered in Nigeria"; the address appears once set | Site content → Business details |
+| 19 | Retention periods stated (6 yrs bookings/payments, 2 yrs messages and install data) are not enforced by any cleanup job yet | Manual | Add a scheduled delete/anonymise job |
+| 20 | Before turning on SMS (Termii), push (OneSignal) or analytics (`VITE_ANALYTICS`), add the provider to the Privacy Policy's sharing list | None of the three is configured in production, so they are not listed | privacy.tsx |
+| 21 | Complaint targets: reply within 2 working days, resolve within 14 days (stated as aims) | As stated | terms.tsx §11 |
+| 22 | NDPC: check whether Yaries Digital Labs must register as a data controller of major importance and file an annual audit | Not done | ndpc.gov.ng |
+
 ## Answered
 
 - Bank account: UBA / YARIES DIGITAL LABS / 1031839199

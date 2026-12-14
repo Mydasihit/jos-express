@@ -21,11 +21,13 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as ParkRouteImport } from './routes/park'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StaffRouteImport } from './routes/staff'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TicketsRouteImport } from './routes/tickets'
 import { Route as WaybillRouteImport } from './routes/waybill'
 import { Route as RouteSlugIndexRouteImport } from './routes/$routeSlug.index'
@@ -136,6 +138,11 @@ const ParkRoute = ParkRouteImport.update({
   path: '/park',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -159,6 +166,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const StaffRoute = StaffRouteImport.update({
   id: '/staff',
   path: '/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TicketsRoute = TicketsRouteImport.update({
@@ -426,11 +438,13 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/offline': typeof OfflineRoute
   '/park': typeof ParkRouteWithChildren
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/staff': typeof StaffRouteWithChildren
+  '/terms': typeof TermsRoute
   '/tickets': typeof TicketsRoute
   '/waybill': typeof WaybillRouteWithChildren
   '/$routeSlug/departure-times': typeof RouteSlugDepartureTimesRoute
@@ -491,10 +505,12 @@ export interface FileRoutesByTo {
   '/llms.txt': typeof LlmsDottxtRoute
   '/notifications': typeof NotificationsRoute
   '/offline': typeof OfflineRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/tickets': typeof TicketsRoute
   '/waybill': typeof WaybillRouteWithChildren
   '/$routeSlug/departure-times': typeof RouteSlugDepartureTimesRoute
@@ -559,11 +575,13 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/offline': typeof OfflineRoute
   '/park': typeof ParkRouteWithChildren
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/staff': typeof StaffRouteWithChildren
+  '/terms': typeof TermsRoute
   '/tickets': typeof TicketsRoute
   '/waybill': typeof WaybillRouteWithChildren
   '/$routeSlug/departure-times': typeof RouteSlugDepartureTimesRoute
@@ -629,11 +647,13 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/offline'
     | '/park'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/search'
     | '/sitemap.xml'
     | '/staff'
+    | '/terms'
     | '/tickets'
     | '/waybill'
     | '/$routeSlug/departure-times'
@@ -694,10 +714,12 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/notifications'
     | '/offline'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/search'
     | '/sitemap.xml'
+    | '/terms'
     | '/tickets'
     | '/waybill'
     | '/$routeSlug/departure-times'
@@ -761,11 +783,13 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/offline'
     | '/park'
+    | '/privacy'
     | '/profile'
     | '/reset-password'
     | '/search'
     | '/sitemap.xml'
     | '/staff'
+    | '/terms'
     | '/tickets'
     | '/waybill'
     | '/$routeSlug/departure-times'
@@ -830,11 +854,13 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   OfflineRoute: typeof OfflineRoute
   ParkRoute: typeof ParkRouteWithChildren
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StaffRoute: typeof StaffRouteWithChildren
+  TermsRoute: typeof TermsRoute
   TicketsRoute: typeof TicketsRoute
   WaybillRoute: typeof WaybillRouteWithChildren
   RouteSlugDepartureTimesRoute: typeof RouteSlugDepartureTimesRoute
@@ -939,6 +965,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ParkRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -972,6 +1005,13 @@ declare module '@tanstack/react-router' {
       path: '/staff'
       fullPath: '/staff'
       preLoaderRoute: typeof StaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tickets': {
@@ -1441,11 +1481,13 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   OfflineRoute: OfflineRoute,
   ParkRoute: ParkRouteWithChildren,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StaffRoute: StaffRouteWithChildren,
+  TermsRoute: TermsRoute,
   TicketsRoute: TicketsRoute,
   WaybillRoute: WaybillRouteWithChildren,
   RouteSlugDepartureTimesRoute: RouteSlugDepartureTimesRoute,

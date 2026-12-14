@@ -99,7 +99,11 @@ export function H2({ children }: { children: ReactNode }) {
 }
 
 export function Prose({ children }: { children: ReactNode }) {
-  return <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">{children}</div>;
+  return (
+    <div className="space-y-2 text-sm leading-relaxed text-muted-foreground [&_li_a]:font-medium [&_li_a]:text-foreground [&_li_a]:underline [&_li_a]:underline-offset-2 [&_p_a]:font-medium [&_p_a]:text-foreground [&_p_a]:underline [&_p_a]:underline-offset-2">
+      {children}
+    </div>
+  );
 }
 
 export function BookButton({
@@ -267,6 +271,12 @@ export function SiteFooter({ index }: { index: SiteIndex | null }) {
         </a>
         <a className="text-foreground" href={STATIC_PAGES.contact}>
           Contact
+        </a>
+        <a className="text-foreground" href={STATIC_PAGES.privacy}>
+          Privacy Policy
+        </a>
+        <a className="text-foreground" href={STATIC_PAGES.terms}>
+          Terms of Service
         </a>
       </div>
       {s && (

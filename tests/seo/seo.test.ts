@@ -160,6 +160,8 @@ describe("sitemap", () => {
         "/faq",
         "/about",
         "/contact",
+        "/privacy",
+        "/terms",
       ]),
     );
   });

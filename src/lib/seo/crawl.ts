@@ -4,6 +4,7 @@
 import { SITE_NAME, SITE_URL, canonicalUrl } from "@/lib/seo";
 import {
   GUIDES,
+  LEGAL,
   STATIC_PAGES,
   christmasInSeason,
   latest,
@@ -36,6 +37,8 @@ export function sitemapEntries(index: SiteIndex, now = new Date()): SitemapEntry
   out.push({ path: STATIC_PAGES.faq, lastmod: latest(s, index.generalFaqsUpdatedAt) });
   out.push({ path: STATIC_PAGES.about, lastmod: latest(s) });
   out.push({ path: STATIC_PAGES.contact, lastmod: latest(s) });
+  out.push({ path: STATIC_PAGES.privacy, lastmod: LEGAL.updated });
+  out.push({ path: STATIC_PAGES.terms, lastmod: LEGAL.updated });
   return out;
 }
 
@@ -91,6 +94,8 @@ export function llmsTxt(index: SiteIndex) {
     `- [Jos to Abuja travel guide](${SITE_URL}${GUIDES.travel.path})`,
     `- [FAQ](${SITE_URL}${STATIC_PAGES.faq}): booking, payment, cancellation`,
     `- [Contact](${SITE_URL}${STATIC_PAGES.contact})`,
+    `- [Terms of Service](${SITE_URL}${STATIC_PAGES.terms}): booking, cancellation and refund terms`,
+    `- [Privacy Policy](${SITE_URL}${STATIC_PAGES.privacy})`,
     "",
   ];
   return lines.join("\n");

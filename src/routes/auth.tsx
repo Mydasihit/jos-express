@@ -161,6 +161,19 @@ function AuthPage() {
               "Create account"
             )}
           </button>
+          {mode === "signup" && (
+            <p className="text-center text-[11px] text-secondary-foreground/70">
+              By creating an account you agree to our{" "}
+              <a href="/terms" target="_blank" rel="noopener" className="underline">
+                Terms of Service
+              </a>{" "}
+              and{" "}
+              <a href="/privacy" target="_blank" rel="noopener" className="underline">
+                Privacy Policy
+              </a>
+              .
+            </p>
+          )}
         </form>
 
         <div className="mt-4 flex items-center justify-between text-xs text-secondary-foreground/70">

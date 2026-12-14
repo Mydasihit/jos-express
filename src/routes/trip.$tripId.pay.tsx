@@ -255,7 +255,15 @@ function PayPage() {
             I understand:{" "}
             <b className="text-foreground">free cancellation until 8pm the night before</b>. After
             that, or if I miss the car, the fare is not refundable. Arrive at the park 15 minutes
-            early.
+            early. I agree to the{" "}
+            <a href="/terms" target="_blank" rel="noopener" className="underline">
+              Terms of Service
+            </a>{" "}
+            and{" "}
+            <a href="/privacy" target="_blank" rel="noopener" className="underline">
+              Privacy Policy
+            </a>
+            .
           </span>
         </label>
 
