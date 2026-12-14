@@ -1,3 +1,4 @@
+import { FormField } from "@/components/form-field";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -137,31 +138,35 @@ function Faqs({ data }: { data: Data }) {
           className="mb-4 grid gap-3 rounded-xl border border-dashed border-primary/40 bg-primary-soft p-4"
         >
           <div className="grid gap-3 sm:grid-cols-3">
-            <select
-              className="input"
-              value={form.scope === "general" ? "general" : form.route_id}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  scope: e.target.value === "general" ? "general" : "route",
-                  route_id: e.target.value === "general" ? form.route_id : e.target.value,
-                })
-              }
-            >
-              <option value="general">General (/faq)</option>
-              {data.routes.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.origin} → {r.destination}
-                </option>
-              ))}
-            </select>
-            <input
-              type="number"
-              className="input"
-              value={form.sort}
-              onChange={(e) => setForm({ ...form, sort: e.target.value })}
-              aria-label="Order"
-            />
+            <FormField label="Shown on">
+              <select
+                className="input"
+                value={form.scope === "general" ? "general" : form.route_id}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    scope: e.target.value === "general" ? "general" : "route",
+                    route_id: e.target.value === "general" ? form.route_id : e.target.value,
+                  })
+                }
+              >
+                <option value="general">General (/faq)</option>
+                {data.routes.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.origin} → {r.destination}
+                  </option>
+                ))}
+              </select>
+            </FormField>
+            <FormField label="Order">
+              <input
+                type="number"
+                className="input"
+                value={form.sort}
+                onChange={(e) => setForm({ ...form, sort: e.target.value })}
+                aria-label="Order"
+              />
+            </FormField>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -171,21 +176,23 @@ function Faqs({ data }: { data: Data }) {
               Show on site
             </label>
           </div>
-          <input
-            required
-            className="input"
-            placeholder="Question"
-            value={form.question}
-            onChange={(e) => setForm({ ...form, question: e.target.value })}
-          />
-          <textarea
-            required
-            rows={3}
-            className="input"
-            placeholder="Answer"
-            value={form.answer}
-            onChange={(e) => setForm({ ...form, answer: e.target.value })}
-          />
+          <FormField label="Question">
+            <input
+              required
+              className="input"
+              value={form.question}
+              onChange={(e) => setForm({ ...form, question: e.target.value })}
+            />
+          </FormField>
+          <FormField label="Answer">
+            <textarea
+              required
+              rows={3}
+              className="input"
+              value={form.answer}
+              onChange={(e) => setForm({ ...form, answer: e.target.value })}
+            />
+          </FormField>
           <div className="flex gap-2">
             <button className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
               Save
@@ -291,32 +298,37 @@ function Testimonials({ data }: { data: Data }) {
           }}
           className="mb-4 grid gap-3 rounded-xl border border-dashed border-primary/40 bg-primary-soft p-4 sm:grid-cols-2"
         >
-          <input
-            required
-            className="input"
-            placeholder="First name"
-            value={form.first_name}
-            onChange={(e) => setForm({ ...form, first_name: e.target.value })}
-          />
-          <select
-            className="input"
-            value={form.route_id}
-            onChange={(e) => setForm({ ...form, route_id: e.target.value })}
-          >
-            {data.routes.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.origin} → {r.destination}
-              </option>
-            ))}
-          </select>
-          <textarea
-            required
-            rows={3}
-            className="input sm:col-span-2"
-            placeholder="Their words, unedited"
-            value={form.quote}
-            onChange={(e) => setForm({ ...form, quote: e.target.value })}
-          />
+          <FormField label="First name">
+            <input
+              required
+              className="input"
+              value={form.first_name}
+              onChange={(e) => setForm({ ...form, first_name: e.target.value })}
+            />
+          </FormField>
+          <FormField label="Route">
+            <select
+              className="input"
+              value={form.route_id}
+              onChange={(e) => setForm({ ...form, route_id: e.target.value })}
+            >
+              {data.routes.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.origin} → {r.destination}
+                </option>
+              ))}
+            </select>
+          </FormField>
+          <FormField label="Review" className="sm:col-span-2">
+            <textarea
+              required
+              rows={3}
+              className="input"
+              placeholder="Their words, unedited"
+              value={form.quote}
+              onChange={(e) => setForm({ ...form, quote: e.target.value })}
+            />
+          </FormField>
           <label className="text-xs font-medium">
             Month travelled
             <input
@@ -338,13 +350,15 @@ function Testimonials({ data }: { data: Data }) {
               onChange={(e) => setForm({ ...form, consent_given_at: e.target.value })}
             />
           </label>
-          <input
-            required
-            className="input sm:col-span-2"
-            placeholder="How they agreed"
-            value={form.consent_note}
-            onChange={(e) => setForm({ ...form, consent_note: e.target.value })}
-          />
+          <FormField label="How they agreed" className="sm:col-span-2">
+            <input
+              required
+              className="input"
+              placeholder="How they agreed"
+              value={form.consent_note}
+              onChange={(e) => setForm({ ...form, consent_note: e.target.value })}
+            />
+          </FormField>
           <label className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
@@ -578,13 +592,15 @@ function Parks({ data }: { data: Data }) {
       title="Park pages"
       hint="Exact address, map pin, directions and real photos. Address must match the Google Business Profile."
     >
-      <select className="input mb-3" value={id} onChange={(e) => setId(e.target.value)}>
-        {data.parks.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name}
-          </option>
-        ))}
-      </select>
+      <FormField label="Park" className="mb-3">
+        <select className="input" value={id} onChange={(e) => setId(e.target.value)}>
+          {data.parks.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </FormField>
       <form
         onSubmit={(e) => {
           e.preventDefault();

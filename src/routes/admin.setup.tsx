@@ -1,3 +1,4 @@
+import { FormField } from "@/components/form-field";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -164,32 +165,36 @@ function ParkStep() {
         }}
         className="grid gap-3 rounded-2xl border border-dashed border-primary/40 bg-primary-soft p-5 lg:grid-cols-2"
       >
-        <input
-          required
-          className="input"
-          placeholder="Park name"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-        />
-        <input
-          required
-          className="input"
-          placeholder="Address"
-          value={form.address}
-          onChange={(e) => setForm({ ...form, address: e.target.value })}
-        />
-        <input
-          className="input"
-          placeholder="Manager name"
-          value={form.manager_name}
-          onChange={(e) => setForm({ ...form, manager_name: e.target.value })}
-        />
-        <input
-          className="input"
-          placeholder="Phone"
-          value={form.phone}
-          onChange={(e) => setForm({ ...form, phone: e.target.value })}
-        />
+        <FormField label="Park name">
+          <input
+            required
+            className="input"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
+        </FormField>
+        <FormField label="Address">
+          <input
+            required
+            className="input"
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+          />
+        </FormField>
+        <FormField label="Manager name">
+          <input
+            className="input"
+            value={form.manager_name}
+            onChange={(e) => setForm({ ...form, manager_name: e.target.value })}
+          />
+        </FormField>
+        <FormField label="Phone">
+          <input
+            className="input"
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          />
+        </FormField>
         <button
           className="lg:col-span-2 inline-flex items-center justify-center gap-1 rounded-xl bg-primary py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"
           disabled={mut.isPending || !form.name || !form.address}
@@ -280,36 +285,40 @@ function RouteStep() {
         }}
         className="grid gap-3 rounded-2xl border border-dashed border-primary/40 bg-primary-soft p-5 lg:grid-cols-4"
       >
-        <input
-          required
-          className="input"
-          placeholder="Origin"
-          value={form.origin}
-          onChange={(e) => setForm({ ...form, origin: e.target.value })}
-        />
-        <input
-          required
-          className="input"
-          placeholder="Destination"
-          value={form.destination}
-          onChange={(e) => setForm({ ...form, destination: e.target.value })}
-        />
-        <input
-          required
-          type="number"
-          className="input"
-          placeholder="Base fare ₦"
-          value={form.base_fare}
-          onChange={(e) => setForm({ ...form, base_fare: Number(e.target.value) })}
-        />
-        <input
-          type="number"
-          step="0.5"
-          className="input"
-          placeholder="Hours"
-          value={form.duration_hrs}
-          onChange={(e) => setForm({ ...form, duration_hrs: Number(e.target.value) })}
-        />
+        <FormField label="From">
+          <input
+            required
+            className="input"
+            value={form.origin}
+            onChange={(e) => setForm({ ...form, origin: e.target.value })}
+          />
+        </FormField>
+        <FormField label="To">
+          <input
+            required
+            className="input"
+            value={form.destination}
+            onChange={(e) => setForm({ ...form, destination: e.target.value })}
+          />
+        </FormField>
+        <FormField label="Base fare per seat (₦)">
+          <input
+            required
+            type="number"
+            className="input"
+            value={form.base_fare}
+            onChange={(e) => setForm({ ...form, base_fare: Number(e.target.value) })}
+          />
+        </FormField>
+        <FormField label="Journey time (hours)">
+          <input
+            type="number"
+            step="0.5"
+            className="input"
+            value={form.duration_hrs}
+            onChange={(e) => setForm({ ...form, duration_hrs: Number(e.target.value) })}
+          />
+        </FormField>
         <button
           className="lg:col-span-4 inline-flex items-center justify-center gap-1 rounded-xl bg-primary py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"
           disabled={mut.isPending}
@@ -395,38 +404,43 @@ function StaffStep() {
           }}
           className="grid gap-3 rounded-2xl border border-dashed border-primary/40 bg-primary-soft p-5 lg:grid-cols-2"
         >
-          <input
-            required
-            className="input"
-            placeholder="Full name"
-            value={form.full_name}
-            onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-          />
-          <input
-            required
-            type="email"
-            className="input"
-            placeholder="Email"
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-          />
-          <input
-            className="input"
-            placeholder="Phone"
-            value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
-          />
-          <select
-            className="input"
-            value={parkId}
-            onChange={(e) => setForm({ ...form, park_id: e.target.value })}
-          >
-            {parks.map((p: any) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          <FormField label="Full name">
+            <input
+              required
+              className="input"
+              value={form.full_name}
+              onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+            />
+          </FormField>
+          <FormField label="Email">
+            <input
+              required
+              type="email"
+              className="input"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+          </FormField>
+          <FormField label="Phone">
+            <input
+              className="input"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+            />
+          </FormField>
+          <FormField label="Park">
+            <select
+              className="input"
+              value={parkId}
+              onChange={(e) => setForm({ ...form, park_id: e.target.value })}
+            >
+              {parks.map((p: any) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </FormField>
           <div className="lg:col-span-2 flex gap-3">
             {(["park_admin", "park_staff"] as const).map((r) => (
               <label

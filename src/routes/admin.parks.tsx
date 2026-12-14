@@ -6,6 +6,7 @@ import { PageHeader, DataTable, StatusPill } from "@/components/role-shell";
 import { adminDeleteParkFn, adminListParksFn, adminUpsertParkFn } from "@/lib/parks.functions";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import { FormField } from "@/components/form-field";
 
 export const Route = createFileRoute("/admin/parks")({
   component: AdminParks,
@@ -100,7 +101,7 @@ function AdminParks() {
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <Field label="Name">
+            <FormField label="Name">
               <input
                 required
                 minLength={2}
@@ -109,8 +110,8 @@ function AdminParks() {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
-            </Field>
-            <Field label="Address">
+            </FormField>
+            <FormField label="Address">
               <input
                 required
                 minLength={2}
@@ -119,23 +120,23 @@ function AdminParks() {
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
               />
-            </Field>
-            <Field label="Manager name">
+            </FormField>
+            <FormField label="Manager name">
               <input
                 className="input"
                 value={form.manager_name}
                 onChange={(e) => setForm({ ...form, manager_name: e.target.value })}
               />
-            </Field>
-            <Field label="Phone">
+            </FormField>
+            <FormField label="Phone">
               <input
                 className="input"
                 inputMode="tel"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
-            </Field>
-            <Field label="Status">
+            </FormField>
+            <FormField label="Status">
               <select
                 className="input"
                 value={form.status}
@@ -145,7 +146,7 @@ function AdminParks() {
                 <option value="pending">Pending</option>
                 <option value="suspended">Suspended (hidden)</option>
               </select>
-            </Field>
+            </FormField>
             {editing && (
               <p className="self-end text-xs text-muted-foreground">
                 Renaming keeps the park&apos;s web address the same. Directions, map and photos are
@@ -273,14 +274,5 @@ function AdminParks() {
         />
       </div>
     </>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="grid gap-1 text-xs font-medium text-muted-foreground">
-      {label}
-      {children}
-    </label>
   );
 }
