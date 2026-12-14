@@ -14,7 +14,7 @@ import { CalendarPlus, CheckCircle2, Loader2, Rocket } from "lucide-react";
 import { privatePage } from "@/lib/seo";
 
 export const Route = createFileRoute("/admin/departures")({
-  head: () => privatePage("Schedule departures"),
+  head: () => privatePage("Add departures"),
   component: DeparturesPage,
 });
 
@@ -85,7 +85,10 @@ function DeparturesPage() {
 
   return (
     <>
-      <PageHeader title="Departures" subtitle="Create daily departures for a route in one go" />
+      <PageHeader
+        title="Add departures"
+        subtitle="One-off or a run of days. For regular departures, use the Timetable."
+      />
       <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
         {error && (
           <div className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">

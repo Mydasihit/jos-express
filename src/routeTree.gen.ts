@@ -47,6 +47,8 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSetupRouteImport } from './routes/admin.setup'
 import { Route as AdminSiteContentRouteImport } from './routes/admin.site-content'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
+import { Route as AdminTimetableRouteImport } from './routes/admin.timetable'
+import { Route as AdminTripsRouteImport } from './routes/admin.trips'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVehiclesRouteImport } from './routes/admin.vehicles'
 import { Route as BookingRefRouteImport } from './routes/booking.$ref'
@@ -270,6 +272,16 @@ const AdminSupportRoute = AdminSupportRouteImport.update({
   path: '/support',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminTimetableRoute = AdminTimetableRouteImport.update({
+  id: '/timetable',
+  path: '/timetable',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTripsRoute = AdminTripsRouteImport.update({
+  id: '/trips',
+  path: '/trips',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -474,6 +486,8 @@ export interface FileRoutesByFullPath {
   '/admin/setup': typeof AdminSetupRoute
   '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/timetable': typeof AdminTimetableRoute
+  '/admin/trips': typeof AdminTripsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/vehicles': typeof AdminVehiclesRoute
   '/booking/$ref': typeof BookingRefRoute
@@ -542,6 +556,8 @@ export interface FileRoutesByTo {
   '/admin/setup': typeof AdminSetupRoute
   '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/timetable': typeof AdminTimetableRoute
+  '/admin/trips': typeof AdminTripsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/vehicles': typeof AdminVehiclesRoute
   '/booking/$ref': typeof BookingRefRoute
@@ -615,6 +631,8 @@ export interface FileRoutesById {
   '/admin/setup': typeof AdminSetupRoute
   '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
+  '/admin/timetable': typeof AdminTimetableRoute
+  '/admin/trips': typeof AdminTripsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/vehicles': typeof AdminVehiclesRoute
   '/booking/$ref': typeof BookingRefRoute
@@ -689,6 +707,8 @@ export interface FileRouteTypes {
     | '/admin/setup'
     | '/admin/site-content'
     | '/admin/support'
+    | '/admin/timetable'
+    | '/admin/trips'
     | '/admin/users'
     | '/admin/vehicles'
     | '/booking/$ref'
@@ -757,6 +777,8 @@ export interface FileRouteTypes {
     | '/admin/setup'
     | '/admin/site-content'
     | '/admin/support'
+    | '/admin/timetable'
+    | '/admin/trips'
     | '/admin/users'
     | '/admin/vehicles'
     | '/booking/$ref'
@@ -829,6 +851,8 @@ export interface FileRouteTypes {
     | '/admin/setup'
     | '/admin/site-content'
     | '/admin/support'
+    | '/admin/timetable'
+    | '/admin/trips'
     | '/admin/users'
     | '/admin/vehicles'
     | '/booking/$ref'
@@ -1171,6 +1195,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSupportRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/timetable': {
+      id: '/admin/timetable'
+      path: '/timetable'
+      fullPath: '/admin/timetable'
+      preLoaderRoute: typeof AdminTimetableRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/trips': {
+      id: '/admin/trips'
+      path: '/trips'
+      fullPath: '/admin/trips'
+      preLoaderRoute: typeof AdminTripsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/users': {
       id: '/admin/users'
       path: '/users'
@@ -1412,6 +1450,8 @@ interface AdminRouteChildren {
   AdminSetupRoute: typeof AdminSetupRoute
   AdminSiteContentRoute: typeof AdminSiteContentRoute
   AdminSupportRoute: typeof AdminSupportRoute
+  AdminTimetableRoute: typeof AdminTimetableRoute
+  AdminTripsRoute: typeof AdminTripsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminVehiclesRoute: typeof AdminVehiclesRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -1431,6 +1471,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSetupRoute: AdminSetupRoute,
   AdminSiteContentRoute: AdminSiteContentRoute,
   AdminSupportRoute: AdminSupportRoute,
+  AdminTimetableRoute: AdminTimetableRoute,
+  AdminTripsRoute: AdminTripsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminVehiclesRoute: AdminVehiclesRoute,
   AdminIndexRoute: AdminIndexRoute,

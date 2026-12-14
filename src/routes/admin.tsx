@@ -18,11 +18,13 @@ import {
   FileText,
   Settings,
   Car,
+  CalendarClock,
 } from "lucide-react";
 
 const items: NavItem[] = [
   { to: "/admin/pilot", label: "Operations", icon: ClipboardList },
-  { to: "/admin/departures", label: "Departures", icon: CalendarPlus },
+  { to: "/admin/trips", label: "Departures", icon: CalendarPlus },
+  { to: "/admin/timetable", label: "Timetable", icon: CalendarClock },
   { to: "/admin/market-fares", label: "Market fares", icon: Tags },
   { to: "/admin/site-content", label: "Site content", icon: FileText },
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },

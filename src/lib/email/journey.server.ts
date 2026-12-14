@@ -19,6 +19,7 @@ import {
   nightBeforeEmail,
   noShowEmail,
   rebookEmail,
+  tripChangedEmail,
   refundSentEmail,
   winbackEmail,
   type TripInfo,
@@ -151,7 +152,8 @@ function render(kind: JourneyKind, b: Row, email: string) {
       return cancelledEmail({
         ...info,
         refundDue: !!b.refund_due,
-        byUs: b.cancel_reason === "admin_cancel",
+        byUs: b.cancel_reason === "admin_cancel" || b.cancel_reason === "trip_cancelled",
+        tripCancelled: b.cancel_reason === "trip_cancelled",
       });
     case "refunded":
       return refundSentEmail(info);
@@ -228,6 +230,41 @@ export async function sendBookingEmail(
     return await deliver(kind, b, email);
   } catch (err) {
     console.error(`[journey] ${kind} failed`, err);
+    return false;
+  }
+}
+
+/**
+ * A departure's time changed, or the booking moved to another departure.
+ * Not claimed in email_log: it can happen more than once, so the Resend
+ * idempotency key includes the new time instead. Never throws.
+ */
+export async function sendTripChangeEmail(
+  bookingId: string,
+  change: "time" | "moved",
+  previousDepartAt: string,
+): Promise<boolean> {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from("bookings")
+      .select(BOOKING_SELECT)
+      .eq("id", bookingId)
+      .maybeSingle();
+    if (error || !data) return false;
+    const b = data as Row;
+    const email = (await recipientsFor([b])).get(b.id);
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+    const t = tripChangedEmail({ ...tripInfo(b), change, previousDepartAt });
+    const res = await sendEmail({
+      to: email,
+      subject: t.subject,
+      html: t.html,
+      idempotencyKey: `change-${change}-${b.id}-${b.trips?.id}-${b.trips?.depart_at}`,
+      tags: [{ name: "type", value: `trip_${change}` }],
+    });
+    return res.ok;
+  } catch (err) {
+    console.error(`[journey] trip change ${change} failed`, err);
     return false;
   }
 }

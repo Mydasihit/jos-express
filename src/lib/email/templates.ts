@@ -256,10 +256,19 @@ export function holdExpiredEmail(input: TripInfo & PayMode) {
   return { subject: `Your seat hold ran out — ${input.reference}`, html };
 }
 
-export function cancelledEmail(input: TripInfo & { refundDue: boolean; byUs: boolean }) {
-  const lead = input.byUs
-    ? `I've had to cancel your booking ${esc(input.reference)} for ${esc(day(input.departAt))}. I'm sorry about that.`
-    : `Done. Your booking ${esc(input.reference)} for ${esc(day(input.departAt))} is cancelled.`;
+export function cancelledEmail(
+  input: TripInfo & { refundDue: boolean; byUs: boolean; tripCancelled?: boolean },
+) {
+  const lead = input.tripCancelled
+    ? `I'm sorry: the ${esc(time(input.departAt))} departure to ${esc(input.destination)} on ${esc(day(input.departAt))} is cancelled, so your booking ${esc(input.reference)} is cancelled too.`
+    : input.byUs
+      ? `I've had to cancel your booking ${esc(input.reference)} for ${esc(day(input.departAt))}. I'm sorry about that.`
+      : `Done. Your booking ${esc(input.reference)} for ${esc(day(input.departAt))} is cancelled.`;
+  const move = input.tripCancelled
+    ? p(
+        `Rather travel on another day instead of a refund? Reply or WhatsApp me on ${esc(RULES.supportPhoneDisplay)} and I'll move you to another departure at no extra cost.`,
+      )
+    : "";
   const refund = input.refundDue
     ? p(
         `Your refund of <strong>${esc(money(input.total))}</strong> is on its way. If I don't have your account details yet, I'll message you on WhatsApp. I'll email you once it's sent.`,
@@ -270,7 +279,8 @@ export function cancelledEmail(input: TripInfo & { refundDue: boolean; byUs: boo
     `${hi(input.passengerName)}
      ${p(lead)}
      ${refund}
-     ${p("Whenever you're ready to travel, booking another seat takes about a minute.")}
+     ${move}
+     ${input.tripCancelled ? "" : p("Whenever you're ready to travel, booking another seat takes about a minute.")}
      ${button(SITE, "Book another trip")}
      ${signoff()}`,
     { preheader: input.refundDue ? "Your refund is on its way." : "Your booking is cancelled." },
@@ -374,6 +384,36 @@ export function winbackEmail(input: TripInfo & { unsubscribeUrl: string }) {
     { preheader: "Your seat is waiting.", unsubscribeUrl: input.unsubscribeUrl },
   );
   return { subject: "It's been a while", html };
+}
+
+/** Departure time changed, or the booking was moved to another departure. */
+export function tripChangedEmail(
+  input: TripInfo & { change: "time" | "moved"; previousDepartAt: string },
+) {
+  const was = `${day(input.previousDepartAt)} at ${time(input.previousDepartAt)}`;
+  const now = `${day(input.departAt)} at ${time(input.departAt)}`;
+  const lead =
+    input.change === "moved"
+      ? `Your booking ${esc(input.reference)} has moved to the ${esc(time(input.departAt))} departure to ${esc(input.destination)} on ${esc(day(input.departAt))}.`
+      : `The departure time for your booking ${esc(input.reference)} has changed.`;
+  const html = shell(
+    input.change === "moved" ? "Your trip has moved" : "New departure time",
+    `${hi(input.passengerName)}
+     ${p(lead)}
+     ${tripTable(input)}
+     ${p(`Was: ${esc(was)}. Now: <strong>${esc(now)}</strong>.`)}
+     ${p(`If the new time doesn't work for you, reply or WhatsApp me on ${esc(RULES.supportPhoneDisplay)} and I'll sort out another departure or a refund.`)}
+     ${button(`${SITE}/booking/${encodeURIComponent(input.reference)}`, "View your ticket")}
+     ${signoff()}`,
+    { preheader: `Now leaving ${now}.` },
+  );
+  return {
+    subject:
+      input.change === "moved"
+        ? `Your trip has moved: ${now} — ${input.reference}`
+        : `New departure time: ${now} — ${input.reference}`,
+    html,
+  };
 }
 
 // ---------- Driver-facing ----------
