@@ -274,6 +274,17 @@ export function SiteFooter({ index }: { index: SiteIndex | null }) {
           Jos Express is run by {s.legalName}. WhatsApp or call {s.phoneDisplay}.
         </p>
       )}
+      <p className="mt-3 text-xs text-muted-foreground">
+        © 2026 Jos Express · A product of{" "}
+        <a
+          href="https://yaries.com/"
+          target="_blank"
+          rel="noopener"
+          className="font-medium text-foreground underline-offset-2 hover:underline"
+        >
+          Yaries Digital Labs
+        </a>
+      </p>
     </footer>
   );
 }
