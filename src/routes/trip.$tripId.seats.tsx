@@ -8,7 +8,7 @@ import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { getTripFn } from "@/lib/trips.functions";
 import { formatNGN } from "@/lib/format";
 import { ChevronLeft, Loader2 } from "lucide-react";
-import { fmtLagosDateTime, seatLabel } from "@/lib/pilot.config";
+import { fmtLagosDateTime, seatLabel, cutoffLabel } from "@/lib/pilot.config";
 import { CarSeatMap, SeatLegend } from "@/components/car-seat-map";
 import { privatePage } from "@/lib/seo";
 
@@ -64,7 +64,7 @@ function SeatsPage() {
       <MobileShell>
         <MobileHeader title="Booking closed" />
         <div className="p-6 text-sm text-muted-foreground">
-          Booking for this departure closed at 8pm the night before.{" "}
+          Booking for this departure closed at {cutoffLabel()}.{" "}
           <Link to="/" className="text-primary">
             Pick another day
           </Link>

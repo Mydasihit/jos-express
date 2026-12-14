@@ -23,7 +23,7 @@ import {
   winbackEmail,
   type TripInfo,
 } from "./templates";
-import { PILOT } from "../pilot.config";
+import { RULES } from "../pilot.config";
 import { paystackEnabled } from "../payments/paystack.server";
 
 export type JourneyKind =
@@ -123,7 +123,7 @@ function tripInfo(b: Row): TripInfo {
 }
 
 function holdUntil(b: Row): string {
-  const end = new Date(b.created_at).getTime() + PILOT.holdMinutes * 60_000;
+  const end = new Date(b.created_at).getTime() + RULES.holdMinutes * 60_000;
   const cutoff = b.trips?.booking_cutoff_at ? new Date(b.trips.booking_cutoff_at).getTime() : end;
   return new Date(Math.min(end, cutoff)).toISOString();
 }
@@ -287,7 +287,7 @@ export async function runJourneyScheduler(nowMs = Date.now()) {
   const iso = (ms: number) => new Date(ms).toISOString();
   const now = iso(nowMs);
   // Release unpaid holds first so "expired" sees them.
-  await supabaseAdmin.rpc("pilot_expire_reservations", { _hold_minutes: PILOT.holdMinutes });
+  await supabaseAdmin.rpc("pilot_expire_reservations", { _hold_minutes: RULES.holdMinutes });
 
   const stages: Array<{
     kind: JourneyKind;

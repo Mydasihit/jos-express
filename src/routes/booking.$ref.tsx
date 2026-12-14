@@ -7,7 +7,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { getPublicBookingFn, cancelGuestBookingFn } from "@/lib/pilot.functions";
 import { formatNGN } from "@/lib/format";
-import { PILOT, fmtLagosDateTime, fmtLagosTime, seatLabel, waLink } from "@/lib/pilot.config";
+import { RULES, fmtLagosDateTime, fmtLagosTime, seatLabel, waLink, cutoffLabel } from "@/lib/pilot.config";
 import { rememberTicket } from "@/lib/pilot-browser";
 import { usePayOnline } from "@/lib/use-payment-options";
 import { PaystackButton } from "@/components/paystack-button";
@@ -117,7 +117,7 @@ function BookingPage() {
           We couldn't find booking <b>{reference}</b>. Check the reference, or{" "}
           <a
             className="text-primary"
-            href={waLink(PILOT.whatsappNumber, `Hi, I can't find my booking ${reference}.`)}
+            href={waLink(RULES.whatsappNumber, `Hi, I can't find my booking ${reference}.`)}
           >
             message us on WhatsApp
           </a>
@@ -129,7 +129,7 @@ function BookingPage() {
 
   const st = STATUS[b.status] ?? { label: b.status, tone: "bg-muted text-muted-foreground" };
   const leaveBy = new Date(
-    new Date(b.trip.depart_at).getTime() + PILOT.departureWindowMinutes * 60_000,
+    new Date(b.trip.depart_at).getTime() + RULES.departureWindowMinutes * 60_000,
   ).toISOString();
   const copy = (label: string, value: string) => {
     navigator.clipboard?.writeText(value).then(() => {
@@ -196,7 +196,7 @@ function BookingPage() {
                 <a
                   className="font-semibold text-primary"
                   href={waLink(
-                    PILOT.whatsappNumber,
+                    RULES.whatsappNumber,
                     `Hi Jos Express, I need help paying for booking ${b.reference}.`,
                   )}
                 >
@@ -216,16 +216,16 @@ function BookingPage() {
                     copied={copied}
                     onCopy={copy}
                   />
-                  <CopyRow label="Bank" value={PILOT.bank.bankName} copied={copied} onCopy={copy} />
+                  <CopyRow label="Bank" value={RULES.bank.bankName} copied={copied} onCopy={copy} />
                   <CopyRow
                     label="Account name"
-                    value={PILOT.bank.accountName}
+                    value={RULES.bank.accountName}
                     copied={copied}
                     onCopy={copy}
                   />
                   <CopyRow
                     label="Account no."
-                    value={PILOT.bank.accountNumber}
+                    value={RULES.bank.accountNumber}
                     copied={copied}
                     onCopy={copy}
                     mono
@@ -239,7 +239,7 @@ function BookingPage() {
                   />
                 </dl>
                 <a
-                  href={waLink(PILOT.whatsappNumber, proofText)}
+                  href={waLink(RULES.whatsappNumber, proofText)}
                   target="_blank"
                   rel="noreferrer"
                   className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-success text-sm font-semibold text-success-foreground"
@@ -308,7 +308,7 @@ function BookingPage() {
             />
           </dl>
           <p className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">
-            Arrive 15 minutes early. Free cancellation until 8pm the night before; after that, or if
+            Arrive 15 minutes early. Free cancellation until {cutoffLabel()}; after that, or if
             you miss the car, the fare is not refundable.
           </p>
         </div>

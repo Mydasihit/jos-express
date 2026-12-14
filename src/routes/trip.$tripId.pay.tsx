@@ -8,7 +8,7 @@ import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { getTripFn } from "@/lib/trips.functions";
 import { createGuestBookingFn } from "@/lib/pilot.functions";
 import { formatNGN } from "@/lib/format";
-import { PILOT, fmtLagosDateTime, fmtLagosTime, seatLabel, toIntlPhone } from "@/lib/pilot.config";
+import { RULES, fmtLagosDateTime, fmtLagosTime, seatLabel, toIntlPhone, cutoffLabel } from "@/lib/pilot.config";
 import { getSource, rememberTicket } from "@/lib/pilot-browser";
 import { requireOnline } from "@/pwa/require-online";
 import { supabase } from "@/integrations/supabase/client";
@@ -204,14 +204,14 @@ function PayPage() {
                 <CreditCard className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   <b>Pay securely with Paystack</b>: card, bank transfer or USSD. Your seat is
-                  confirmed the moment you pay. We hold it for {PILOT.holdMinutes} minutes.
+                  confirmed the moment you pay. We hold it for {RULES.holdMinutes} minutes.
                 </span>
               </>
             ) : (
               <>
                 <Landmark className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
-                  <b>Pay by bank transfer.</b> We hold your seat for {PILOT.holdMinutes} minutes.
+                  <b>Pay by bank transfer.</b> We hold your seat for {RULES.holdMinutes} minutes.
                   Transfer details and a WhatsApp button for your receipt are on the next screen.
                 </span>
               </>
@@ -230,7 +230,7 @@ function PayPage() {
                   and{" "}
                   {fmtLagosTime(
                     new Date(
-                      new Date(trip.depart_at).getTime() + PILOT.departureWindowMinutes * 60_000,
+                      new Date(trip.depart_at).getTime() + RULES.departureWindowMinutes * 60_000,
                     ).toISOString(),
                   )}
                   .
@@ -253,7 +253,7 @@ function PayPage() {
           />
           <span className="text-muted-foreground">
             I understand:{" "}
-            <b className="text-foreground">free cancellation until 8pm the night before</b>. After
+            <b className="text-foreground">free cancellation until {cutoffLabel()}</b>. After
             that, or if I miss the car, the fare is not refundable. Arrive at the park 15 minutes
             early. I agree to the{" "}
             <a href="/terms" target="_blank" rel="noopener" className="underline">

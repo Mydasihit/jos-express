@@ -3,7 +3,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { PILOT } from "./pilot.config";
+import { RULES, clockLabel } from "./pilot.config";
 import { routeSlug } from "./seo";
 import {
   latest,
@@ -26,13 +26,13 @@ async function db() {
 
 const DEFAULT_SETTINGS: SiteSettings = {
   legalName: "Yaries Digital Labs Ltd",
-  phoneDisplay: PILOT.supportPhoneDisplay,
-  whatsapp: PILOT.whatsappNumber,
+  phoneDisplay: RULES.supportPhoneDisplay,
+  whatsapp: RULES.whatsappNumber,
   email: null,
   address: null,
   sameAs: [],
   googleReviewUrl: null,
-  dropoffPoints: [{ name: PILOT.abujaDropoff, city: "Abuja" }],
+  dropoffPoints: [{ name: RULES.abujaDropoff, city: "Abuja" }],
   updatedAt: new Date(0).toISOString(),
 };
 
@@ -90,7 +90,7 @@ const PARK_COLS =
 async function releaseExpiredHolds() {
   try {
     const sb = await db();
-    await sb.rpc("pilot_expire_reservations", { _hold_minutes: PILOT.holdMinutes });
+    await sb.rpc("pilot_expire_reservations", { _hold_minutes: RULES.holdMinutes });
   } catch (e) {
     console.error("[seo] expire holds failed", e);
   }
@@ -180,7 +180,7 @@ async function buildRouteContent(r: any, settings: SiteSettings): Promise<RouteC
     park,
     departures,
     departureLabel: first ? lagosClock(first.depart_at) : null,
-    cutoffLabel: first?.booking_cutoff_at ? lagosClock(first.booking_cutoff_at, true) : "8pm",
+    cutoffLabel: first?.booking_cutoff_at ? lagosClock(first.booking_cutoff_at, true) : clockLabel(RULES.cutoffTime),
     dropoff,
     marketFares,
     faqs: (faqs.data ?? []).map((f) => ({ question: f.question, answer: f.answer })),
@@ -192,7 +192,7 @@ async function buildRouteContent(r: any, settings: SiteSettings): Promise<RouteC
       }),
     ),
     settings,
-    holdMinutes: PILOT.holdMinutes,
+    holdMinutes: RULES.holdMinutes,
     lastModified: latest(
       settings.updatedAt,
       park?.updatedAt,
@@ -284,7 +284,7 @@ export const getGeneralContentFn = createServerFn({ method: "GET" }).handler(asy
   return {
     settings,
     faqs: (faqs.data ?? []) as Faq[],
-    holdMinutes: PILOT.holdMinutes,
+    holdMinutes: RULES.holdMinutes,
   };
 });
 

@@ -1,3 +1,4 @@
+import { clockLabel, RULES } from "@/lib/pilot.config";
 // Pure types and helpers for the public SEO pages. No database access here,
 // so everything can be unit-tested with fixture data (tests/seo).
 
@@ -201,7 +202,7 @@ export function fillTokens(text: string, c: RouteContent | null, extra?: { holdM
     dropoff: c?.dropoff,
     duration: c?.route.durationHrs?.toString(),
     distance: c?.route.distanceKm?.toString(),
-    cutoff: c?.cutoffLabel ?? "8pm",
+    cutoff: c?.cutoffLabel ?? clockLabel(RULES.cutoffTime),
     hold: String(c?.holdMinutes ?? extra?.holdMinutes ?? 60),
   };
   return text.replace(/\{(\w+)\}/g, (m, k: string) => map[k] ?? m);

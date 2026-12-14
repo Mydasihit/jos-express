@@ -16,10 +16,11 @@ import {
   CalendarPlus,
   Tags,
   FileText,
+  Settings,
 } from "lucide-react";
 
 const items: NavItem[] = [
-  { to: "/admin/pilot", label: "Pilot desk", icon: ClipboardList },
+  { to: "/admin/pilot", label: "Operations", icon: ClipboardList },
   { to: "/admin/departures", label: "Departures", icon: CalendarPlus },
   { to: "/admin/market-fares", label: "Market fares", icon: Tags },
   { to: "/admin/site-content", label: "Site content", icon: FileText },
@@ -33,6 +34,7 @@ const items: NavItem[] = [
   { to: "/admin/pwa", label: "PWA installs", icon: Smartphone },
   { to: "/admin/support", label: "Support", icon: Headphones },
   { to: "/admin/compliance", label: "Compliance", icon: ShieldCheck },
+  { to: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 export const Route = createFileRoute("/admin")({

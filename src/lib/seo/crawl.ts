@@ -1,3 +1,4 @@
+import { cutoffLabel } from "@/lib/pilot.config";
 // sitemap.xml and llms.txt, generated from the same site index the pages use.
 // Pure functions so tests can run them on fixture data.
 
@@ -69,7 +70,7 @@ export function llmsTxt(index: SiteIndex) {
         `- ${routeName(r)}: ${naira(r.fare)} per seat${r.hasDepartures ? "" : " (coming soon)"}${r.distanceKm ? `, about ${r.distanceKm} km` : ""}${r.durationHrs ? `, about ${r.durationHrs} hours` : ""}.`,
     ),
     "- 4 passengers per car: one in front, three at the back.",
-    "- Booking closes at 8pm the night before travel. Free cancellation until then.",
+    `- Booking closes at ${cutoffLabel()} travel. Free cancellation until then.`,
     "- Payment online by card, bank transfer or USSD (Paystack).",
     ...index.parks.map((p) => `- Boarding in Jos: ${p.name}, ${p.address}.`),
     ...s.dropoffPoints.map((d) => `- Drop-off in ${d.city}: ${d.name}.`),

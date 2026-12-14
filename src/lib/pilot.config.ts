@@ -1,46 +1,91 @@
-// 30-day pilot settings. Edit these values, then redeploy.
-// Safe to import on client and server (nothing here is secret).
+// Business rules. The live values are stored in the business_rules and
+// site_settings tables and edited in Admin → Settings. RULES starts with
+// these defaults; the server refreshes it from the database (rules.server.ts)
+// and the root page hands the public part to the browser (applyRules), so
+// both sides read the same values. Safe to import anywhere.
 
-export const PILOT = {
+export type Rules = {
   /** Minutes an unpaid online booking holds its seats before release. */
-  holdMinutes: 60,
-
-  /** Default fare per seat (naira) used by the departure scheduler. */
-  fare: 21500,
-
-  /** Passengers per car (5-seater = 4 passengers + driver). */
-  capacity: 4,
-
-  /** Seat cost paid to the park per seat (for the pilot desk margin view). */
-  seatCost: 17000,
-
-  /** Empty-seat guarantee reserve for the whole pilot (naira). */
-  guaranteeReserve: 150000,
-
+  holdMinutes: number;
+  /** Booking (and free cancellation) closes this many days before departure… */
+  cutoffDaysBefore: number;
+  /** …at this Lagos time, "HH:MM". 1 day + "20:00" = 8pm the night before. */
+  cutoffTime: string;
   /** How late a guaranteed departure may leave, shown to customers. */
-  departureWindowMinutes: 30,
-
+  departureWindowMinutes: number;
+  /** Defaults for new routes and departures. */
+  fare: number;
+  capacity: number;
+  bookingFee: number;
+  /** Days of departures the timetable keeps open ahead. */
+  scheduleDaysAhead: number;
   /** Bank account customers transfer to. */
-  bank: {
-    bankName: "UBA",
-    accountName: "YARIES DIGITAL LABS",
-    accountNumber: "1031839199",
-  },
+  bank: { bankName: string; accountName: string; accountNumber: string };
+  /** Fallback drop-off when a trip has none. */
+  abujaDropoff: string;
+  /** WhatsApp line, international format, digits only. */
+  whatsappNumber: string;
+  supportPhoneDisplay: string;
+  /** Internal (never sent to the browser for customers). */
+  seatCost: number;
+  guaranteeReserve: number;
+};
 
-  /** Abuja drop-off point shown on Jos → Abuja departures. */
+export const DEFAULT_RULES: Rules = {
+  holdMinutes: 60,
+  cutoffDaysBefore: 1,
+  cutoffTime: "20:00",
+  departureWindowMinutes: 30,
+  fare: 21500,
+  capacity: 4,
+  bookingFee: 500,
+  scheduleDaysAhead: 14,
+  bank: { bankName: "UBA", accountName: "YARIES DIGITAL LABS", accountNumber: "1031839199" },
   abujaDropoff: "Jabi",
-
-  /** WhatsApp line for payment proof and support, international format, digits only. */
   whatsappNumber: "2348064103799",
   supportPhoneDisplay: "0806 410 3799",
-} as const;
+  seatCost: 17000,
+  guaranteeReserve: 150000,
+};
 
-export const PILOT_CITIES = ["Jos", "Abuja"] as const;
+/** The live rules. Mutated in place by applyRules; read at render/send time. */
+export const RULES: Rules = structuredClone(DEFAULT_RULES);
 
-export function pilotBankConfigured() {
-  return !Object.values(PILOT.bank).some((v) => v.startsWith("["));
+export type PublicRules = Omit<Rules, "seatCost" | "guaranteeReserve">;
+
+export function applyRules(next: Partial<Rules> | null | undefined) {
+  if (!next) return;
+  for (const [k, v] of Object.entries(next)) {
+    if (v === undefined || v === null) continue;
+    (RULES as Record<string, unknown>)[k] = k === "bank" ? { ...RULES.bank, ...(v as object) } : v;
+  }
 }
 
+export function publicRules(r: Rules = RULES): PublicRules {
+  const { seatCost: _s, guaranteeReserve: _g, ...rest } = r;
+  return structuredClone(rest);
+}
+
+export function bankConfigured() {
+  return !Object.values(RULES.bank).some((v) => !v || v.startsWith("["));
+}
+
+/** "8pm", "7:30am" from "20:00", "07:30". */
+export function clockLabel(hhmm: string) {
+  const [h, m] = hhmm.split(":").map(Number);
+  const ap = h >= 12 ? "pm" : "am";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return m ? `${h12}:${String(m).padStart(2, "0")}${ap}` : `${h12}${ap}`;
+}
+
+/** "8pm the night before", "7am on the day", "6pm two days before". */
+export function cutoffLabel(r: Pick<Rules, "cutoffDaysBefore" | "cutoffTime"> = RULES) {
+  const t = clockLabel(r.cutoffTime);
+  if (r.cutoffDaysBefore === 0) return `${t} on the day`;
+  if (r.cutoffDaysBefore === 1) return `${t} the night before`;
+  const words = ["", "one", "two", "three", "four", "five", "six", "seven"];
+  return `${t} ${words[r.cutoffDaysBefore] ?? r.cutoffDaysBefore} days before`;
+}
 /** Lagos is UTC+1 all year (no daylight saving). */
 export const LAGOS_OFFSET = "+01:00";
 

@@ -5,7 +5,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { searchTripsFn, type SearchedTrip } from "@/lib/trips.functions";
 import { formatNGN } from "@/lib/format";
-import { PILOT, addDays, fmtLagosTime, lagosToday } from "@/lib/pilot.config";
+import {
+  RULES,
+  addDays,
+  fmtLagosTime,
+  lagosToday,
+  cutoffLabel,
+  clockLabel,
+} from "@/lib/pilot.config";
 import { ArrowRight, Clock, Loader2, MapPin, ShieldCheck, Users } from "lucide-react";
 import { privatePage } from "@/lib/seo";
 
@@ -125,7 +132,7 @@ function SearchPage() {
                     <ShieldCheck className="h-3.5 w-3.5" /> Guaranteed departure: leaves by{" "}
                     {fmtLagosTime(
                       new Date(
-                        new Date(t.depart_at).getTime() + PILOT.departureWindowMinutes * 60_000,
+                        new Date(t.depart_at).getTime() + RULES.departureWindowMinutes * 60_000,
                       ).toISOString(),
                     )}
                   </span>
@@ -137,7 +144,9 @@ function SearchPage() {
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs">
                 <span className="text-muted-foreground">
-                  {t.closed ? "Booking closed (8pm cut-off)" : `Book by 8pm the night before`}
+                  {t.closed
+                    ? `Booking closed (${clockLabel(RULES.cutoffTime)} cut-off)`
+                    : `Book by ${cutoffLabel()}`}
                 </span>
                 <span className="flex items-center gap-1 font-semibold text-primary">
                   {t.closed

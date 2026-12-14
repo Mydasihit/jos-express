@@ -16,6 +16,7 @@ export const Route = createFileRoute("/api/public/hooks/email-journey")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        await (await import("@/lib/rules.server")).loadRules();
         if (!process.env.EMAIL_HOOK_SECRET) {
           return new Response("EMAIL_HOOK_SECRET not set", { status: 503 });
         }

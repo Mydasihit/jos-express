@@ -3,7 +3,7 @@ import { Home, Ticket, MessageCircle } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { captureSource } from "@/lib/pilot-browser";
 import { startAnalytics } from "@/lib/analytics";
-import { PILOT, waLink } from "@/lib/pilot.config";
+import { RULES, waLink } from "@/lib/pilot.config";
 
 // Pilot navigation: booking, tickets and WhatsApp help only. Waybill,
 // alerts and profile return after the pilot.
@@ -45,7 +45,7 @@ export function MobileShell({ children }: { children: ReactNode }) {
             );
           })}
           <a
-            href={waLink(PILOT.whatsappNumber, "Hi Jos Express, I need help with a booking.")}
+            href={waLink(RULES.whatsappNumber, "Hi Jos Express, I need help with a booking.")}
             target="_blank"
             rel="noreferrer"
             className="flex min-h-[56px] min-w-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"

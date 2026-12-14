@@ -18,7 +18,14 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
+// Every server function sees the current business rules (cached ~30s).
+const rulesMiddleware = createMiddleware({ type: "function" }).server(async ({ next }) => {
+  const { loadRules } = await import("@/lib/rules.server");
+  await loadRules();
+  return next();
+});
+
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [attachSupabaseAuth, rulesMiddleware],
   requestMiddleware: [errorMiddleware],
 }));

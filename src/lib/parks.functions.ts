@@ -159,56 +159,113 @@ export const getMyParkFn = createServerFn({ method: "GET" })
     }>;
   });
 
-// Super-admin: platform-wide routes CRUD.
+// Super-admin: routes. Any city pair; routes are turned off, never deleted,
+// because departures and bookings point at them.
 export const adminListRoutesFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase } = context;
-    const { data, error } = await supabase
+    const { data, error } = await (supabase as any)
       .from("routes")
-      .select("id, origin, destination, base_fare, duration_hrs, distance_km, active, created_at")
-      .order("origin");
+      .select(
+        "id, origin, destination, base_fare, booking_fee, duration_hrs, distance_km, default_dropoff, active, created_at, trips(count)",
+      )
+      .order("origin")
+      .order("destination");
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return (data ?? []).map(({ trips, ...r }: any) => ({
+      ...r,
+      departures: Number(trips?.[0]?.count ?? 0),
+    })) as Array<{
+      id: string;
+      origin: string;
+      destination: string;
+      base_fare: number;
+      booking_fee: number | null;
+      duration_hrs: number | null;
+      distance_km: number | null;
+      default_dropoff: string | null;
+      active: boolean;
+      created_at: string;
+      departures: number;
+    }>;
   });
+
+const city = z
+  .string()
+  .trim()
+  .min(2)
+  .max(60)
+  .transform((s) => s.replace(/\s+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()));
 
 export const adminUpsertRouteFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
     z
       .object({
-        id: z.string().optional(),
-        origin: z.string().min(1),
-        destination: z.string().min(1),
-        base_fare: z.number().int().nonnegative(),
-        duration_hrs: z.number().positive().optional(),
+        id: z.string().uuid().optional(),
+        origin: city,
+        destination: city,
+        base_fare: z.number().int().min(0).max(1_000_000),
+        booking_fee: z.number().int().min(0).max(100_000).nullable().optional(),
+        duration_hrs: z.number().positive().max(48).nullable().optional(),
+        distance_km: z.number().int().positive().max(5000).nullable().optional(),
+        default_dropoff: z.string().trim().max(160).nullable().optional(),
         active: z.boolean().default(true),
+        withReturn: z.boolean().optional(),
+      })
+      .refine((d) => d.origin.toLowerCase() !== d.destination.toLowerCase(), {
+        message: "From and To must be different cities",
       })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
+    const row = {
+      origin: data.origin,
+      destination: data.destination,
+      base_fare: data.base_fare,
+      booking_fee: data.booking_fee ?? null,
+      duration_hrs: data.duration_hrs ?? null,
+      distance_km: data.distance_km ?? null,
+      default_dropoff: data.default_dropoff || null,
+      active: data.active,
+    };
+    const sb = supabase as any;
     if (data.id) {
-      const { error } = await supabase
+      const { data: done, error } = await sb
         .from("routes")
-        .update({
-          origin: data.origin,
-          destination: data.destination,
-          base_fare: data.base_fare,
-          duration_hrs: data.duration_hrs ?? null,
-          active: data.active,
-        })
-        .eq("id", data.id);
-      if (error) throw new Error(error.message);
+        .update(row)
+        .eq("id", data.id)
+        .select("id");
+      if (error) throw new Error(friendlyRouteError(error.message));
+      if (!done?.length) throw new Error("Route not found, or you don't have permission.");
     } else {
-      const { error } = await supabase.from("routes").insert({
-        origin: data.origin,
-        destination: data.destination,
-        base_fare: data.base_fare,
-        duration_hrs: data.duration_hrs ?? null,
-        active: data.active,
-      });
-      if (error) throw new Error(error.message);
+      const { error } = await sb.from("routes").insert(row);
+      if (error) throw new Error(friendlyRouteError(error.message));
     }
-    return { ok: true };
+    let returnCreated = false;
+    if (data.withReturn) {
+      const { data: back } = await sb
+        .from("routes")
+        .select("id")
+        .eq("origin", data.destination)
+        .eq("destination", data.origin)
+        .maybeSingle();
+      if (!back) {
+        const { error } = await sb.from("routes").insert({
+          ...row,
+          origin: data.destination,
+          destination: data.origin,
+          default_dropoff: null,
+        });
+        if (error) throw new Error(friendlyRouteError(error.message));
+        returnCreated = true;
+      }
+    }
+    return { ok: true, returnCreated };
   });
+
+function friendlyRouteError(msg: string) {
+  return /duplicate|unique/i.test(msg) ? "That route already exists." : msg;
+}

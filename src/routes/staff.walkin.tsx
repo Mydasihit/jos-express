@@ -1,3 +1,4 @@
+import { useStaffRules } from "@/lib/use-staff-rules";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -7,13 +8,14 @@ import { getStaffTodayFn } from "@/lib/dashboards.functions";
 import { createWalkinBookingFn } from "@/lib/bookings.functions";
 import { formatNGN, formatTime, todayIso } from "@/lib/format";
 import { CheckCircle2 } from "lucide-react";
-import { PILOT } from "@/lib/pilot.config";
+import { RULES } from "@/lib/pilot.config";
 
 export const Route = createFileRoute("/staff/walkin")({
   component: StaffWalkIn,
 });
 
 function StaffWalkIn() {
+  useStaffRules();
   const fetchToday = useServerFn(getStaffTodayFn);
   const create = useServerFn(createWalkinBookingFn);
   const { data: trips = [] } = useQuery({
@@ -43,7 +45,7 @@ function StaffWalkIn() {
           tripId: trip.id,
           seats: [seat],
           passengers: [{ name, phone }],
-          farePerSeat: offer ? Math.min(PILOT.seatCost, trip.fare) : undefined,
+          farePerSeat: offer ? Math.min(RULES.seatCost, trip.fare) : undefined,
         },
       });
       setRef(res.reference);
@@ -116,7 +118,7 @@ function StaffWalkIn() {
                   checked={offer}
                   onChange={(e) => setOffer(e.target.checked)}
                 />
-                Empty-seat offer ({formatNGN(PILOT.seatCost)} instead of full fare)
+                Empty-seat offer ({formatNGN(RULES.seatCost)} instead of full fare)
               </label>
             </div>
             <button
@@ -126,7 +128,7 @@ function StaffWalkIn() {
             >
               {busy
                 ? "Confirming…"
-                : `Confirm cash payment ${trip ? formatNGN(offer ? Math.min(PILOT.seatCost, trip.fare) : trip.fare) : ""}`}
+                : `Confirm cash payment ${trip ? formatNGN(offer ? Math.min(RULES.seatCost, trip.fare) : trip.fare) : ""}`}
             </button>
           </div>
         </form>

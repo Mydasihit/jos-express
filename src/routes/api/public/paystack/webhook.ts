@@ -10,6 +10,7 @@ export const Route = createFileRoute("/api/public/paystack/webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        await (await import("@/lib/rules.server")).loadRules();
         const secret = process.env.PAYSTACK_SECRET_KEY?.trim();
         if (!secret) return new Response("Paystack not configured", { status: 404 });
 

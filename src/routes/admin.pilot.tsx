@@ -1,3 +1,4 @@
+import { useStaffRules } from "@/lib/use-staff-rules";
 import { privatePage } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -17,14 +18,14 @@ import {
 } from "@/lib/pilot.functions";
 import { formatNGN } from "@/lib/format";
 import {
-  PILOT,
+  RULES,
   addDays,
   displayPhone,
   fmtLagosDateTime,
   fmtLagosDay,
   fmtLagosTime,
   lagosToday,
-  pilotBankConfigured,
+  bankConfigured,
   toIntlPhone,
   waLink,
 } from "@/lib/pilot.config";
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/admin/pilot")({
   // ?date=YYYY-MM-DD opens the desk on that day (handy for shared links).
   validateSearch: (s: Record<string, unknown>): { date?: string } =>
     typeof s.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? { date: s.date } : {},
-  head: () => privatePage("Pilot desk"),
+  head: () => privatePage("Operations"),
   component: PilotDesk,
 });
 
@@ -61,6 +62,7 @@ const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
 const CONFIRMED = ["paid", "checked_in", "boarded", "completed"];
 
 function PilotDesk() {
+  useStaffRules();
   const qc = useQueryClient();
   const initial = Route.useSearch().date;
   const [date, setDate] = useState(() => initial ?? lagosToday());
@@ -95,16 +97,13 @@ function PilotDesk() {
 
   const m = metrics.data;
   const reservePct = m
-    ? Math.min(100, Math.round((m.reserveSpent / PILOT.guaranteeReserve) * 100))
+    ? Math.min(100, Math.round((m.reserveSpent / RULES.guaranteeReserve) * 100))
     : 0;
   const forbidden = (day.error as Error | null)?.message === "Forbidden";
 
   return (
     <>
-      <PageHeader
-        title="Pilot desk"
-        subtitle="Payments, driver lists, boarding and pilot numbers"
-      />
+      <PageHeader title="Operations" subtitle="Payments, driver lists, boarding and the numbers" />
       <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
         {forbidden && (
           <div className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
@@ -126,11 +125,14 @@ function PilotDesk() {
           </a>
         )}
 
-        {!pilotBankConfigured() && (
+        {!bankConfigured() && (
           <div className="flex gap-2 rounded-2xl bg-warning/20 p-4 text-sm text-warning-foreground">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              Bank details are still placeholders. Fill them in <code>src/lib/pilot.config.ts</code>{" "}
+              Bank details are missing. Fill them in{" "}
+              <a href="/admin/settings" className="font-semibold underline">
+                Settings
+              </a>{" "}
               before customers book.
             </span>
           </div>
@@ -147,7 +149,7 @@ function PilotDesk() {
               <Stat
                 label="Ticket sales"
                 value={formatNGN(m.gmv)}
-                sub={`≈ ${formatNGN(m.gmv - m.seatsSold * PILOT.seatCost)} margin`}
+                sub={`≈ ${formatNGN(m.gmv - m.seatsSold * RULES.seatCost)} margin`}
               />
               <Stat
                 label="Fill rate (past)"
@@ -166,7 +168,7 @@ function PilotDesk() {
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span className="font-semibold">Empty-seat reserve</span>
                 <span className="text-muted-foreground">
-                  {formatNGN(m.reserveSpent)} of {formatNGN(PILOT.guaranteeReserve)} used
+                  {formatNGN(m.reserveSpent)} of {formatNGN(RULES.guaranteeReserve)} used
                 </span>
               </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
@@ -319,7 +321,7 @@ function driverListText(t: DeskTrip) {
       ? `Released to you: seat${free.length === 1 ? "" : "s"} ${free.join(", ")}.`
       : "All seats are Jos Express passengers.",
     t.guaranteed
-      ? `Guaranteed departure: leave by ${fmtLagosTime(new Date(new Date(t.depart_at).getTime() + PILOT.departureWindowMinutes * 60_000).toISOString())}.`
+      ? `Guaranteed departure: leave by ${fmtLagosTime(new Date(new Date(t.depart_at).getTime() + RULES.departureWindowMinutes * 60_000).toISOString())}.`
       : "Departs when full. Jos Express passengers board first.",
     "Payment is sent by transfer at departure once our passengers are seated.",
   ].join("\n");

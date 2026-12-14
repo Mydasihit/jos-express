@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { PILOT, lagosDayBounds } from "./pilot.config";
+import { RULES, lagosDayBounds } from "./pilot.config";
 
 // Public trip reads go through the service-role client on the server so
 // anonymous visitors see accurate seat availability (bookings are not
@@ -13,7 +13,7 @@ async function admin() {
 async function releaseExpiredHolds() {
   try {
     const sb = await admin();
-    await sb.rpc("pilot_expire_reservations", { _hold_minutes: PILOT.holdMinutes });
+    await sb.rpc("pilot_expire_reservations", { _hold_minutes: RULES.holdMinutes });
   } catch (e) {
     console.error("[trips] expire holds failed", e);
   }

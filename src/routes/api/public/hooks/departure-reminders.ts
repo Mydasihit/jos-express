@@ -11,6 +11,7 @@ export const Route = createFileRoute("/api/public/hooks/departure-reminders")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        await (await import("@/lib/rules.server")).loadRules();
         // pg_cron authenticates via the Supabase publishable/anon key in the
         // apikey header — reject anything else.
         const apiKey = request.headers.get("apikey");

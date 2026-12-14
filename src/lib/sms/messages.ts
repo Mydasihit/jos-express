@@ -2,7 +2,7 @@
 // one non-GSM character switches the whole message to UCS-2, which cuts
 // a part from 160 to 70 characters and multiplies the cost.
 
-import { PILOT, displayPhone, fmtLagosDay, fmtLagosTime } from "../pilot.config";
+import { RULES, displayPhone, fmtLagosDay, fmtLagosTime } from "../pilot.config";
 
 export type MessageEvent =
   | "held"
@@ -48,7 +48,7 @@ export function smsText(event: MessageEvent, b: MessageBooking): string {
         ? `Jos Express: ${b.reference} is cancelled. Your ${naira(b.total)} refund is on the way. ${link}`
         : `Jos Express: ${b.reference} is cancelled and the seat released. ${link}`;
     case "expired":
-      return `Jos Express: hold ${b.reference} expired, seat released. Paid already? WhatsApp ${displayPhone(PILOT.whatsappNumber).replace(/\s/g, "")}. ${link}`;
+      return `Jos Express: hold ${b.reference} expired, seat released. Paid already? WhatsApp ${displayPhone(RULES.whatsappNumber).replace(/\s/g, "")}. ${link}`;
     case "refunded":
       return `Jos Express: your ${naira(b.total)} refund for ${b.reference} has been sent. ${link}`;
   }

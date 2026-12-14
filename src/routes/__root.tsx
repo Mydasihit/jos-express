@@ -28,9 +28,11 @@ import { PwaLifecycle } from "@/pwa/PwaLifecycle";
 import { OneSignalBootstrap } from "@/pwa/OneSignalBootstrap";
 import { setupOfflineCache, clearOfflineCache } from "@/pwa/query-persistence";
 import { NOINDEX, DEFAULT_OG_IMAGE as OG_IMAGE, SITE_NAME } from "@/lib/seo";
-import { PILOT } from "@/lib/pilot.config";
+import { applyRules, type PublicRules } from "@/lib/pilot.config";
+import { getPublicRulesFn } from "@/lib/rules.functions";
 
-const DEFAULT_DESCRIPTION = `Book a guaranteed seat from Jos to Abuja. 4 passengers per car, 9:00am departure, ₦${PILOT.fare.toLocaleString("en-NG")} per seat, pay securely online.`;
+const DEFAULT_DESCRIPTION =
+  "Book a guaranteed intercity seat online. Pick your seat, pay securely, and board first at the park. Jos, Abuja and more.";
 
 function NotFoundComponent() {
   return (
@@ -218,6 +220,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
   }),
+  // Business rules for every page. Never fail the app over them (offline PWA):
+  // fall back to the built-in defaults.
+  loader: async (): Promise<PublicRules | null> => {
+    try {
+      return await getPublicRulesFn();
+    } catch {
+      return null;
+    }
+  },
+  staleTime: 5 * 60_000,
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -239,6 +251,8 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  // Before any child renders, so they all read the live rules.
+  applyRules(Route.useLoaderData());
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
 

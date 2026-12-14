@@ -15,7 +15,7 @@ import {
 import { MobileShell } from "@/components/mobile-shell";
 import { Logo } from "@/components/role-shell";
 import { formatNGN } from "@/lib/format";
-import { PILOT, PILOT_CITIES, lagosToday } from "@/lib/pilot.config";
+import { RULES, cutoffLabel, lagosToday } from "@/lib/pilot.config";
 import { usePayOnline } from "@/lib/use-payment-options";
 import { getSiteIndexFn } from "@/lib/seo-content.functions";
 import { publicHead } from "@/lib/seo/head";
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/")({
     publicHead(
       {
         title: "Jos Express: Book Jos to Abuja seats online",
-        description: `Book a guaranteed 5-seater seat from Jos to Abuja online. 4 passengers per car, fixed morning departure, ${formatNGN(PILOT.fare)} per seat.`,
+        description: `Book a guaranteed seat from Jos to Abuja online. 4 passengers per car, fixed morning departure, ${formatNGN(loaderData?.routes.find((r) => r.slug === "jos-to-abuja")?.fare ?? RULES.fare)} per seat.`,
         path: "/",
       },
       loaderData,
@@ -43,12 +43,26 @@ function Home() {
   const index = Route.useLoaderData();
   const payOnline = usePayOnline();
   const today = lagosToday();
-  const [from, setFrom] = useState<string>("Jos");
-  const [to, setTo] = useState<string>("Abuja");
+  // Cities and pairs come from the active routes.
+  const main = index.routes.find((r) => r.slug === "jos-to-abuja") ?? index.routes[0];
+  const origins = [...new Set(index.routes.map((r) => r.origin))].sort();
+  const [from, setFrom] = useState<string>(main?.origin ?? "Jos");
+  const [to, setTo] = useState<string>(main?.destination ?? "Abuja");
+  const destinations = [
+    ...new Set(index.routes.filter((r) => r.origin === from).map((r) => r.destination)),
+  ].sort();
+  const pickFrom = (c: string) => {
+    setFrom(c);
+    const dests = index.routes.filter((r) => r.origin === c).map((r) => r.destination);
+    if (!dests.includes(to)) setTo(dests[0] ?? to);
+  };
   const [date, setDate] = useState(today);
   const [pax, setPax] = useState(1);
 
+  // Swap only when the reverse route exists.
+  const canSwap = index.routes.some((r) => r.origin === to && r.destination === from);
   const swap = () => {
+    if (!canSwap) return;
     setFrom(to);
     setTo(from);
   };
@@ -91,7 +105,7 @@ function Home() {
             Your seat, guaranteed.
           </h1>
           <p className="mt-2 text-sm text-secondary-foreground/80">
-            {formatNGN(PILOT.fare)} per seat · book by 8pm the night before
+            {formatNGN(main?.fare ?? RULES.fare)} per seat · book by {cutoffLabel()}
           </p>
         </div>
       </section>
@@ -105,10 +119,10 @@ function Home() {
             <FieldRow icon={<MapPin className="h-5 w-5 text-primary" />} label="From">
               <select
                 value={from}
-                onChange={(e) => setFrom(e.target.value)}
+                onChange={(e) => pickFrom(e.target.value)}
                 className="w-full bg-transparent text-base font-semibold outline-none"
               >
-                {PILOT_CITIES.map((c) => (
+                {origins.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
@@ -120,6 +134,7 @@ function Home() {
               <button
                 type="button"
                 onClick={swap}
+                disabled={!canSwap}
                 aria-label="Swap origin and destination"
                 className="absolute right-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-border bg-card text-primary shadow-card active:scale-95"
               >
@@ -132,7 +147,7 @@ function Home() {
                 onChange={(e) => setTo(e.target.value)}
                 className="w-full bg-transparent text-base font-semibold outline-none"
               >
-                {PILOT_CITIES.map((c) => (
+                {destinations.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
@@ -156,7 +171,7 @@ function Home() {
                   onChange={(e) => setPax(parseInt(e.target.value))}
                   className="w-full bg-transparent text-base font-semibold outline-none"
                 >
-                  {Array.from({ length: PILOT.capacity }, (_, i) => i + 1).map((n) => (
+                  {Array.from({ length: RULES.capacity }, (_, i) => i + 1).map((n) => (
                     <option key={n} value={n}>
                       {n}
                     </option>
@@ -205,7 +220,7 @@ function Home() {
               {payOnline === false ? (
                 <>
                   <span className="font-semibold text-foreground">2. Pay by bank transfer</span>{" "}
-                  within {PILOT.holdMinutes} minutes and send proof on WhatsApp.
+                  within {RULES.holdMinutes} minutes and send proof on WhatsApp.
                 </>
               ) : (
                 <>
@@ -220,8 +235,7 @@ function Home() {
             </li>
           </ol>
           <p className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">
-            Free cancellation until 8pm the night before. After that, a missed trip is not
-            refundable.
+            Free cancellation until {cutoffLabel()}. After that, a missed trip is not refundable.
           </p>
         </div>
       </section>

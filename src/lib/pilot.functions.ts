@@ -10,7 +10,7 @@ import {
   notifyPlatformEvent,
   sendJourneyEmail,
 } from "./notifications.functions";
-import { PILOT, lagosDayBounds, toIntlPhone, maskPhone, addDays } from "./pilot.config";
+import { RULES, lagosDayBounds, toIntlPhone, maskPhone, addDays, cutoffLabel } from "./pilot.config";
 import type { Database } from "@/integrations/supabase/types";
 
 type TripUpdate = Database["public"]["Tables"]["trips"]["Update"];
@@ -86,7 +86,7 @@ export const createGuestBookingFn = createServerFn({ method: "POST" })
       _contact_name: data.contactName,
       _contact_phone: contactIntl,
       _source: data.source ?? "",
-      _hold_minutes: PILOT.holdMinutes,
+      _hold_minutes: RULES.holdMinutes,
     });
     if (error) {
       // Postgres RAISE messages are written for customers.
@@ -153,7 +153,7 @@ export const getPublicBookingFn = createServerFn({ method: "GET" })
   )
   .handler(async ({ data }): Promise<PublicBooking | null> => {
     const sb = await admin();
-    await sb.rpc("pilot_expire_reservations", { _hold_minutes: PILOT.holdMinutes });
+    await sb.rpc("pilot_expire_reservations", { _hold_minutes: RULES.holdMinutes });
     const { data: b, error } = await sb
       .from("bookings")
       .select(
@@ -170,7 +170,7 @@ export const getPublicBookingFn = createServerFn({ method: "GET" })
       r.status === "reserved"
         ? new Date(
             Math.min(
-              new Date(r.created_at).getTime() + PILOT.holdMinutes * 60_000,
+              new Date(r.created_at).getTime() + RULES.holdMinutes * 60_000,
               cutoff ? new Date(cutoff).getTime() : Infinity,
             ),
           ).toISOString()
@@ -242,7 +242,7 @@ export const cancelGuestBookingFn = createServerFn({ method: "POST" })
     const cutoff = r.trips?.booking_cutoff_at ?? r.trips?.depart_at;
     if (!cutoff || new Date(cutoff).getTime() <= Date.now()) {
       throw new Error(
-        "Cancellations closed at 8pm the night before. A missed trip is not refundable.",
+        `Cancellations closed at ${cutoffLabel()}. A missed trip is not refundable.`,
       );
     }
     const wasPaid = r.status === "paid";
@@ -288,7 +288,7 @@ export const adminSchedulerOptionsFn = createServerFn({ method: "GET" })
     return { routes: routes ?? [], parks: parks ?? [] };
   });
 
-// One-click pilot setup: ensures Jos ⇄ Abuja routes and the pilot park exist.
+// Quick setup: ensures the Jos ⇄ Abuja routes and the main park exist.
 export const adminEnsurePilotBasicsFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) =>
@@ -313,7 +313,7 @@ export const adminEnsurePilotBasicsFn = createServerFn({ method: "POST" })
           destination,
           distance_km: 280,
           duration_hrs: 4,
-          base_fare: PILOT.fare,
+          base_fare: RULES.fare,
           active: true,
         },
         { onConflict: "origin,destination" },
@@ -363,7 +363,7 @@ export const adminScheduleDeparturesFn = createServerFn({ method: "POST" })
     await assertSuperAdmin(supabase, userId);
     const { data: route, error: rErr } = await supabase
       .from("routes")
-      .select("id,duration_hrs")
+      .select("id,duration_hrs,booking_fee,default_dropoff")
       .eq("id", data.routeId)
       .maybeSingle();
     if (rErr) throw new Error(rErr.message);
@@ -391,10 +391,10 @@ export const adminScheduleDeparturesFn = createServerFn({ method: "POST" })
         depart_at: d,
         arrive_at: new Date(new Date(d).getTime() + durationMs).toISOString(),
         fare: data.fare,
-        booking_fee: 0,
+        booking_fee: Math.min(data.fare, (route as any).booking_fee ?? RULES.bookingFee),
         capacity: data.capacity,
         guaranteed: data.guaranteed,
-        dropoff_point: data.dropoffPoint || null,
+        dropoff_point: data.dropoffPoint || (route as any).default_dropoff || null,
         status: "scheduled" as const,
       }));
     if (rows.length) {
@@ -455,7 +455,7 @@ export const adminPilotDayFn = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
     await assertSuperAdmin(supabase, userId);
     const sb = await admin();
-    await sb.rpc("pilot_expire_reservations", { _hold_minutes: PILOT.holdMinutes });
+    await sb.rpc("pilot_expire_reservations", { _hold_minutes: RULES.holdMinutes });
     const { start, end } = lagosDayBounds(data.date);
     const { data: trips, error } = await supabase
       .from("trips")

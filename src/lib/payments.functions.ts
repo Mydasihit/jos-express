@@ -5,7 +5,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { PILOT } from "./pilot.config";
+import { RULES } from "./pilot.config";
 
 const refSchema = z
   .string()
@@ -41,7 +41,7 @@ export const startPaystackFn = createServerFn({ method: "POST" })
     if (!ps.paystackEnabled())
       throw new Error("Online payment is not available right now. Please WhatsApp us.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.rpc("pilot_expire_reservations", { _hold_minutes: PILOT.holdMinutes });
+    await supabaseAdmin.rpc("pilot_expire_reservations", { _hold_minutes: RULES.holdMinutes });
     const { data: b, error } = await supabaseAdmin
       .from("bookings")
       .select("reference,status,total,contact_phone,contact_email")

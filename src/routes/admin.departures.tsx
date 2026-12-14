@@ -8,7 +8,7 @@ import {
   adminEnsurePilotBasicsFn,
   adminScheduleDeparturesFn,
 } from "@/lib/pilot.functions";
-import { PILOT, addDays, lagosToday } from "@/lib/pilot.config";
+import { RULES, addDays, lagosToday, cutoffLabel } from "@/lib/pilot.config";
 import { formatNGN } from "@/lib/format";
 import { CalendarPlus, CheckCircle2, Loader2, Rocket } from "lucide-react";
 import { privatePage } from "@/lib/seo";
@@ -41,8 +41,8 @@ function DeparturesPage() {
     startDate: addDays(lagosToday(), 1),
     days: 30,
     time: "09:00",
-    fare: PILOT.fare as number,
-    capacity: PILOT.capacity as number,
+    fare: RULES.fare as number,
+    capacity: RULES.capacity as number,
     guaranteed: true,
     dropoffPoint: "",
   });
@@ -79,7 +79,7 @@ function DeparturesPage() {
 
   return (
     <>
-      <PageHeader title="Departures" subtitle="Create the pilot's daily departures in one go" />
+      <PageHeader title="Departures" subtitle="Create daily departures for a route in one go" />
       <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
         {error && (
           <div className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive">
@@ -92,10 +92,10 @@ function DeparturesPage() {
         {needsBasics && (
           <div className="rounded-2xl bg-card p-5 shadow-card">
             <h2 className="flex items-center gap-2 font-display text-base font-bold">
-              <Rocket className="h-4 w-4 text-primary" /> Set up the pilot
+              <Rocket className="h-4 w-4 text-primary" /> Quick setup: Jos ⇄ Abuja
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Creates the Jos ⇄ Abuja routes and your pilot park.
+              Creates the Jos ⇄ Abuja routes and your main park.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <label className="text-xs text-muted-foreground">
@@ -250,7 +250,7 @@ function DeparturesPage() {
             <span>
               <b>Guaranteed departure</b>
               <span className="block text-xs text-muted-foreground">
-                Leaves within {PILOT.departureWindowMinutes} minutes of the time, full or not.
+                Leaves within {RULES.departureWindowMinutes} minutes of the time, full or not.
                 Untick for "departs when full".
               </span>
             </span>
@@ -259,8 +259,8 @@ function DeparturesPage() {
           <p className="rounded-xl bg-primary-soft p-3 text-xs text-primary">
             Creates {form.days} departure{form.days === 1 ? "" : "s"} at {form.time},{" "}
             {form.startDate} to {endDate}, at {formatNGN(form.fare)} with {form.capacity} seats
-            each. Booking closes at 8pm the night before each one. Days that already have this
-            departure are skipped.
+            each. Booking closes at {cutoffLabel()} each one. Days that already have this departure
+            are skipped.
           </p>
 
           {schedule.isError && (
@@ -276,7 +276,7 @@ function DeparturesPage() {
                 : ""}
               .{" "}
               <Link to="/admin/pilot" className="font-semibold underline">
-                Open the pilot desk
+                Open Operations
               </Link>
             </p>
           )}

@@ -43,6 +43,7 @@ import { Route as AdminPilotRouteImport } from './routes/admin.pilot'
 import { Route as AdminPwaRouteImport } from './routes/admin.pwa'
 import { Route as AdminRevenueRouteImport } from './routes/admin.revenue'
 import { Route as AdminRoutesRouteImport } from './routes/admin.routes'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSetupRouteImport } from './routes/admin.setup'
 import { Route as AdminSiteContentRouteImport } from './routes/admin.site-content'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
@@ -246,6 +247,11 @@ const AdminRevenueRoute = AdminRevenueRouteImport.update({
 const AdminRoutesRoute = AdminRoutesRouteImport.update({
   id: '/routes',
   path: '/routes',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminSetupRoute = AdminSetupRouteImport.update({
@@ -458,6 +464,7 @@ export interface FileRoutesByFullPath {
   '/admin/pwa': typeof AdminPwaRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/routes': typeof AdminRoutesRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/setup': typeof AdminSetupRoute
   '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
@@ -524,6 +531,7 @@ export interface FileRoutesByTo {
   '/admin/pwa': typeof AdminPwaRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/routes': typeof AdminRoutesRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/setup': typeof AdminSetupRoute
   '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
@@ -595,6 +603,7 @@ export interface FileRoutesById {
   '/admin/pwa': typeof AdminPwaRoute
   '/admin/revenue': typeof AdminRevenueRoute
   '/admin/routes': typeof AdminRoutesRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/setup': typeof AdminSetupRoute
   '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
@@ -667,6 +676,7 @@ export interface FileRouteTypes {
     | '/admin/pwa'
     | '/admin/revenue'
     | '/admin/routes'
+    | '/admin/settings'
     | '/admin/setup'
     | '/admin/site-content'
     | '/admin/support'
@@ -733,6 +743,7 @@ export interface FileRouteTypes {
     | '/admin/pwa'
     | '/admin/revenue'
     | '/admin/routes'
+    | '/admin/settings'
     | '/admin/setup'
     | '/admin/site-content'
     | '/admin/support'
@@ -803,6 +814,7 @@ export interface FileRouteTypes {
     | '/admin/pwa'
     | '/admin/revenue'
     | '/admin/routes'
+    | '/admin/settings'
     | '/admin/setup'
     | '/admin/site-content'
     | '/admin/support'
@@ -1119,6 +1131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRoutesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/setup': {
       id: '/admin/setup'
       path: '/setup'
@@ -1370,6 +1389,7 @@ interface AdminRouteChildren {
   AdminPwaRoute: typeof AdminPwaRoute
   AdminRevenueRoute: typeof AdminRevenueRoute
   AdminRoutesRoute: typeof AdminRoutesRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSetupRoute: typeof AdminSetupRoute
   AdminSiteContentRoute: typeof AdminSiteContentRoute
   AdminSupportRoute: typeof AdminSupportRoute
@@ -1387,6 +1407,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminPwaRoute: AdminPwaRoute,
   AdminRevenueRoute: AdminRevenueRoute,
   AdminRoutesRoute: AdminRoutesRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
   AdminSetupRoute: AdminSetupRoute,
   AdminSiteContentRoute: AdminSiteContentRoute,
   AdminSupportRoute: AdminSupportRoute,

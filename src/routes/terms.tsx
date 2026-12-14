@@ -4,7 +4,7 @@ import { publicHead } from "@/lib/seo/head";
 import { breadcrumbLd } from "@/lib/seo/schema";
 import { LEGAL, STATIC_PAGES } from "@/lib/seo/content";
 import { Card, H1, H2, Prose, PublicPage } from "@/components/seo/public-page";
-import { PILOT, waLink } from "@/lib/pilot.config";
+import { RULES, waLink, cutoffLabel } from "@/lib/pilot.config";
 
 export const Route = createFileRoute("/terms")({
   loader: async () => {
@@ -91,7 +91,7 @@ function TermsPage() {
               account shown at checkout.
             </li>
             <li>
-              An unpaid booking holds your seat for {PILOT.holdMinutes} minutes. If we have not
+              An unpaid booking holds your seat for {RULES.holdMinutes} minutes. If we have not
               received payment by then, the seat is released and the booking is cancelled.
             </li>
             <li>
@@ -99,7 +99,7 @@ function TermsPage() {
               email and show it on your ticket page.
             </li>
             <li>
-              Booking for a departure closes at 8pm the night before, or earlier if the car is full.
+              Booking for a departure closes at {cutoffLabel()}, or earlier if the car is full.
             </li>
             <li>
               Give correct names and phone numbers. The driver checks the passenger name against the
@@ -120,7 +120,7 @@ function TermsPage() {
             </li>
             <li>
               Most departures are <b>guaranteed</b>: the car leaves at the time on your ticket, full
-              or not, and may leave up to {PILOT.departureWindowMinutes} minutes late. If a
+              or not, and may leave up to {RULES.departureWindowMinutes} minutes late. If a
               departure is marked &quot;leaves when full&quot; at booking, you board first and the
               car leaves once it is full.
             </li>
@@ -129,7 +129,7 @@ function TermsPage() {
               conditions can cause delays we do not control.
             </li>
             <li>
-              Abuja trips end at the drop-off point shown at booking ({PILOT.abujaDropoff}). Other
+              Abuja trips end at the drop-off point shown at booking ({RULES.abujaDropoff}). Other
               stops are at the driver&apos;s discretion and only where safe.
             </li>
           </ul>
@@ -141,12 +141,12 @@ function TermsPage() {
         <Prose>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>
-              <b>Free cancellation until 8pm the night before</b> departure. Cancel on your ticket
+              <b>Free cancellation until {cutoffLabel()}</b> departure. Cancel on your ticket
               page with your booking reference and the last 4 digits of your phone number, or
               message us on WhatsApp. You get a full refund of what you paid.
             </li>
             <li>
-              <b>After 8pm the night before</b>, or if you miss the car, the fare is not refundable,
+              <b>After {cutoffLabel()}</b>, or if you miss the car, the fare is not refundable,
               because we have committed the seat to the driver.
             </li>
           </ul>
