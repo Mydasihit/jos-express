@@ -112,8 +112,13 @@ function SearchPage() {
                 <div className="min-w-0">
                   <p className="font-display text-2xl font-bold">{fmtLagosTime(t.depart_at)}</p>
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Users className="h-3 w-3 shrink-0" /> 5-seater · 4 passengers ·{" "}
-                    {t.park_name ?? "Jos Express"}
+                    <Users className="h-3 w-3 shrink-0" />{" "}
+                    {t.vehicle_type
+                      ? `${t.vehicle_type} · ${t.capacity} passengers`
+                      : t.capacity === 4
+                        ? "5-seater · 4 passengers"
+                        : `${t.capacity} passengers`}{" "}
+                    · {t.park_name ?? "Jos Express"}
                   </p>
                   {t.dropoff_point && (
                     <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">

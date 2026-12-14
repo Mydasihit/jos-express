@@ -8,7 +8,14 @@ import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { getTripFn } from "@/lib/trips.functions";
 import { createGuestBookingFn } from "@/lib/pilot.functions";
 import { formatNGN } from "@/lib/format";
-import { RULES, fmtLagosDateTime, fmtLagosTime, seatLabel, toIntlPhone, cutoffLabel } from "@/lib/pilot.config";
+import {
+  RULES,
+  fmtLagosDateTime,
+  fmtLagosTime,
+  seatLabel,
+  toIntlPhone,
+  cutoffLabel,
+} from "@/lib/pilot.config";
 import { getSource, rememberTicket } from "@/lib/pilot-browser";
 import { requireOnline } from "@/pwa/require-online";
 import { supabase } from "@/integrations/supabase/client";
@@ -120,7 +127,7 @@ function PayPage() {
       <form onSubmit={submit} className="space-y-4 px-4 py-4" noValidate>
         <div className="rounded-2xl bg-card p-4 shadow-card">
           <h2 className="font-display text-sm font-bold">
-            Lead passenger · {seatLabel(seatNums[0])}
+            Lead passenger · {seatLabel(seatNums[0], trip.layout, trip.capacity)}
           </h2>
           <div className="mt-3 space-y-3">
             <label className="block">
@@ -170,7 +177,7 @@ function PayPage() {
           {seatNums.slice(1).map((seat, i) => (
             <label key={seat} className="mt-3 block">
               <span className="text-xs font-medium text-muted-foreground">
-                Passenger name · {seatLabel(seat)}
+                Passenger name · {seatLabel(seat, trip.layout, trip.capacity)}
               </span>
               <input
                 className="input mt-1"
@@ -252,10 +259,9 @@ function PayPage() {
             onChange={(e) => setAgreed(e.target.checked)}
           />
           <span className="text-muted-foreground">
-            I understand:{" "}
-            <b className="text-foreground">free cancellation until {cutoffLabel()}</b>. After
-            that, or if I miss the car, the fare is not refundable. Arrive at the park 15 minutes
-            early. I agree to the{" "}
+            I understand: <b className="text-foreground">free cancellation until {cutoffLabel()}</b>
+            . After that, or if I miss the car, the fare is not refundable. Arrive at the park 15
+            minutes early. I agree to the{" "}
             <a href="/terms" target="_blank" rel="noopener" className="underline">
               Terms of Service
             </a>{" "}

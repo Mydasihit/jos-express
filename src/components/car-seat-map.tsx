@@ -1,5 +1,8 @@
-// Minimal seat picker: a thin car outline seen from above, front at the top.
+// Seat picker seen from above, front at the top: the classic car outline for a
+// 5-seater, a plain outline with rows for anything bigger.
 // Nigeria drives on the right, so the driver sits front-left and seat 1 front-right.
+
+import { defaultLayout, seatRows, type SeatLayout } from "@/lib/pilot.config";
 
 type SeatState = "available" | "selected" | "taken";
 
@@ -139,18 +142,22 @@ export function CarSeatMap({
   taken,
   picked,
   onToggle,
+  layout,
 }: {
   capacity: number;
   taken: number[];
   picked: number[];
   onToggle: (n: number) => void;
+  /** From the departure's vehicle; omitted means the default for the seat count. */
+  layout?: SeatLayout | null;
 }) {
   const state = (n: number): SeatState =>
     taken.includes(n) ? "taken" : picked.includes(n) ? "selected" : "available";
+  const l = layout ?? defaultLayout(capacity);
+  const { front, rows } = seatRows(capacity, l);
 
-  // 5-seater: driver + seat 1 in front, the rest on the back bench.
-  if (capacity <= 5) {
-    const back = Array.from({ length: capacity - 1 }, (_, i) => i + 2);
+  // The classic car: driver + one seat in front, one back bench (as before).
+  if (front.length === 1 && rows.length <= 1 && (rows[0]?.length ?? 0) <= 4) {
     return (
       <CarBody
         front={
@@ -159,26 +166,44 @@ export function CarSeatMap({
             <Seat n={1} state={state(1)} label="Seat 1, front" onToggle={onToggle} />
           </>
         }
-        back={back.map((n) => (
+        back={(rows[0] ?? []).map((n) => (
           <Seat key={n} n={n} state={state(n)} label={`Seat ${n}, back`} onToggle={onToggle} />
         ))}
       />
     );
   }
 
-  // Bigger vehicles: driver up front, then rows of four.
-  const rows: number[][] = [];
-  for (let n = 1; n <= capacity; n += 4) {
-    rows.push(Array.from({ length: Math.min(4, capacity - n + 1) }, (_, i) => n + i));
-  }
+  // Anything bigger: driver row, then rows; an aisle splits rows of 4 or more.
+  const split = (row: number[]) => {
+    if (l.perRow < 4) return [row];
+    const left = Math.floor(l.perRow / 2);
+    return [row.slice(0, left), row.slice(left)];
+  };
   return (
     <CarOutline>
-      <Driver />
+      <div className="flex justify-between gap-3">
+        <Driver />
+        <div className="flex gap-3">
+          {front.map((n) => (
+            <Seat key={n} n={n} state={state(n)} label={`Seat ${n}, front`} onToggle={onToggle} />
+          ))}
+        </div>
+      </div>
       <div className="mt-6 space-y-3">
         {rows.map((row, ri) => (
-          <div key={ri} className="flex gap-3">
-            {row.map((n) => (
-              <Seat key={n} n={n} state={state(n)} label={`Seat ${n}`} onToggle={onToggle} />
+          <div key={ri} className="flex justify-between gap-6">
+            {split(row).map((part, pi) => (
+              <div key={pi} className="flex gap-3">
+                {part.map((n) => (
+                  <Seat
+                    key={n}
+                    n={n}
+                    state={state(n)}
+                    label={`Seat ${n}, row ${ri + 1}`}
+                    onToggle={onToggle}
+                  />
+                ))}
+              </div>
             ))}
           </div>
         ))}
@@ -186,7 +211,6 @@ export function CarSeatMap({
     </CarOutline>
   );
 }
-
 export function SeatLegend() {
   const item = (state: SeatState, label: string) => (
     <span className="inline-flex items-center gap-1.5">

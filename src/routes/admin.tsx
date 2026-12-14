@@ -17,6 +17,7 @@ import {
   Tags,
   FileText,
   Settings,
+  Car,
 } from "lucide-react";
 
 const items: NavItem[] = [
@@ -27,6 +28,7 @@ const items: NavItem[] = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/setup", label: "Setup wizard", icon: Rocket },
   { to: "/admin/parks", label: "Parks", icon: Building2 },
+  { to: "/admin/vehicles", label: "Vehicles", icon: Car },
   { to: "/admin/drivers", label: "Drivers", icon: Users },
   { to: "/admin/users", label: "Users", icon: UserCog },
   { to: "/admin/routes", label: "Routes", icon: Map },

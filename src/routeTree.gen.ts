@@ -48,6 +48,7 @@ import { Route as AdminSetupRouteImport } from './routes/admin.setup'
 import { Route as AdminSiteContentRouteImport } from './routes/admin.site-content'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminVehiclesRouteImport } from './routes/admin.vehicles'
 import { Route as BookingRefRouteImport } from './routes/booking.$ref'
 import { Route as CompareCompareSlugRouteImport } from './routes/compare.$compareSlug'
 import { Route as DriverIndexRouteImport } from './routes/driver.index'
@@ -274,6 +275,11 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminVehiclesRoute = AdminVehiclesRouteImport.update({
+  id: '/vehicles',
+  path: '/vehicles',
+  getParentRoute: () => AdminRoute,
+} as any)
 const BookingRefRoute = BookingRefRouteImport.update({
   id: '/booking/$ref',
   path: '/booking/$ref',
@@ -469,6 +475,7 @@ export interface FileRoutesByFullPath {
   '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/vehicles': typeof AdminVehiclesRoute
   '/booking/$ref': typeof BookingRefRoute
   '/compare/$compareSlug': typeof CompareCompareSlugRoute
   '/driver/earnings': typeof DriverEarningsRoute
@@ -536,6 +543,7 @@ export interface FileRoutesByTo {
   '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/vehicles': typeof AdminVehiclesRoute
   '/booking/$ref': typeof BookingRefRoute
   '/compare/$compareSlug': typeof CompareCompareSlugRoute
   '/driver/earnings': typeof DriverEarningsRoute
@@ -608,6 +616,7 @@ export interface FileRoutesById {
   '/admin/site-content': typeof AdminSiteContentRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/vehicles': typeof AdminVehiclesRoute
   '/booking/$ref': typeof BookingRefRoute
   '/compare/$compareSlug': typeof CompareCompareSlugRoute
   '/driver/earnings': typeof DriverEarningsRoute
@@ -681,6 +690,7 @@ export interface FileRouteTypes {
     | '/admin/site-content'
     | '/admin/support'
     | '/admin/users'
+    | '/admin/vehicles'
     | '/booking/$ref'
     | '/compare/$compareSlug'
     | '/driver/earnings'
@@ -748,6 +758,7 @@ export interface FileRouteTypes {
     | '/admin/site-content'
     | '/admin/support'
     | '/admin/users'
+    | '/admin/vehicles'
     | '/booking/$ref'
     | '/compare/$compareSlug'
     | '/driver/earnings'
@@ -819,6 +830,7 @@ export interface FileRouteTypes {
     | '/admin/site-content'
     | '/admin/support'
     | '/admin/users'
+    | '/admin/vehicles'
     | '/booking/$ref'
     | '/compare/$compareSlug'
     | '/driver/earnings'
@@ -1166,6 +1178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/vehicles': {
+      id: '/admin/vehicles'
+      path: '/vehicles'
+      fullPath: '/admin/vehicles'
+      preLoaderRoute: typeof AdminVehiclesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/booking/$ref': {
       id: '/booking/$ref'
       path: '/booking/$ref'
@@ -1394,6 +1413,7 @@ interface AdminRouteChildren {
   AdminSiteContentRoute: typeof AdminSiteContentRoute
   AdminSupportRoute: typeof AdminSupportRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  AdminVehiclesRoute: typeof AdminVehiclesRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -1412,6 +1432,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSiteContentRoute: AdminSiteContentRoute,
   AdminSupportRoute: AdminSupportRoute,
   AdminUsersRoute: AdminUsersRoute,
+  AdminVehiclesRoute: AdminVehiclesRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

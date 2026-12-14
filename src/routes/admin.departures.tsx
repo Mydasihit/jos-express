@@ -45,6 +45,8 @@ function DeparturesPage() {
     capacity: RULES.capacity as number,
     guaranteed: true,
     dropoffPoint: "",
+    vehicleId: "",
+    driverId: "",
   });
 
   // Default to Jos → Abuja and the first approved park once options load.
@@ -68,12 +70,16 @@ function DeparturesPage() {
           ...form,
           parkId: form.parkId || null,
           dropoffPoint: form.dropoffPoint || undefined,
+          vehicleId: form.vehicleId || null,
+          driverId: form.driverId || null,
         },
       }),
   });
 
   const routes = (data?.routes ?? []) as any[];
   const parks = (data?.parks ?? []) as any[];
+  const vehicles = data?.vehicles ?? [];
+  const drivers = data?.drivers ?? [];
   const needsBasics = !isLoading && !error && (routes.length === 0 || parks.length === 0);
   const endDate = addDays(form.startDate, Math.max(0, form.days - 1));
 
@@ -149,7 +155,10 @@ function DeparturesPage() {
               <select
                 className="input mt-1"
                 value={form.routeId}
-                onChange={(e) => setForm({ ...form, routeId: e.target.value })}
+                onChange={(e) => {
+                  const r = routes.find((x) => x.id === e.target.value);
+                  setForm({ ...form, routeId: e.target.value, fare: r?.base_fare ?? form.fare });
+                }}
                 required
               >
                 <option value="">Choose…</option>
@@ -172,6 +181,53 @@ function DeparturesPage() {
                   <option key={p.id} value={p.id}>
                     {p.name}
                     {p.status !== "approved" ? ` (${p.status})` : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-xs text-muted-foreground">
+              Vehicle
+              <select
+                className="input mt-1"
+                value={form.vehicleId}
+                onChange={(e) => {
+                  const v = vehicles.find((x) => x.id === e.target.value);
+                  setForm({
+                    ...form,
+                    vehicleId: e.target.value,
+                    capacity: v ? v.capacity : form.capacity,
+                  });
+                }}
+              >
+                <option value="">Not assigned yet</option>
+                {vehicles.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.plate} · {v.type}, {v.capacity} seats
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-xs text-muted-foreground">
+              Driver
+              <select
+                className="input mt-1"
+                value={form.driverId}
+                onChange={(e) => {
+                  const d = drivers.find((x) => x.id === e.target.value);
+                  const v = d?.default_vehicle_id
+                    ? vehicles.find((x) => x.id === d.default_vehicle_id)
+                    : undefined;
+                  setForm({
+                    ...form,
+                    driverId: e.target.value,
+                    ...(v && !form.vehicleId ? { vehicleId: v.id, capacity: v.capacity } : {}),
+                  });
+                }}
+              >
+                <option value="">Not assigned yet</option>
+                {drivers.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.full_name || "Unnamed driver"}
                   </option>
                 ))}
               </select>
@@ -220,18 +276,19 @@ function DeparturesPage() {
               />
             </label>
             <label className="text-xs text-muted-foreground">
-              Passenger seats per car
+              Passenger seats {form.vehicleId ? "(from the vehicle)" : "per vehicle"}
               <input
                 type="number"
                 className="input mt-1"
                 min={1}
-                max={20}
+                max={100}
+                disabled={!!form.vehicleId}
                 value={form.capacity}
                 onChange={(e) => setForm({ ...form, capacity: parseInt(e.target.value) || 1 })}
               />
             </label>
             <label className="text-xs text-muted-foreground">
-              Abuja drop-off point (shown to customers)
+              Drop-off point (blank = the route's usual one)
               <input
                 className="input mt-1"
                 placeholder="e.g. Jabi Motor Park"

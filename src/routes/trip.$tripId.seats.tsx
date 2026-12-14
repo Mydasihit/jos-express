@@ -8,7 +8,7 @@ import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { getTripFn } from "@/lib/trips.functions";
 import { formatNGN } from "@/lib/format";
 import { ChevronLeft, Loader2 } from "lucide-react";
-import { fmtLagosDateTime, seatLabel, cutoffLabel } from "@/lib/pilot.config";
+import { fmtLagosDateTime, seatLabel, cutoffLabel, defaultLayout } from "@/lib/pilot.config";
 import { CarSeatMap, SeatLegend } from "@/components/car-seat-map";
 import { privatePage } from "@/lib/seo";
 
@@ -76,7 +76,8 @@ function SeatsPage() {
 
   const cap = trip.capacity;
   const taken = trip.taken_seats;
-  const small = cap <= 5; // 5-seater: seat 1 beside the driver, the rest in the back
+  const layout = trip.layout ?? defaultLayout(cap);
+  const small = cap <= 5 && layout.front === 1;
 
   const toggle = (n: number) => {
     if (taken.includes(n)) return;
@@ -114,19 +115,30 @@ function SeatsPage() {
         <div className="rounded-2xl bg-card p-4 shadow-card">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>{trip.park_name ?? "Jos Express"}</span>
-            <span>{small ? "5-seater · 4 passengers" : `${trip.capacity} seats`}</span>
+            <span>
+              {trip.vehicle_type ? `${trip.vehicle_type} · ` : ""}
+              {cap} passenger seat{cap === 1 ? "" : "s"}
+            </span>
           </div>
           <div className="mt-5">
-            <CarSeatMap capacity={cap} taken={taken} picked={picked} onToggle={toggle} />
+            <CarSeatMap
+              capacity={cap}
+              taken={taken}
+              picked={picked}
+              onToggle={toggle}
+              layout={trip.layout}
+            />
           </div>
           <p className="mt-4 text-center text-xs text-muted-foreground" aria-live="polite">
             {picked.length ? (
               <>
                 You picked{" "}
-                <b className="text-foreground">{picked.map((n) => seatLabel(n)).join(", ")}</b>
+                <b className="text-foreground">
+                  {picked.map((n) => seatLabel(n, layout, cap)).join(", ")}
+                </b>
               </>
             ) : (
-              `Tap ${pax > 1 ? `${pax} seats` : "a seat"} to choose.${small ? " Seat 1 is up front beside the driver." : ""}`
+              `Tap ${pax > 1 ? `${pax} seats` : "a seat"} to choose.${small || layout.front > 0 ? ` Seat${layout.front > 1 ? "s 1–" + layout.front + " are" : " 1 is"} up front beside the driver.` : ""}`
             )}
           </p>
           <div className="mt-4 border-t border-border pt-4">

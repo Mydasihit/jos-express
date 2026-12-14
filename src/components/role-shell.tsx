@@ -211,6 +211,11 @@ export function StatCard({
 export function StatusPill({ status }: { status: string }) {
   const map: Record<string, string> = {
     Active: "bg-success/15 text-success",
+    "In service": "bg-success/15 text-success",
+    "Off road": "bg-warning/20 text-warning-foreground",
+    "Pending check": "bg-warning/20 text-warning-foreground",
+    Inactive: "bg-muted text-muted-foreground",
+    "Off sale": "bg-muted text-muted-foreground",
     Verified: "bg-success/15 text-success",
     Available: "bg-success/15 text-success",
     Paid: "bg-success/15 text-success",

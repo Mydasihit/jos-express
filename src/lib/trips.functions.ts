@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { RULES, lagosDayBounds } from "./pilot.config";
+import { RULES, lagosDayBounds, type SeatLayout } from "./pilot.config";
 
 // Public trip reads go through the service-role client on the server so
 // anonymous visitors see accurate seat availability (bookings are not
@@ -38,6 +38,7 @@ export type SearchedTrip = {
   park_name: string | null;
   guaranteed: boolean;
   dropoff_point: string | null;
+  vehicle_type: string | null;
   booking_cutoff_at: string | null;
   closed: boolean;
 };
@@ -51,7 +52,7 @@ export const searchTripsFn = createServerFn({ method: "GET" })
     const { data: rows, error } = await sb
       .from("trips")
       .select(
-        "id,depart_at,arrive_at,fare,booking_fee,capacity,seats_taken,status,guaranteed,dropoff_point,booking_cutoff_at,routes!inner(origin,destination),parks(name)",
+        "id,depart_at,arrive_at,fare,booking_fee,capacity,seats_taken,status,guaranteed,dropoff_point,booking_cutoff_at,routes!inner(origin,destination,default_dropoff),parks(name),vehicles(type)",
       )
       .gte("depart_at", start)
       .lte("depart_at", end)
@@ -78,7 +79,8 @@ export const searchTripsFn = createServerFn({ method: "GET" })
         seats_taken: r.seats_taken,
         park_name: r.parks?.name ?? null,
         guaranteed: !!r.guaranteed,
-        dropoff_point: r.dropoff_point ?? null,
+        dropoff_point: r.dropoff_point ?? r.routes?.default_dropoff ?? null,
+        vehicle_type: (r.vehicles?.type ?? null) as string | null,
         booking_cutoff_at: r.booking_cutoff_at ?? null,
         closed: new Date(cutoff).getTime() < now,
       };
@@ -93,7 +95,7 @@ export const getTripFn = createServerFn({ method: "GET" })
     const { data: row, error } = await sb
       .from("trips")
       .select(
-        "id,depart_at,arrive_at,fare,booking_fee,capacity,seats_taken,status,guaranteed,dropoff_point,booking_cutoff_at,routes!inner(origin,destination),parks(name,address)",
+        "id,depart_at,arrive_at,fare,booking_fee,capacity,seats_taken,status,guaranteed,dropoff_point,booking_cutoff_at,routes!inner(origin,destination,default_dropoff),parks(name,address),vehicles(type,front_seats,seats_per_row)",
       )
       .eq("id", data.id)
       .maybeSingle();
@@ -123,8 +125,12 @@ export const getTripFn = createServerFn({ method: "GET" })
       park_name: (r.parks?.name ?? null) as string | null,
       park_address: (r.parks?.address ?? null) as string | null,
       guaranteed: !!r.guaranteed,
-      dropoff_point: (r.dropoff_point ?? null) as string | null,
+      dropoff_point: (r.dropoff_point ?? r.routes.default_dropoff ?? null) as string | null,
       booking_cutoff_at: (r.booking_cutoff_at ?? null) as string | null,
+      vehicle_type: (r.vehicles?.type ?? null) as string | null,
+      layout: (r.vehicles
+        ? { front: r.vehicles.front_seats, perRow: r.vehicles.seats_per_row }
+        : null) as SeatLayout | null,
       closed:
         new Date(cutoff).getTime() < Date.now() || !["scheduled", "boarding"].includes(r.status),
       taken_seats: taken,

@@ -10,7 +10,15 @@ import {
   notifyPlatformEvent,
   sendJourneyEmail,
 } from "./notifications.functions";
-import { RULES, lagosDayBounds, toIntlPhone, maskPhone, addDays, cutoffLabel } from "./pilot.config";
+import {
+  RULES,
+  lagosDayBounds,
+  toIntlPhone,
+  maskPhone,
+  addDays,
+  cutoffLabel,
+  type SeatLayout,
+} from "./pilot.config";
 import type { Database } from "@/integrations/supabase/types";
 
 type TripUpdate = Database["public"]["Tables"]["trips"]["Update"];
@@ -47,7 +55,7 @@ const phoneSchema = z
 
 const guestBookingInput = z.object({
   tripId: z.string().uuid(),
-  seats: z.array(z.number().int().positive().max(20)).min(1).max(6),
+  seats: z.array(z.number().int().positive().max(100)).min(1).max(6),
   contactName: z.string().trim().min(2).max(80),
   contactPhone: phoneSchema,
   contactEmail: z
@@ -132,6 +140,9 @@ export type PublicBooking = {
     status: string;
     guaranteed: boolean;
     dropoff_point: string | null;
+    capacity: number | null;
+    vehicle: { type: string; plate: string } | null;
+    layout: SeatLayout | null;
     booking_cutoff_at: string | null;
     park_name: string | null;
     park_address: string | null;
@@ -157,7 +168,7 @@ export const getPublicBookingFn = createServerFn({ method: "GET" })
     const { data: b, error } = await sb
       .from("bookings")
       .select(
-        "id,reference,status,total,seats,created_at,paid_at,cancel_reason,contact_name,contact_phone,booking_passengers(full_name,seat_no),trips(id,depart_at,status,guaranteed,dropoff_point,booking_cutoff_at,routes(origin,destination),parks(name,address))",
+        "id,reference,status,total,seats,created_at,paid_at,cancel_reason,contact_name,contact_phone,booking_passengers(full_name,seat_no),trips(id,depart_at,status,guaranteed,dropoff_point,booking_cutoff_at,capacity,routes(origin,destination,default_dropoff),parks(name,address),vehicles(type,plate,front_seats,seats_per_row))",
       )
       .eq("reference", data.reference)
       .maybeSingle();
@@ -196,7 +207,14 @@ export const getPublicBookingFn = createServerFn({ method: "GET" })
         depart_at: t.depart_at,
         status: t.status,
         guaranteed: !!t.guaranteed,
-        dropoff_point: t.dropoff_point ?? null,
+        dropoff_point: t.dropoff_point ?? t.routes?.default_dropoff ?? null,
+        capacity: (t.capacity ?? null) as number | null,
+        vehicle: t.vehicles
+          ? { type: t.vehicles.type as string, plate: t.vehicles.plate as string }
+          : null,
+        layout: (t.vehicles
+          ? { front: t.vehicles.front_seats, perRow: t.vehicles.seats_per_row }
+          : null) as SeatLayout | null,
         booking_cutoff_at: t.booking_cutoff_at ?? null,
         park_name: t.parks?.name ?? null,
         park_address: t.parks?.address ?? null,
@@ -241,9 +259,7 @@ export const cancelGuestBookingFn = createServerFn({ method: "POST" })
       throw new Error("This booking can no longer be cancelled.");
     const cutoff = r.trips?.booking_cutoff_at ?? r.trips?.depart_at;
     if (!cutoff || new Date(cutoff).getTime() <= Date.now()) {
-      throw new Error(
-        `Cancellations closed at ${cutoffLabel()}. A missed trip is not refundable.`,
-      );
+      throw new Error(`Cancellations closed at ${cutoffLabel()}. A missed trip is not refundable.`);
     }
     const wasPaid = r.status === "paid";
     const { error: uErr } = await sb
@@ -276,16 +292,46 @@ export const adminSchedulerOptionsFn = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     await assertSuperAdmin(supabase, userId);
-    const [{ data: routes, error: rErr }, { data: parks, error: pErr }] = await Promise.all([
-      supabase
+    const sb = (await admin()) as any;
+    const [
+      { data: routes, error: rErr },
+      { data: parks, error: pErr },
+      { data: vehicles, error: vErr },
+      { data: drivers, error: dErr },
+    ] = await Promise.all([
+      sb
         .from("routes")
-        .select("id,origin,destination,duration_hrs,base_fare,active")
+        .select("id,origin,destination,duration_hrs,base_fare,default_dropoff,active")
         .order("origin"),
-      supabase.from("parks").select("id,name,status").order("name"),
+      sb.from("parks").select("id,name,status").order("name"),
+      sb
+        .from("vehicles")
+        .select("id,plate,type,capacity,status")
+        .neq("status", "maintenance")
+        .order("plate"),
+      sb
+        .from("drivers")
+        .select("id,full_name,default_vehicle_id")
+        .eq("active", true)
+        .order("full_name"),
     ]);
-    if (rErr) throw new Error(rErr.message);
-    if (pErr) throw new Error(pErr.message);
-    return { routes: routes ?? [], parks: parks ?? [] };
+    for (const e of [rErr, pErr, vErr, dErr]) if (e) throw new Error(e.message);
+    return {
+      routes: (routes ?? []) as any[],
+      parks: (parks ?? []) as any[],
+      vehicles: (vehicles ?? []) as Array<{
+        id: string;
+        plate: string;
+        type: string;
+        capacity: number;
+        status: string;
+      }>,
+      drivers: (drivers ?? []) as Array<{
+        id: string;
+        full_name: string | null;
+        default_vehicle_id: string | null;
+      }>,
+    };
   });
 
 // Quick setup: ensures the Jos ⇄ Abuja routes and the main park exist.
@@ -350,9 +396,11 @@ const scheduleInput = z.object({
   days: z.number().int().min(1).max(60),
   time: z.string().regex(/^\d{2}:\d{2}$/),
   fare: z.number().int().min(500).max(500000),
-  capacity: z.number().int().min(1).max(20),
+  capacity: z.number().int().min(1).max(100),
   guaranteed: z.boolean(),
   dropoffPoint: z.string().trim().max(160).optional(),
+  vehicleId: z.string().uuid().nullable().optional(),
+  driverId: z.string().uuid().nullable().optional(),
 });
 
 export const adminScheduleDeparturesFn = createServerFn({ method: "POST" })
@@ -369,6 +417,33 @@ export const adminScheduleDeparturesFn = createServerFn({ method: "POST" })
     if (rErr) throw new Error(rErr.message);
     if (!route) throw new Error("Route not found");
     const durationMs = Number((route as any).duration_hrs ?? 4) * 3_600_000;
+
+    // A chosen vehicle sets the seat count; a chosen driver brings their login (if any).
+    const sbAdmin = (await admin()) as any;
+    let capacity = data.capacity;
+    if (data.vehicleId) {
+      const { data: v, error } = await sbAdmin
+        .from("vehicles")
+        .select("capacity,status")
+        .eq("id", data.vehicleId)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!v) throw new Error("Vehicle not found");
+      if (v.status === "maintenance") throw new Error("That vehicle is marked off road.");
+      capacity = v.capacity;
+    }
+    let driverUserId: string | null = null;
+    if (data.driverId) {
+      const { data: d, error } = await sbAdmin
+        .from("drivers")
+        .select("user_id,active")
+        .eq("id", data.driverId)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!d) throw new Error("Driver not found");
+      if (!d.active) throw new Error("That driver is marked inactive.");
+      driverUserId = d.user_id ?? null;
+    }
 
     const departures: string[] = [];
     for (let i = 0; i < data.days; i++) {
@@ -392,13 +467,16 @@ export const adminScheduleDeparturesFn = createServerFn({ method: "POST" })
         arrive_at: new Date(new Date(d).getTime() + durationMs).toISOString(),
         fare: data.fare,
         booking_fee: Math.min(data.fare, (route as any).booking_fee ?? RULES.bookingFee),
-        capacity: data.capacity,
+        capacity,
+        vehicle_id: data.vehicleId ?? null,
+        driver_id: data.driverId ?? null,
+        driver_user_id: driverUserId,
         guaranteed: data.guaranteed,
         dropoff_point: data.dropoffPoint || (route as any).default_dropoff || null,
         status: "scheduled" as const,
       }));
     if (rows.length) {
-      const { error } = await supabase.from("trips").insert(rows);
+      const { error } = await supabase.from("trips").insert(rows as any);
       if (error) throw new Error(error.message);
     }
     return { created: rows.length, skipped: departures.length - rows.length };

@@ -156,7 +156,29 @@ export function waLink(intlNumber: string | null, text: string) {
   return `${base}?text=${encodeURIComponent(text)}`;
 }
 
-/** Seat 1 is beside the driver; the rest are in the back. */
-export function seatLabel(seat: number) {
-  return seat === 1 ? "Seat 1 (front)" : `Seat ${seat} (back)`;
+/** Seats beside the driver, then rows of seats_per_row behind. */
+export type SeatLayout = { front: number; perRow: number };
+
+/** Layout when a departure has no vehicle: the 5-seater car, else rows of 4. */
+export function defaultLayout(capacity: number): SeatLayout {
+  return capacity <= 5 ? { front: 1, perRow: Math.max(1, capacity - 1) } : { front: 1, perRow: 4 };
+}
+
+/** Seat numbers grouped as the vehicle is laid out, front first. */
+export function seatRows(capacity: number, layout: SeatLayout = defaultLayout(capacity)) {
+  const front = Array.from({ length: Math.min(layout.front, capacity) }, (_, i) => i + 1);
+  const rows: number[][] = [];
+  for (let n = front.length + 1; n <= capacity; n += layout.perRow)
+    rows.push(Array.from({ length: Math.min(layout.perRow, capacity - n + 1) }, (_, i) => n + i));
+  return { front, rows };
+}
+
+/** "Seat 1 (front)", "Seat 3 (back)" in a car, "Seat 7 (row 2)" in a bus. */
+export function seatLabel(seat: number, layout?: SeatLayout | null, capacity?: number) {
+  const l = layout ?? defaultLayout(capacity ?? 4);
+  if (seat <= l.front) return `Seat ${seat} (front)`;
+  const row = Math.ceil((seat - l.front) / l.perRow);
+  const rowsTotal = capacity ? Math.ceil((capacity - l.front) / l.perRow) : null;
+  if (rowsTotal === 1 || (!layout && !capacity)) return `Seat ${seat} (back)`;
+  return `Seat ${seat} (row ${row})`;
 }

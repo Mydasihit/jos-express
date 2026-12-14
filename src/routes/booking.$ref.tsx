@@ -7,7 +7,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { MobileShell, MobileHeader } from "@/components/mobile-shell";
 import { getPublicBookingFn, cancelGuestBookingFn } from "@/lib/pilot.functions";
 import { formatNGN } from "@/lib/format";
-import { RULES, fmtLagosDateTime, fmtLagosTime, seatLabel, waLink, cutoffLabel } from "@/lib/pilot.config";
+import {
+  RULES,
+  fmtLagosDateTime,
+  fmtLagosTime,
+  seatLabel,
+  waLink,
+  cutoffLabel,
+} from "@/lib/pilot.config";
 import { rememberTicket } from "@/lib/pilot-browser";
 import { usePayOnline } from "@/lib/use-payment-options";
 import { PaystackButton } from "@/components/paystack-button";
@@ -21,6 +28,7 @@ import {
   ShieldCheck,
   X,
   AlertTriangle,
+  Car,
 } from "lucide-react";
 
 export const Route = createFileRoute("/booking/$ref")({
@@ -265,7 +273,9 @@ function BookingPage() {
                   className="flex justify-between border-t border-border pt-1 text-left"
                 >
                   <span>{p.full_name}</span>
-                  <span className="text-muted-foreground">{seatLabel(p.seat_no)}</span>
+                  <span className="text-muted-foreground">
+                    {seatLabel(p.seat_no, b.trip.layout, b.trip.capacity ?? undefined)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -291,6 +301,13 @@ function BookingPage() {
             {b.trip.dropoff_point && (
               <Info icon={<MapPin className="h-4 w-4" />} k="Drop-off" v={b.trip.dropoff_point} />
             )}
+            {b.trip.vehicle && (
+              <Info
+                icon={<Car className="h-4 w-4" />}
+                k="Vehicle"
+                v={`${b.trip.vehicle.type} · ${b.trip.vehicle.plate}`}
+              />
+            )}
             <Info
               icon={
                 b.trip.guaranteed ? (
@@ -308,8 +325,8 @@ function BookingPage() {
             />
           </dl>
           <p className="mt-3 border-t border-border pt-3 text-xs text-muted-foreground">
-            Arrive 15 minutes early. Free cancellation until {cutoffLabel()}; after that, or if
-            you miss the car, the fare is not refundable.
+            Arrive 15 minutes early. Free cancellation until {cutoffLabel()}; after that, or if you
+            miss the car, the fare is not refundable.
           </p>
         </div>
 
