@@ -271,20 +271,27 @@ export function SiteFooter({ index }: { index: SiteIndex | null }) {
       </div>
       {s && (
         <p className="mt-5 text-xs text-muted-foreground">
-          Jos Express is run by {s.legalName}. WhatsApp or call {s.phoneDisplay}.
+          Jos Express is run by{" "}
+          <a
+            href="https://yaries.com/"
+            target="_blank"
+            rel="noopener"
+            className="font-medium text-foreground underline-offset-2 hover:underline"
+          >
+            {s.legalName}
+          </a>
+          . WhatsApp or call{" "}
+          <a
+            href={waLink(s.whatsapp, "Hi Jos Express, I have a question.")}
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-foreground underline-offset-2 hover:underline"
+          >
+            {s.phoneDisplay}
+          </a>
+          .
         </p>
       )}
-      <p className="mt-3 text-xs text-muted-foreground">
-        © 2026 Jos Express · A product of{" "}
-        <a
-          href="https://yaries.com/"
-          target="_blank"
-          rel="noopener"
-          className="font-medium text-foreground underline-offset-2 hover:underline"
-        >
-          Yaries Digital Labs
-        </a>
-      </p>
     </footer>
   );
 }
