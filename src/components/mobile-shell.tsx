@@ -2,7 +2,6 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, Ticket, MessageCircle } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { captureSource } from "@/lib/pilot-browser";
-import { startAnalytics } from "@/lib/analytics";
 import { RULES, waLink } from "@/lib/pilot.config";
 
 // Pilot navigation: booking, tickets and WhatsApp help only. Waybill,
@@ -16,7 +15,6 @@ export function MobileShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => {
     captureSource();
-    startAnalytics();
   }, []);
 
   return (

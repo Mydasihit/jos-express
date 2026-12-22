@@ -24,7 +24,7 @@ All editable in Admin → Site content / Market fares once the SEO migration is 
 | 11 | Competitor fares: date each was checked and source (link, call, park visit) | All six rows dated 2026-12-09 from the brief, no sources. Warning shows after 45 days | Market fares |
 | 12 | Add a flight row (Jos–Abuja air fare) to the fare table? | Not included | Market fares |
 | 13 | FAQ wording from real WhatsApp questions | 8 route + 6 general FAQs written from the booking rules | Site content → FAQs |
-| 14 | Analytics: Plausible domain or GA4 measurement ID | Off (`VITE_ANALYTICS` unset); events are no-ops | Vercel env |
+| 14 | Analytics IDs: GA4 measurement ID (`VITE_GA4_ID`) and Microsoft Clarity project ID (`VITE_CLARITY_ID`) | Off until set; events are no-ops. Public pages only | Vercel env (Production + Preview), then redeploy |
 | 15 | `www.josexpress.online` DNS: add it to Vercel so the 301 to the bare domain works | Code redirects www once the domain reaches Vercel | Vercel → Domains |
 | 16 | Business email and registered address for the contact/about pages | Hidden when empty | Site content → Business details |
 
@@ -37,7 +37,7 @@ Pages: `/privacy` and `/terms` (src/routes/privacy.tsx, terms.tsx). Contact emai
 | 17 | Have a Nigerian lawyer review both pages before relying on them | Written against the NDPA 2023 and FCCPA 2018 from how the app works | Both pages |
 | 18 | Registered address and RC number of Yaries Digital Labs Ltd | Pages say "a company registered in Nigeria"; the address appears once set | Site content → Business details |
 | 19 | Retention periods stated (6 yrs bookings/payments, 2 yrs messages and install data) are not enforced by any cleanup job yet | Manual | Add a scheduled delete/anonymise job |
-| 20 | Before turning on SMS (Termii), push (OneSignal) or analytics (`VITE_ANALYTICS`), add the provider to the Privacy Policy's sharing list | None of the three is configured in production, so they are not listed | privacy.tsx |
+| 20 | Before turning on SMS (Termii) or push (OneSignal), add the provider to the Privacy Policy's sharing list | Not configured in production, so not listed. Google Analytics and Microsoft Clarity were added on 2026-12-22 | privacy.tsx |
 | 21 | Complaint targets: reply within 2 working days, resolve within 14 days (stated as aims) | As stated | terms.tsx §11 |
 | 22 | NDPC: check whether Yaries Digital Labs must register as a data controller of major importance and file an annual audit | Not done | ndpc.gov.ng |
 

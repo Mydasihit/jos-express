@@ -5,6 +5,7 @@ import { CreditCard, Loader2 } from "lucide-react";
 import { paymentOptionsFn, startPaystackFn, verifyPaystackFn } from "@/lib/payments.functions";
 import { formatNGN } from "@/lib/format";
 import { requireOnline } from "@/pwa/require-online";
+import { track } from "@/lib/analytics";
 
 const INLINE_JS = "https://js.paystack.co/v2/inline.js";
 const ATTEMPT_KEY = (ref: string) => `jx.paystack.${ref}`;
@@ -84,6 +85,8 @@ export function PaystackButton({ reference, total }: { reference: string; total:
 
   const pay = async () => {
     if (!requireOnline({ action: "pay" })) return;
+    // Booking step 2 of 3: payment started.
+    track("payment_started", { ref: reference, value: total, currency: "NGN", method: "paystack" });
     setBusy(true);
     setMsg(null);
     try {

@@ -31,7 +31,10 @@ function SeatsPage() {
   });
   const [picked, setPicked] = useState<number[]>([]);
   useEffect(() => {
-    if (trip) track("departure_view", { trip: trip.id });
+    if (!trip) return;
+    track("departure_view", { trip: trip.id });
+    // Booking step 1 of 3: the booking (seat picker) is open.
+    track("booking_opened", { trip: trip.id, fare: trip.fare });
   }, [trip?.id]);
 
   if (isLoading) {

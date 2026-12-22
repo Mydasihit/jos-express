@@ -4,11 +4,13 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { trackPageView } from "@/lib/analytics";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
@@ -255,6 +257,12 @@ function RootComponent() {
   applyRules(Route.useLoaderData());
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+
+  // Visitor analytics on public pages only (see lib/analytics.ts): a page view per route.
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => {
+    trackPageView(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     const unsub = setupOfflineCache(queryClient);

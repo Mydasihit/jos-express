@@ -294,7 +294,7 @@ export const STATIC_PAGES = {
 /** Privacy Policy and Terms of Service: contact and date shown on both. */
 export const LEGAL = {
   contactEmail: "yariesdigitallabs@gmail.com",
-  effectiveDate: "14 December 2026",
+  effectiveDate: "22 December 2026",
   /** ISO date for the sitemap. Bump with effectiveDate when either page changes. */
-  updated: "2026-12-14",
+  updated: "2026-12-22",
 } as const;

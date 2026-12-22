@@ -163,6 +163,12 @@ function PrivacyPage() {
               <b>Resend</b>: sends our emails.
             </li>
             <li>
+              <b>Google Analytics</b> and <b>Microsoft Clarity</b>: show us, in aggregate, how
+              visitors use the public booking pages (pages opened, where people leave the booking,
+              taps and scrolling) so we can improve them. Typed details and passenger names are
+              hidden from them.
+            </li>
+            <li>
               <b>WhatsApp (Meta)</b>: when you message us, or we message you about a booking.
             </li>
             <li>
@@ -223,11 +229,13 @@ function PrivacyPage() {
         <H2>Storage on your device</H2>
         <Prose>
           <p className="mt-2">
-            We do not use advertising or tracking cookies. The site saves a few items in your
-            browser&apos;s storage so it works: your sign-in session, the booking references you
-            made on that device (so you can find your tickets), and the link or campaign that
-            brought you to us. Clearing your browser data removes them. Paystack sets its own
-            cookies on its payment page to process and protect your payment.
+            We do not use advertising cookies. The site saves a few items in your browser&apos;s
+            storage so it works: your sign-in session, the booking references you made on that
+            device (so you can find your tickets), and the link or campaign that brought you to us.
+            On the public booking pages, Google Analytics and Microsoft Clarity set analytics
+            cookies that count visits and show how the pages are used. Clearing your browser data
+            removes all of these. Paystack sets its own cookies on its payment page to process and
+            protect your payment.
           </p>
         </Prose>
       </Card>

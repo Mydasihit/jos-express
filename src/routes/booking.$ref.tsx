@@ -92,7 +92,8 @@ function BookingPage() {
     } catch {
       return;
     }
-    track("payment_confirmed", { ref: b.reference });
+    // Booking step 3 of 3: paid.
+    track("payment_confirmed", { ref: b.reference, value: b.total, currency: "NGN" });
   }, [b?.status, b?.reference]);
 
   const minutesLeft = useCountdown(b?.hold_until ?? null);
@@ -263,7 +264,7 @@ function BookingPage() {
         )}
 
         {paidLike && (
-          <div className="rounded-2xl bg-card p-4 text-center shadow-card">
+          <div className="rounded-2xl bg-card p-4 text-center shadow-card" data-clarity-mask="true">
             <p className="text-xs text-muted-foreground">Show this at the park</p>
             <p className="mt-1 font-mono text-3xl font-bold tracking-widest">{b.reference}</p>
             <ul className="mt-3 space-y-1 text-sm">
