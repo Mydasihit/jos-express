@@ -3,29 +3,19 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ArrowRightLeft, Ban, Loader2, Lock, Pencil, Unlock, X } from "lucide-react";
+import { Ban, Loader2, Lock, Pencil, Unlock, X } from "lucide-react";
 import { PageHeader, StatusPill } from "@/components/role-shell";
 import { FormField } from "@/components/form-field";
-import { CarSeatMap } from "@/components/car-seat-map";
+import { BookingCard } from "@/components/admin/booking-card";
 import {
   adminCancelTripFn,
   adminEditTripFn,
-  adminMoveBookingFn,
   adminSetSalesFn,
   adminTripDetailFn,
   adminTripsFn,
-  adminUpdatePassengerFn,
   type AdminTrip,
-  type TripBooking,
 } from "@/lib/trips-admin.functions";
-import {
-  addDays,
-  displayPhone,
-  fmtLagosDay,
-  fmtLagosTime,
-  lagosToday,
-  seatLabel,
-} from "@/lib/pilot.config";
+import { addDays, fmtLagosDay, fmtLagosTime, lagosToday } from "@/lib/pilot.config";
 import { formatNGN } from "@/lib/format";
 import { privatePage } from "@/lib/seo";
 
@@ -510,7 +500,7 @@ function ManageTrip({
         )}
         <div className="space-y-2">
           {detail.data?.bookings.map((b) => (
-            <BookingRow
+            <BookingCard
               key={b.id}
               booking={b}
               trip={trip}
@@ -521,261 +511,6 @@ function ManageTrip({
           ))}
         </div>
       </div>
-    </div>
-  );
-}
-
-function BookingRow({
-  booking: b,
-  trip,
-  layout,
-  options,
-  onChanged,
-}: {
-  booking: TripBooking;
-  trip: AdminTrip;
-  layout: { front: number; perRow: number } | null;
-  options: Options;
-  onChanged: () => void;
-}) {
-  const [moving, setMoving] = useState(false);
-  const canMove = ["reserved", "paid", "checked_in"].includes(b.status);
-  return (
-    <div className="rounded-xl border border-border p-3 text-sm">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Link
-          to="/booking/$ref"
-          params={{ ref: b.reference }}
-          className="font-mono font-semibold underline"
-          target="_blank"
-        >
-          {b.reference}
-        </Link>
-        <StatusPill status={b.status.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase())} />
-        <span className="text-muted-foreground">
-          {b.contact_name} · {b.contact_phone ? displayPhone(b.contact_phone) : "no phone"}
-          {b.contact_email ? ` · ${b.contact_email}` : ""}
-        </span>
-        <span className="ml-auto">{formatNGN(b.total)}</span>
-        {b.refund_due && <StatusPill status="Refund due" />}
-        {canMove && (
-          <button
-            onClick={() => setMoving((m) => !m)}
-            className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 text-xs font-semibold hover:bg-muted"
-          >
-            <ArrowRightLeft className="h-3.5 w-3.5" /> {moving ? "Cancel move" : "Move"}
-          </button>
-        )}
-      </div>
-      <ul className="mt-2 space-y-1">
-        {b.passengers.map((p) => (
-          <PassengerLine
-            key={p.id}
-            p={p}
-            label={seatLabel(p.seat_no, layout, trip.capacity)}
-            editable={canMove}
-            onChanged={onChanged}
-          />
-        ))}
-      </ul>
-      {moving && (
-        <MoveBooking
-          booking={b}
-          trip={trip}
-          options={options}
-          onDone={() => {
-            setMoving(false);
-            onChanged();
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
-function PassengerLine({
-  p,
-  label,
-  editable,
-  onChanged,
-}: {
-  p: TripBooking["passengers"][number];
-  label: string;
-  editable: boolean;
-  onChanged: () => void;
-}) {
-  const fn = useServerFn(adminUpdatePassengerFn);
-  const [edit, setEdit] = useState(false);
-  const [name, setName] = useState(p.full_name);
-  const [phone, setPhone] = useState(p.phone ? displayPhone(p.phone) : "");
-  const save = useMutation({
-    mutationFn: () =>
-      fn({ data: { passengerId: p.id, fullName: name, phone: phone || undefined } }),
-    onSuccess: () => {
-      setEdit(false);
-      onChanged();
-      toast.success("Passenger updated");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-  if (edit)
-    return (
-      <li className="flex flex-wrap items-end gap-2">
-        <span className="w-32 text-xs text-muted-foreground">{label}</span>
-        <input
-          className="input h-8 w-48"
-          aria-label="Passenger name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <input
-          className="input h-8 w-40"
-          aria-label="Passenger phone"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-        <button
-          onClick={() => save.mutate()}
-          disabled={save.isPending}
-          className="rounded-lg bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground"
-        >
-          Save
-        </button>
-        <button onClick={() => setEdit(false)} className="text-xs text-muted-foreground underline">
-          Cancel
-        </button>
-      </li>
-    );
-  return (
-    <li className="flex flex-wrap items-center gap-2">
-      <span className="w-32 text-xs text-muted-foreground">{label}</span>
-      <span>{p.full_name}</span>
-      {p.phone && <span className="text-muted-foreground">{displayPhone(p.phone)}</span>}
-      {editable && (
-        <button onClick={() => setEdit(true)} className="text-xs text-muted-foreground underline">
-          Edit
-        </button>
-      )}
-    </li>
-  );
-}
-
-function MoveBooking({
-  booking: b,
-  trip,
-  options,
-  onDone,
-}: {
-  booking: TripBooking;
-  trip: AdminTrip;
-  options: Options;
-  onDone: () => void;
-}) {
-  const listFn = useServerFn(adminTripsFn);
-  const detailFn = useServerFn(adminTripDetailFn);
-  const moveFn = useServerFn(adminMoveBookingFn);
-  const start = lagosParts(trip.depart_at).date;
-  // Same route by default, the two weeks around this departure.
-  const [routeId, setRouteId] = useState(trip.route_id);
-  const targets = useQuery({
-    queryKey: ["admin", "move-targets", routeId, start],
-    queryFn: () => listFn({ data: { from: addDays(start, -3), to: addDays(start, 14), routeId } }),
-  });
-  const [toId, setToId] = useState("");
-  const [seats, setSeats] = useState<number[]>([]);
-  const [notify, setNotify] = useState(true);
-  const target = useQuery({
-    queryKey: ["admin", "trip-detail", toId],
-    queryFn: () => detailFn({ data: { tripId: toId } }),
-    enabled: !!toId,
-  });
-  const need = b.seats.length;
-  const move = useMutation({
-    mutationFn: () => moveFn({ data: { bookingId: b.id, toTripId: toId, seats, notify } }),
-    onSuccess: (r) => {
-      toast.success(`Booking moved${r.notified ? " and the passenger emailed" : ""}`);
-      onDone();
-    },
-    onError: (e: Error) => toast.error(`Couldn't move: ${e.message}`),
-  });
-  const choices = (targets.data?.trips ?? []).filter(
-    (t) =>
-      t.id !== trip.id &&
-      t.sales_open !== undefined &&
-      ["scheduled", "boarding"].includes(t.status),
-  );
-  return (
-    <div className="mt-3 grid gap-3 rounded-xl bg-muted/50 p-3 lg:grid-cols-[1fr_auto]">
-      <div className="grid content-start gap-3">
-        <FormField label="Route">
-          <select
-            className="input"
-            value={routeId}
-            onChange={(e) => {
-              setRouteId(e.target.value);
-              setToId("");
-              setSeats([]);
-            }}
-          >
-            {options.routes.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.origin} → {r.destination}
-              </option>
-            ))}
-          </select>
-        </FormField>
-        <FormField label="Move to departure">
-          <select
-            className="input"
-            value={toId}
-            onChange={(e) => {
-              setToId(e.target.value);
-              setSeats([]);
-            }}
-          >
-            <option value="">Choose…</option>
-            {choices.map((t) => (
-              <option key={t.id} value={t.id} disabled={t.capacity - t.seats_taken < need}>
-                {fmtLagosDay(t.depart_at)} {fmtLagosTime(t.depart_at)} ·{" "}
-                {t.capacity - t.seats_taken} free
-              </option>
-            ))}
-          </select>
-        </FormField>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
-          Email the passenger about the move
-        </label>
-        <p className="text-xs text-muted-foreground">
-          Pick {need} seat{need === 1 ? "" : "s"}. The price paid stays the same.
-        </p>
-        <button
-          disabled={!toId || seats.length !== need || move.isPending}
-          onClick={() => move.mutate()}
-          className="rounded-xl bg-primary py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-        >
-          {move.isPending ? "Moving…" : `Move ${b.reference}`}
-        </button>
-      </div>
-      {toId && target.data && (
-        <div className="scale-90">
-          <CarSeatMap
-            capacity={target.data.capacity}
-            taken={target.data.taken}
-            picked={seats}
-            layout={target.data.layout}
-            onToggle={(n) =>
-              setSeats((s) =>
-                s.includes(n)
-                  ? s.filter((x) => x !== n)
-                  : s.length >= need
-                    ? [...s.slice(1), n]
-                    : [...s, n],
-              )
-            }
-          />
-        </div>
-      )}
     </div>
   );
 }

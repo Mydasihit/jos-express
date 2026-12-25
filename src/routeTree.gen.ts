@@ -34,6 +34,7 @@ import { Route as RouteSlugIndexRouteImport } from './routes/$routeSlug.index'
 import { Route as RouteSlugDepartureTimesRouteImport } from './routes/$routeSlug.departure-times'
 import { Route as RouteSlugFareRouteImport } from './routes/$routeSlug.fare'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
 import { Route as AdminComplianceRouteImport } from './routes/admin.compliance'
 import { Route as AdminDeparturesRouteImport } from './routes/admin.departures'
 import { Route as AdminDriversRouteImport } from './routes/admin.drivers'
@@ -205,6 +206,11 @@ const RouteSlugFareRoute = RouteSlugFareRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBookingsRoute = AdminBookingsRouteImport.update({
+  id: '/bookings',
+  path: '/bookings',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminComplianceRoute = AdminComplianceRouteImport.update({
@@ -473,6 +479,7 @@ export interface FileRoutesByFullPath {
   '/waybill': typeof WaybillRouteWithChildren
   '/$routeSlug/departure-times': typeof RouteSlugDepartureTimesRoute
   '/$routeSlug/fare': typeof RouteSlugFareRoute
+  '/admin/bookings': typeof AdminBookingsRoute
   '/admin/compliance': typeof AdminComplianceRoute
   '/admin/departures': typeof AdminDeparturesRoute
   '/admin/drivers': typeof AdminDriversRoute
@@ -543,6 +550,7 @@ export interface FileRoutesByTo {
   '/waybill': typeof WaybillRouteWithChildren
   '/$routeSlug/departure-times': typeof RouteSlugDepartureTimesRoute
   '/$routeSlug/fare': typeof RouteSlugFareRoute
+  '/admin/bookings': typeof AdminBookingsRoute
   '/admin/compliance': typeof AdminComplianceRoute
   '/admin/departures': typeof AdminDeparturesRoute
   '/admin/drivers': typeof AdminDriversRoute
@@ -618,6 +626,7 @@ export interface FileRoutesById {
   '/waybill': typeof WaybillRouteWithChildren
   '/$routeSlug/departure-times': typeof RouteSlugDepartureTimesRoute
   '/$routeSlug/fare': typeof RouteSlugFareRoute
+  '/admin/bookings': typeof AdminBookingsRoute
   '/admin/compliance': typeof AdminComplianceRoute
   '/admin/departures': typeof AdminDeparturesRoute
   '/admin/drivers': typeof AdminDriversRoute
@@ -694,6 +703,7 @@ export interface FileRouteTypes {
     | '/waybill'
     | '/$routeSlug/departure-times'
     | '/$routeSlug/fare'
+    | '/admin/bookings'
     | '/admin/compliance'
     | '/admin/departures'
     | '/admin/drivers'
@@ -764,6 +774,7 @@ export interface FileRouteTypes {
     | '/waybill'
     | '/$routeSlug/departure-times'
     | '/$routeSlug/fare'
+    | '/admin/bookings'
     | '/admin/compliance'
     | '/admin/departures'
     | '/admin/drivers'
@@ -838,6 +849,7 @@ export interface FileRouteTypes {
     | '/waybill'
     | '/$routeSlug/departure-times'
     | '/$routeSlug/fare'
+    | '/admin/bookings'
     | '/admin/compliance'
     | '/admin/departures'
     | '/admin/drivers'
@@ -1102,6 +1114,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/bookings': {
+      id: '/admin/bookings'
+      path: '/bookings'
+      fullPath: '/admin/bookings'
+      preLoaderRoute: typeof AdminBookingsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/compliance': {
@@ -1437,6 +1456,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminBookingsRoute: typeof AdminBookingsRoute
   AdminComplianceRoute: typeof AdminComplianceRoute
   AdminDeparturesRoute: typeof AdminDeparturesRoute
   AdminDriversRoute: typeof AdminDriversRoute
@@ -1458,6 +1478,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminBookingsRoute: AdminBookingsRoute,
   AdminComplianceRoute: AdminComplianceRoute,
   AdminDeparturesRoute: AdminDeparturesRoute,
   AdminDriversRoute: AdminDriversRoute,

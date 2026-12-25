@@ -19,10 +19,12 @@ import {
   Settings,
   Car,
   CalendarClock,
+  Ticket,
 } from "lucide-react";
 
 const items: NavItem[] = [
   { to: "/admin/pilot", label: "Operations", icon: ClipboardList },
+  { to: "/admin/bookings", label: "Bookings", icon: Ticket },
   { to: "/admin/trips", label: "Departures", icon: CalendarPlus },
   { to: "/admin/timetable", label: "Timetable", icon: CalendarClock },
   { to: "/admin/market-fares", label: "Market fares", icon: Tags },
