@@ -8,6 +8,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { sendEmail } from "./email/client";
 import { sendPush } from "./push/send";
+import { fmtLagosDateTime } from "./pilot.config";
 import type { JourneyKind } from "./email/journey.server";
 import {
   adminAlertEmail,
@@ -170,18 +171,6 @@ export async function notifyBookingReserved(bookingId: string) {
         });
       }
     }
-
-    // 3) Admin alert
-    await notifyAdminInternal(
-      "new_booking",
-      `${booking.reference} \u2014 ${route.origin ?? ""} \u2192 ${route.destination ?? ""}`,
-      [
-        ["Passenger", pax?.full_name ?? "(walk-in)"],
-        ["Seats", (booking.seats ?? []).join(", ")],
-        ["Total", `\u20A6${(booking.total ?? 0).toLocaleString("en-NG")}`],
-        ["Channel", booking.channel ?? ""],
-      ],
-    );
   } catch (err) {
     console.error("[notify] notifyBookingReserved failed", err);
   }
@@ -406,7 +395,7 @@ export async function notifyAdminBooking(
     let q = (supabaseAdmin as any)
       .from("bookings")
       .select(
-        "id, reference, seats, total, status, channel, source, payment_method, contact_name, contact_phone, contact_email, booking_passengers(full_name, seat_no), trips(depart_at, seats_taken, capacity, routes(origin, destination), parks(name))",
+        "id, reference, seats, total, status, channel, source, payment_method, contact_name, contact_phone, contact_email, created_at, booking_passengers(full_name, seat_no), trips(depart_at, booking_cutoff_at, seats_taken, capacity, routes(origin, destination), parks(name))",
       );
     q = "id" in by ? q.eq("id", by.id) : q.eq("reference", by.reference);
     const { data: b } = await q.maybeSingle();
@@ -431,6 +420,17 @@ export async function notifyAdminBooking(
       .sort((x, y) => x.seat_no - y.seat_no)
       .map((p) => `Seat ${p.seat_no}: ${p.full_name}`)
       .join("; ");
+    // A "new" booking that is still reserved has not been paid for.
+    const unpaid = stage === "new" && b.status === "reserved";
+    const event = stage === "paid" ? "Booking paid" : unpaid ? "Not paid yet" : "New booking";
+    let heldUntil: string | null = null;
+    if (unpaid && b.channel === "online" && b.created_at) {
+      const { loadRules } = await import("./rules.server");
+      const { holdMinutes } = await loadRules();
+      const end = new Date(b.created_at).getTime() + holdMinutes * 60_000;
+      const cutoff = t.booking_cutoff_at ? new Date(t.booking_cutoff_at).getTime() : end;
+      heldUntil = fmtLagosDateTime(new Date(Math.min(end, cutoff)).toISOString());
+    }
     const fields: Array<[string, string]> = [
       ["Reference", b.reference],
       ["Trip", `${route}, ${when}`],
@@ -445,8 +445,13 @@ export async function notifyAdminBooking(
         "Status",
         stage === "paid"
           ? `Paid${b.payment_method ? ` (${b.payment_method})` : ""}`
-          : String(b.status),
+          : unpaid
+            ? "NOT PAID YET. The seat is only held."
+            : String(b.status),
       ],
+      ...(heldUntil
+        ? ([["Held until", `${heldUntil}, then released if unpaid`]] as Array<[string, string]>)
+        : []),
       ["Car", `${t.seats_taken ?? "?"} of ${t.capacity ?? "?"} seats taken`],
       ["Source", b.source || (b.channel === "walk_in" ? "walk-in" : "direct")],
     ];
@@ -454,7 +459,7 @@ export async function notifyAdminBooking(
       stage === "paid"
         ? `${b.reference} paid: ${naira(b.total)}, ${route} ${when}`
         : `${b.reference}: ${(b.seats ?? []).length} seat${(b.seats ?? []).length === 1 ? "" : "s"}, ${route} ${when}`;
-    await notifyAdminInternal(stage === "paid" ? "Booking paid" : "New booking", summary, fields);
+    await notifyAdminInternal(event, summary, fields);
   } catch (err) {
     console.error(`[notify] admin booking ${stage} failed`, err);
   }

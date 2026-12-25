@@ -1,7 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { notifyBookingReserved, notifyBookingCheckedIn } from "./notifications.functions";
+import {
+  notifyAdminBooking,
+  notifyBookingReserved,
+  notifyBookingCheckedIn,
+} from "./notifications.functions";
 import { toIntlPhone } from "./pilot.config";
 
 function makeRef() {
@@ -65,8 +69,9 @@ export const createBookingFn = createServerFn({ method: "POST" })
     }));
     const { error: pErr } = await supabase.from("booking_passengers").insert(passRows);
     if (pErr) throw new Error(pErr.message);
-    // Fire-and-forget notifications (passenger + driver + admin)
-    void notifyBookingReserved(booking.id as string);
+    // Awaited: on serverless, work left running after the response can be frozen.
+    await notifyBookingReserved(booking.id as string);
+    await notifyAdminBooking("new", { id: booking.id as string });
     return { reference: booking.reference };
   });
 
@@ -118,7 +123,8 @@ export const createWalkinBookingFn = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message.replace(/^.*?ERROR:\s*/, ""));
     const row = (rows ?? [])[0];
     if (!row) throw new Error("Could not create the booking. Please try again.");
-    void notifyBookingReserved(row.o_booking_id);
+    await notifyBookingReserved(row.o_booking_id);
+    await notifyAdminBooking("new", { id: row.o_booking_id });
     return { reference: row.o_reference, total: row.o_total };
   });
 
