@@ -44,5 +44,5 @@ Pages: `/privacy` and `/terms` (src/routes/privacy.tsx, terms.tsx). Contact emai
 ## Answered
 
 - Bank account: UBA / YARIES DIGITAL LABS / 1031839199
-- WhatsApp support: 0806 410 3799
+- WhatsApp support: 0814 040 4806
 - Abuja drop-off point: Jabi

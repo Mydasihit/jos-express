@@ -122,7 +122,7 @@ test("4. ticket page: bank details, copy buttons, WhatsApp link, countdown, poli
   await page.getByRole("button", { name: "Copy Account no." }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("1031839199");
   const wa = page.getByRole("link", { name: /send receipt on WhatsApp/ });
-  await expect(wa).toHaveAttribute("href", new RegExp(`wa\\.me/2348064103799\\?text=.*${ref}`));
+  await expect(wa).toHaveAttribute("href", new RegExp(`wa\\.me/2348140404806\\?text=.*${ref}`));
   await expect(page.getByText(/Seat held for \d+ more minutes/)).toBeVisible();
   await expect(page.getByText(/Free cancellation until 8pm the night before/)).toBeVisible();
 });

@@ -35,8 +35,8 @@ const NOW = new Date("2026-12-09T10:00:00Z");
 
 const settings: SiteIndex["settings"] = {
   legalName: "Yaries Digital Labs Ltd",
-  phoneDisplay: "0806 410 3799",
-  whatsapp: "2348064103799",
+  phoneDisplay: "0814 040 4806",
+  whatsapp: "2348140404806",
   email: null,
   address: null,
   sameAs: [],

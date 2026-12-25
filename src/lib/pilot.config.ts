@@ -42,8 +42,8 @@ export const DEFAULT_RULES: Rules = {
   scheduleDaysAhead: 14,
   bank: { bankName: "UBA", accountName: "YARIES DIGITAL LABS", accountNumber: "1031839199" },
   abujaDropoff: "Jabi",
-  whatsappNumber: "2348064103799",
-  supportPhoneDisplay: "0806 410 3799",
+  whatsappNumber: "2348140404806",
+  supportPhoneDisplay: "0814 040 4806",
   seatCost: 17000,
   guaranteeReserve: 150000,
 };
